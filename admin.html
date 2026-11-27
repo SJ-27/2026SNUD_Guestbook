@@ -26,6 +26,14 @@ input,button{font:inherit}
 .item .del{height:36px;border:0;border-radius:99px;background:#e9e9e7;padding:0 14px;cursor:pointer;flex:none}
 .item .del:hover{background:#f6d5d5}
 .msg{color:#b33;min-height:1.5em}
+.sets{background:#fff;border-radius:12px;padding:4px 14px;margin-bottom:14px}
+.set{display:flex;align-items:center;gap:12px;padding:10px 0}
+.set+.set{border-top:1px solid #eee}
+.set .tx{flex:1}
+.set .tx small{display:block;color:#777;font-size:13px}
+.sw2{width:52px;height:30px;border-radius:99px;border:0;background:#ccc;position:relative;cursor:pointer;flex:none;transition:.2s}
+.sw2::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw2.on{background:#222}.sw2.on::after{left:25px}
 </style>
 </head>
 <body>
@@ -36,6 +44,10 @@ input,button{font:inherit}
     <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">
     <button class="btn" id="loginBtn">로그인</button>
     <div class="msg" id="msg"></div>
+  </section>
+  <section class="sets" id="sets" hidden>
+    <div class="set"><div class="tx">테스트용 이름<small>전체 방문자</small></div><button class="sw2" id="swDemo" aria-label="테스트용 이름"></button></div>
+    <div class="set"><div class="tx">가상 움직이기<small>이 기기만</small></div><button class="sw2" id="swSim" aria-label="가상 움직이기"></button></div>
   </section>
   <section id="panel" hidden>
     <div class="tabs">
@@ -52,35 +64,53 @@ input,button{font:inherit}
 const C = window.SITE || {};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let demo = !!C.DEMO_NAMES, saveDemo = v => ls.set('gb_settings_site', { demoNames: v });
+const paintSets = () => { $('#swDemo').classList.toggle('on', demo); $('#swSim').classList.toggle('on', ls.get('gb_sim') === 'on'); };
+$('#swDemo').onclick = async () => { const v = !demo; try { await saveDemo(v); demo = v; } catch (e) { alert('저장 실패: ' + (e.code || e)); } paintSets(); };
+$('#swSim').onclick = () => { ls.set('gb_sim', ls.get('gb_sim') === 'on' ? 'off' : 'on'); paintSets(); };
 const COLORS = { pink:'#f9d9df', blue:'#d6e6f7', green:'#d8eedb', yellow:'#fbf1c4', white:'#ffffff', black:'#1c1c1c' };
-if (C.FIREBASE_CONFIG) {
-  const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
-  const [app, fs, au] = await Promise.all([import(V+'firebase-app.js'), import(V+'firebase-firestore.js'), import(V+'firebase-auth.js')]);
-  const a = app.initializeApp(C.FIREBASE_CONFIG);
-  const auth = au.getAuth(a), db = fs.getFirestore(a);
-  let tab = 'memos', memos = [], authors = {}, names = [], unsub = [];
+const S = C.SUPABASE;
+if (S && S.url && S.anonKey) {
+  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  const sb = createClient(S.url, S.anonKey, { auth: { persistSession: true, storageKey: 'gb_sb_admin' } });
+  const flat = r => ({ ...(r.data || {}), id: r.id, uid: r.uid, t: r.t });
+  let tab = 'memos', memos = [], authors = {}, names = [], chans = [];
+  saveDemo = async v => { const { error } = await sb.from('settings').upsert({ id: 'site', t: Date.now(), data: { demoNames: v } }); if (error) throw error; };
 
   $('#loginBtn').onclick = async () => {
     $('#msg').textContent = '';
-    try { await au.signInWithEmailAndPassword(auth, $('#email').value.trim(), $('#pw').value); }
-    catch (e) { $('#msg').textContent = '로그인 실패: ' + e.code; }
+    const { error } = await sb.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#pw').value });
+    if (error) $('#msg').textContent = '로그인 실패: ' + error.message;
   };
   $('#pw').onkeydown = e => { if (e.key === 'Enter') $('#loginBtn').click(); };
-  $('#logout').onclick = () => au.signOut(auth);
+  $('#logout').onclick = () => sb.auth.signOut();
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
     tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); draw();
   });
 
-  au.onAuthStateChanged(auth, user => {
-    unsub.forEach(f => f()); unsub = [];
-    const ok = user && !user.isAnonymous;
-    $('#loginBox').hidden = !!ok; $('#panel').hidden = !ok;
+  const loadAll = async () => {
+    const [m, a, n, st] = await Promise.all([
+      sb.from('memos').select('*').order('t', { ascending: false }).limit(5000),
+      sb.from('memo_authors').select('*').limit(5000),
+      sb.from('names').select('*').order('t', { ascending: false }).limit(5000),
+      sb.from('settings').select('data').eq('id', 'site').maybeSingle()
+    ]);
+    if (m.error || n.error) { $('#list').innerHTML = `<div class="msg">권한이 없어요.</div>`; return; }
+    memos = (m.data || []).map(flat); names = (n.data || []).map(flat);
+    authors = {}; (a.data || []).forEach(r => authors[r.id] = flat(r));
+    demo = st.data && typeof st.data.data.demoNames === 'boolean' ? st.data.data.demoNames : !!C.DEMO_NAMES;
+    paintSets(); draw();
+  };
+  const onUser = user => {
+    chans.forEach(c => sb.removeChannel(c)); chans = [];
+    const ok = user && !user.is_anonymous && user.email;
+    $('#loginBox').hidden = !!ok; $('#panel').hidden = !ok; $('#sets').hidden = !ok;
     if (!ok) return;
-    const err = e => { $('#list').innerHTML = `<div class="msg">권한이 없어요.</div>`; };
-    unsub.push(fs.onSnapshot(fs.query(fs.collection(db, 'memos'), fs.orderBy('t', 'desc')), s => { memos = s.docs.map(d => ({ id: d.id, ...d.data() })); draw(); }, err));
-    unsub.push(fs.onSnapshot(fs.collection(db, 'memo_authors'), s => { authors = {}; s.docs.forEach(d => authors[d.id] = d.data()); draw(); }, err));
-    unsub.push(fs.onSnapshot(fs.query(fs.collection(db, 'names'), fs.orderBy('t', 'desc')), s => { names = s.docs.map(d => ({ id: d.id, ...d.data() })); draw(); }, err));
-  });
+    loadAll();
+    chans.push(sb.channel('adm').on('postgres_changes', { event: '*', schema: 'public' }, () => loadAll()).subscribe());
+  };
+  sb.auth.onAuthStateChange((ev, session) => setTimeout(() => onUser(session && session.user), 0));
 
   const when = ms => ms ? new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '';
   function draw() {
@@ -99,7 +129,7 @@ if (C.FIREBASE_CONFIG) {
       $('#list').innerHTML = head + (names.map(n => {
         const all = byUid[n.uid] || [], nth = all.indexOf(n.id) + 1;
         const dup = all.length > 1 ? ` · 같은 방문자 ${all.length}회 중 ${nth}번째` : '';
-        return `<div class="item"><div class="body"><span style="font-family:'${esc(String(n.font || '').replace(/['"\\;]/g, ''))}',sans-serif">${esc(n.name)}</span>
+        return `<div class="item"><div class="body"><span style="font-family:'${esc(String(n.font || '').replace(/['"\;]/g, ''))}',sans-serif">${esc(n.name)}</span>
           <div class="meta">입장 ${esc(when(n.t))}${dup}</div></div>
           <button class="del" data-col="names" data-id="${esc(n.id)}">삭제</button></div>`;
       }).join('') || '<div class="meta">아직 이름이 없어요.</div>');
@@ -109,11 +139,15 @@ if (C.FIREBASE_CONFIG) {
     const b = e.target.closest('.del'); if (!b) return;
     if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = '정말 삭제'; setTimeout(() => { b.dataset.armed = ''; b.textContent = '삭제'; }, 3000); return; }
     const { col, id } = b.dataset;
-    try {
-      await fs.deleteDoc(fs.doc(db, col, id));
-      if (col === 'memos') await fs.deleteDoc(fs.doc(db, 'memo_authors', id)).catch(() => {});
-    } catch (err) { alert('삭제 실패: ' + err.code); }
+    const { error } = await sb.from(col).delete().eq('id', id);
+    if (error) { alert('삭제 실패: ' + error.message); return; }
+    if (col === 'memos') await sb.from('memo_authors').delete().eq('id', id);
+    loadAll();
   };
+} else {
+  $('#loginBox').hidden = true; $('#sets').hidden = false;
+  const d = ls.get('gb_settings_site'); if (d && typeof d.demoNames === 'boolean') demo = d.demoNames;
+  paintSets();
 }
 </script>
 </body>

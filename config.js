@@ -6,7 +6,7 @@ window.SITE = {
 
   DEMO_NAMES: true,
 
-  FIREBASE_CONFIG: null,
+  SUPABASE: null,
 
   POSTERS: [
     { src: "img/poster1.jpg", w: 300, h: 424, link: "https://www.instagram.com/snudesignweek/" },
@@ -17,6 +17,7 @@ window.SITE = {
     { name: "220동", w: 1654, h: 2338, image: "img/floor1.svg",
       outline: [444, 510, 1114, 1852],
       bounds: [448, 519, 1463, 2122],
+      ppm: 48,
       entrance: [1349, 1848],
       start: { x: 784, y: 1180, k: 1.25 }, maxK: 5, label: 14,
       zones: [
@@ -27,7 +28,7 @@ window.SITE = {
         { rect: [814, 1215, 954, 1490], color: "#8a8a8a" },
         { rect: [444, 1490, 1054, 1852], color: "#bdbdbd" },
       ],
-      geo: null,
+      geo: { p1: [448, 519, 37.4640746, 126.9539471], p2: [1349, 1848, 37.4637703, 126.9540255] },
       booths: [
         { x: 1051, y: 529, w: 59, h: 59, name: "1", cat: "브랜딩", insta: IG },
         { x: 1051, y: 686, w: 59, h: 59, name: "2", cat: "브랜딩", insta: IG },
@@ -77,6 +78,7 @@ window.SITE = {
     { name: "파워플랜트", w: 950, h: 2010, image: "img/floor2.svg",
       outline: [118, 180, 790, 1878],
       bounds: [119, 148, 790, 1879],
+      ppm: 12.4,
       entrance: [480, 1870],
       start: { x: 400, y: 610, k: 1.75 }, maxK: 7, label: 6.5,
       zones: [
@@ -86,7 +88,7 @@ window.SITE = {
         { rect: [515, 390, 612, 545], color: "#bdbdbd" },
         { rect: [525, 200, 775, 390], color: "#555" },
       ],
-      geo: { p1: [118, 1878, 37.46505, 126.95322], p2: [790, 180, 37.46465, 126.95449] },
+      geo: { p1: [118, 1878, 37.4668464, 126.9546057], p2: [790, 180, 37.4657161, 126.9554777] },
       booths: [
         { x: 132, y: 326, w: 25, h: 52, name: "최준혁", cat: "MOBILITY", insta: IG },
         { x: 132, y: 238, w: 25, h: 53, name: "홍세윤", cat: "MOBILITY", insta: IG },

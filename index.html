@@ -94,7 +94,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .langs + .note{display:none}
 #home.entry .langnote{display:block}
 .langnote{display:none;margin:-4px 0 6px}
-.okrow{width:100%;flex:none}.okrow .go{width:100%}
+.okrow{width:100%;flex:none}
+.gate{display:none;font-size:13px;color:var(--sub);text-align:center;padding:2px 8px 8px;flex:none;text-decoration:underline;text-underline-offset:3px}
+#home.entry .gate.show{display:block}
+.zonetoast{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);z-index:8;background:var(--ink);color:#fff;font-weight:700;font-size:15px;padding:7px 16px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.zonetoast.on{opacity:1;transform:translate(-50%,0)}.okrow .go{width:100%}
 
 .circles{display:none;gap:8px;justify-content:center;width:100%;padding:0 14px 6px}
 #home.closed .circles{display:flex;animation:up .5s both}
@@ -128,6 +132,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .medot .in{position:absolute;left:0;top:0;transform:scale(var(--inv,1)) rotate(var(--mr,0deg));transform-origin:0 0}
 .medot .hd{position:absolute;left:-9px;top:-9px;width:18px;height:18px;transform-origin:9px 9px}
 .medot .hd::before{content:"";position:absolute;left:4px;top:-9px;border:5px solid transparent;border-bottom:11px solid rgba(47,123,246,.55);border-top:0}
+.simpad{position:absolute;right:12px;bottom:12px;z-index:7;display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:4px}
+body.sim #map .simpad{display:grid}
+.simpad button{border-radius:12px;background:rgba(34,34,34,.78);color:#fff;font-size:20px;touch-action:none;-webkit-user-select:none;user-select:none}
+.simpad button:active{background:#000}
 .medot i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--me);box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(47,123,246,.18)}
 .medot.blink i{animation:blink .55s ease-in-out 3}
 @keyframes blink{50%{opacity:.1}}
@@ -237,6 +245,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="langs" id="langs"></div>
   <p class="note langnote" data-t="warn"></p>
   <div class="fontrow" id="fonts"></div>
+  <button class="gate" id="gate"></button>
   <div class="okrow"><button class="go" id="okBtn" disabled></button></div>
   <div class="circles">
     <button class="circle" data-to="guest" data-t="guest"></button>
@@ -256,7 +265,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button class="icon" data-back aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="tabs" id="floorTabs"></div>
   </div>
-  <div class="stage" id="mapStage"><div class="rotwrap" id="mapRot"><div class="layer" id="mapLayer"></div></div><canvas id="mini"></canvas></div>
+  <div class="stage" id="mapStage"><div class="zonetoast" id="zoneToast"></div><div class="rotwrap" id="mapRot"><div class="layer" id="mapLayer"></div></div><canvas id="mini"></canvas><div class="simpad"><span></span><button data-m="f">▲</button><span></span><button data-m="l">⟲</button><span></span><button data-m="r">⟳</button><span></span><button data-m="b">▼</button><span></span></div></div>
 </section>
 
 <div id="post">
@@ -320,25 +329,25 @@ const T = {
       anon:'익명으로 남기기',editBtn:'수정',move:'옮기기',stick:'붙이기',cancel:'취소',next:'다음',save:'수정',yes:'네',no:'아니요',
       confirm:'이 이름이 맞나요?',welcome:n=>`환영합니다<br>${n}님`,revisit:'날짜가 지났어요.<br>새로 이름을 쓸까요?',
       locT:'내 위치를 켤까요?',locB:'허용하면 도면에 내 위치가 표시되고, 허용하지 않으면 표시되지 않아요.',locY:'위치 켜기',locN:'안 할게요',locDenied:'이 사이트의 위치 권한이 거부되어 있어요. 브라우저의 사이트 설정에서 위치를 허용으로 바꾼 뒤 다시 눌러주세요.',
-      outside:'전시장 밖이에요',entrance:'전시장 입구',locOff:'위치 꺼짐',locWait:'위치 확인 중',inOther:n=>`${n}에 있어요`,warn:'선택한 언어에 따라 폰트가 깨질 수 있어요',pc:'모바일 환경에서 이용해주세요'},
+      outside:'전시장 밖이에요',gateAsk:'방명록은 전시장 근처에서만 쓸 수 있어요. 위치를 켜주세요.',gateOff:'위치를 켜야 방명록을 쓸 수 있어요',gateFar:'전시장 근처(20m 이내)에서만 방명록을 쓸 수 있어요',zone:n=>`${n} 구역`,entrance:'전시장 입구',locOff:'위치 꺼짐',locWait:'위치 확인 중',inOther:n=>`${n}에 있어요`,warn:'선택한 언어에 따라 폰트가 깨질 수 있어요',pc:'모바일 환경에서 이용해주세요'},
   en:{ok:'OK',total:'Visitors',today:'Today',day:n=>n>0?`Day ${n}`:`${1-n} day${1-n>1?'s':''} to go`,ppl:n=>`${n}`,
       map:'Explore<br>the floor',memo:'Leave a<br>note',guest:'View<br>guestbook',route:'Walk-<br>way',
       anon:'Post anonymously',editBtn:'Edit',move:'Move',stick:'Stick',cancel:'Cancel',next:'Next',save:'Save',yes:'Yes',no:'No',
       confirm:'Is this your name?',welcome:n=>`Welcome,<br>${n}`,revisit:"It's a new day.<br>Sign the guestbook again?",
       locT:'Turn on location?',locB:"If you allow it, your position appears on the map. If not, it won't be shown.",locY:'Turn on',locN:'Not now',locDenied:'Location access is blocked for this site. Allow it in your browser’s site settings, then tap again.',
-      outside:"You're outside the venue",entrance:'Entrance',locOff:'Location off',locWait:'Locating…',inOther:n=>`You're in ${n}`,warn:'Some fonts may not display every character',pc:'Please open this page on a mobile device'},
+      outside:"You're outside the venue",gateAsk:'The guestbook can only be signed near the venue. Please turn on location.',gateOff:'Turn on location to sign the guestbook',gateFar:'You can sign only within 20m of the venue',zone:n=>`${n} zone`,entrance:'Entrance',locOff:'Location off',locWait:'Locating…',inOther:n=>`You're in ${n}`,warn:'Some fonts may not display every character',pc:'Please open this page on a mobile device'},
   ja:{ok:'OK',total:'累計来場',today:'本日来場',day:n=>n>0?`${n}日目`:`開幕まで${1-n}日`,ppl:n=>`${n}人`,
       map:'会場を<br>見る',memo:'感想を<br>書く',guest:'芳名録を<br>見る',route:'通路',
       anon:'匿名で残す',editBtn:'編集',move:'移動',stick:'貼る',cancel:'キャンセル',next:'次へ',save:'保存',yes:'はい',no:'いいえ',
       confirm:'このお名前でよろしいですか？',welcome:n=>`ようこそ<br>${n}さん`,revisit:'日付が変わりました。<br>もう一度お名前を書きますか？',
       locT:'位置情報をオンにしますか？',locB:'許可すると地図に現在地が表示されます。許可しない場合は表示されません。',locY:'オンにする',locN:'しない',locDenied:'このサイトの位置情報がブロックされています。ブラウザのサイト設定で許可してから、もう一度押してください。',
-      outside:'会場の外にいます',entrance:'入口',locOff:'位置情報オフ',locWait:'位置を確認中',inOther:n=>`${n}にいます`,warn:'言語によってはフォントが正しく表示されない場合があります',pc:'モバイル端末でご覧ください'},
+      outside:'会場の外にいます',gateAsk:'芳名録は会場の近くでのみ記入できます。位置情報をオンにしてください。',gateOff:'記入するには位置情報をオンにしてください',gateFar:'会場から20m以内でのみ記入できます',zone:n=>`${n}エリア`,entrance:'入口',locOff:'位置情報オフ',locWait:'位置を確認中',inOther:n=>`${n}にいます`,warn:'言語によってはフォントが正しく表示されない場合があります',pc:'モバイル端末でご覧ください'},
   zh:{ok:'确定',total:'累计参观',today:'今日参观',day:n=>n>0?`第${n}天`:`距开幕${1-n}天`,ppl:n=>`${n}人`,
       map:'参观<br>展厅',memo:'留下<br>感想',guest:'浏览<br>留言簿',route:'通道',
       anon:'匿名留言',editBtn:'编辑',move:'移动',stick:'贴上',cancel:'取消',next:'下一步',save:'保存',yes:'是',no:'否',
       confirm:'这个名字对吗？',welcome:n=>`欢迎光临<br>${n}`,revisit:'日期已变更。<br>要重新签名吗？',
       locT:'要开启定位吗？',locB:'允许后会在地图上显示你的位置，不允许则不显示。',locY:'开启定位',locN:'暂不',locDenied:'此网站的定位权限已被拒绝。请在浏览器的网站设置中允许定位后再试。',
-      outside:'你在展厅外',entrance:'入口',locOff:'定位已关闭',locWait:'正在定位',inOther:n=>`你在${n}`,warn:'根据所选语言，字体可能无法正常显示',pc:'请在手机上浏览'},
+      outside:'你在展厅外',gateAsk:'留言簿仅可在展厅附近签名，请开启定位。',gateOff:'请开启定位后签名',gateFar:'仅可在展厅20米范围内签名',zone:n=>`${n}区`,entrance:'入口',locOff:'定位已关闭',locWait:'正在定位',inOther:n=>`你在${n}`,warn:'根据所选语言，字体可能无法正常显示',pc:'请在手机上浏览'},
 };
 const COLORS = { pink:'#f9d9df', blue:'#d6e6f7', green:'#d8eedb', yellow:'#fbf1c4', white:'#ffffff', black:'#1c1c1c' };
 
@@ -409,39 +418,66 @@ function dialog(html, buttons, onOpen) {
 }
 
 const store = (() => {
-  const subs = {}; let fb = null; const api = { uid: null };
+  const subs = {}; let sb = null; const api = { uid: null };
   const lget = col => ls.get('gb_' + col) || [];
   const lset = (col, list) => { ls.set('gb_' + col, list); (subs[col] || []).forEach(cb => cb(list)); };
+  const flat = r => ({ ...(r.data || {}), id: r.id, uid: r.uid, t: r.t });
+  const split = d => { const { id, uid, t, ...data } = d; return { uid: uid || api.uid, t: t || Date.now(), data }; };
   api.ready = (async () => {
-    if (C.FIREBASE_CONFIG) {
+    const S = C.SUPABASE;
+    if (S && S.url && S.anonKey) {
       try {
-        const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
-        const [app, fs, au] = await Promise.all([import(V+'firebase-app.js'), import(V+'firebase-firestore.js'), import(V+'firebase-auth.js')]);
-        const a = app.initializeApp(C.FIREBASE_CONFIG);
-        const cred = await au.signInAnonymously(au.getAuth(a));
-        fb = { fs, db: fs.getFirestore(a) }; api.uid = cred.user.uid; return;
-      } catch (e) { fb = null; }
+        const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+        const c = createClient(S.url, S.anonKey, { auth: { persistSession: true, storageKey: 'gb_sb' } });
+        let { data: { session } } = await c.auth.getSession();
+        if (!session) { const r = await c.auth.signInAnonymously(); if (r.error) throw r.error; session = r.data.session; }
+        sb = c; api.uid = session.user.id; return;
+      } catch (e) { sb = null; }
     }
     api.uid = ls.get('gb_uid') || (Date.now().toString(36) + Math.random().toString(36).slice(2,8));
     ls.set('gb_uid', api.uid);
   })();
   api.add = async (col, data) => {
     await api.ready;
-    if (fb) return (await fb.fs.addDoc(fb.fs.collection(fb.db, col), data)).id;
+    if (sb) { const { data: r, error } = await sb.from(col).insert(split(data)).select('id').single(); if (error) throw error; return r.id; }
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
     lset(col, [...lget(col), { id, ...data }]); return id;
   };
-  api.set = async (col, id, data) => { await api.ready; if (fb) return fb.fs.setDoc(fb.fs.doc(fb.db, col, id), data); };
+  api.set = async (col, id, data) => {
+    await api.ready;
+    if (sb) { const { error } = await sb.from(col).upsert({ id, ...split(data) }); if (error) throw error; }
+  };
   api.update = async (col, id, patch) => {
     await api.ready;
-    if (fb) return fb.fs.updateDoc(fb.fs.doc(fb.db, col, id), patch);
+    if (sb) {
+      const { data: r, error } = await sb.from(col).select('data').eq('id', id).single(); if (error) throw error;
+      const u = await sb.from(col).update({ data: { ...(r.data || {}), ...patch } }).eq('id', id); if (u.error) throw u.error; return;
+    }
     lset(col, lget(col).map(r => r.id === id ? { ...r, ...patch } : r));
   };
   api.watch = async (col, cb) => {
     await api.ready;
-    if (fb) { const { fs, db } = fb;
-      return fs.onSnapshot(fs.query(fs.collection(db, col), fs.orderBy('t')), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() })))); }
+    if (sb) {
+      const rows = new Map();
+      const emit = () => cb([...rows.values()].sort((a, b) => (a.t || 0) - (b.t || 0)));
+      const load = async () => { const { data } = await sb.from(col).select('*').order('t').limit(5000); rows.clear(); (data || []).forEach(r => rows.set(r.id, flat(r))); emit(); };
+      sb.channel('w_' + col).on('postgres_changes', { event: '*', schema: 'public', table: col }, p => {
+        if (p.eventType === 'DELETE') rows.delete(p.old.id); else rows.set(p.new.id, flat(p.new));
+        emit();
+      }).subscribe(st => { if (st === 'SUBSCRIBED') load(); });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+      return;
+    }
     (subs[col] ||= []).push(cb); cb(lget(col));
+  };
+  api.watchDoc = async (col, id, cb) => {
+    await api.ready;
+    if (sb) {
+      const load = async () => { const { data } = await sb.from(col).select('data').eq('id', id).maybeSingle(); cb(data ? data.data : null); };
+      sb.channel('d_' + col + id).on('postgres_changes', { event: '*', schema: 'public', table: col, filter: 'id=eq.' + id }, p => cb(p.new && p.new.data ? p.new.data : null)).subscribe();
+      return load();
+    }
+    cb(ls.get('gb_' + col + '_' + id));
   };
   return api;
 })();
@@ -460,7 +496,8 @@ function route() {
   if (v !== 'post') $('#postFrame').src = 'about:blank';
   if (homeLike) setHome(v);
   if (mapLike && cur !== 'post' && v !== 'post') openMap(v === 'route' ? 'route' : 'map');
-  if (!mapLike) stopGeo();
+  if (!mapLike && v !== 'entry') stopGeo();
+  if (v === 'entry') askLocOnce();
   if (v === 'memo' && cur !== 'memo') requestAnimationFrame(() => wbPZ.reset());
   if (v !== 'memo') cancelPlace();
   cur = v;
@@ -555,7 +592,7 @@ function bindInput(inp) {
     const v = clip(inp.value); if (v !== inp.value) inp.value = v;
     const d = detectLang(v);
     if (d && !langPicked && d !== lang) { lang = d; font = LANGS[d].fonts[0]; paintStatic(); inp.placeholder = LANGS[lang].sample; }
-    $('#okBtn').disabled = !inp.value.trim();
+    $('#okBtn').disabled = !inp.value.trim() || !venueOK; gateUI();
     drawFonts(); styleInput();
   };
   inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) askName(); };
@@ -572,6 +609,7 @@ $('#fonts').onclick = e => { const b = e.target.closest('button'); if (!b) retur
 $('#okBtn').onclick = () => askName();
 
 async function askName() {
+  if (!venueOK) return;
   const inp = $('#nameIn'); const name = clip((inp && inp.value || '').trim());
   if (!name || writing) return;
   inp.blur();
@@ -652,7 +690,7 @@ function setHome(v) {
   $('#badge').classList.toggle('ready', state === 'closed');
   if (state === 'browse') pg = pageCount() - 1;
   setBadge(); drawFonts(); drawPage(); drawStats();
-  $('#okBtn').disabled = !($('#nameIn') && $('#nameIn').value.trim());
+  $('#okBtn').disabled = !($('#nameIn') && $('#nameIn').value.trim()) || !venueOK; gateUI();
 }
 let flipping = false;
 function holes(W) {
@@ -741,12 +779,15 @@ function drawStats() {
 }
 setInterval(drawStats, 60000);
 
-const DEMO = C.DEMO_NAMES ? [{"name": "김하늘", "font": "Nanum Pen Script"}, {"name": "이도윤", "font": "Noto Sans KR"}, {"name": "박서연", "font": "Jua"}, {"name": "Emily Carter", "font": "Caveat"}, {"name": "최민준", "font": "Gaegu"}, {"name": "정유나", "font": "Gowun Batang"}, {"name": "さくら", "font": "Yomogi"}, {"name": "한지우", "font": "Nanum Pen Script"}, {"name": "王小明", "font": "Ma Shan Zheng"}, {"name": "오세린", "font": "Noto Sans KR"}, {"name": "Lucas Moreau", "font": "Playfair Display"}, {"name": "윤하람", "font": "Jua"}, {"name": "강다온", "font": "Gaegu"}, {"name": "たなか ゆうと", "font": "Zen Maru Gothic"}, {"name": "서지안", "font": "Gowun Batang"}, {"name": "임가온누리별빛하늘바다", "font": "Nanum Pen Script"}, {"name": "Sophie", "font": "Pacifico"}, {"name": "조은솔", "font": "Noto Sans KR"}, {"name": "李静", "font": "ZCOOL KuaiLe"}, {"name": "신예준", "font": "Jua"}, {"name": "Alexander Montgomery Smith", "font": "Caveat"}, {"name": "배수아", "font": "Gaegu"}].map((n, i) => ({ ...n, id: 'demo' + i, t: Date.parse('2026-11-27T10:00:00+09:00') + i * 6e5 })) : [];
-store.watch('names', list => {
-  names = [...DEMO, ...list].filter(n => n && n.name).map(n => ({ ...n, name: clip(String(n.name)) }));
+const DEMO_LIST = [{"name": "김하늘", "font": "Nanum Pen Script"}, {"name": "이도윤", "font": "Noto Sans KR"}, {"name": "박서연", "font": "Jua"}, {"name": "Emily Carter", "font": "Caveat"}, {"name": "최민준", "font": "Gaegu"}, {"name": "정유나", "font": "Gowun Batang"}, {"name": "さくら", "font": "Yomogi"}, {"name": "한지우", "font": "Nanum Pen Script"}, {"name": "王小明", "font": "Ma Shan Zheng"}, {"name": "오세린", "font": "Noto Sans KR"}, {"name": "Lucas Moreau", "font": "Playfair Display"}, {"name": "윤하람", "font": "Jua"}, {"name": "강다온", "font": "Gaegu"}, {"name": "たなか ゆうと", "font": "Zen Maru Gothic"}, {"name": "서지안", "font": "Gowun Batang"}, {"name": "임가온누리별빛하늘바다", "font": "Nanum Pen Script"}, {"name": "Sophie", "font": "Pacifico"}, {"name": "조은솔", "font": "Noto Sans KR"}, {"name": "李静", "font": "ZCOOL KuaiLe"}, {"name": "신예준", "font": "Jua"}, {"name": "Alexander Montgomery Smith", "font": "Caveat"}, {"name": "배수아", "font": "Gaegu"}].map((n, i) => ({ ...n, id: 'demo' + i, t: Date.parse('2026-11-27T10:00:00+09:00') + i * 6e5 }));
+let rawNames = [], demoOn = !!C.DEMO_NAMES;
+function applyNames() {
+  names = [...(demoOn ? DEMO_LIST : []), ...rawNames].filter(n => n && n.name).map(n => ({ ...n, name: clip(String(n.name)) }));
   if (!writing) { if ($('#home').classList.contains('browse')) pg = Math.min(pg, pageCount() - 1); drawPage(); }
   drawStats();
-});
+}
+store.watch('names', list => { rawNames = list; applyNames(); });
+store.watchDoc('settings', 'site', d => { const v = d && typeof d.demoNames === 'boolean' ? d.demoNames : !!C.DEMO_NAMES; if (v !== demoOn) { demoOn = v; applyNames(); } });
 
 function PanZoom(stage, layer, o) {
   let k = 1, tx = 0, ty = 0, minK = 1, vw = 0, vh = 0;
@@ -789,7 +830,7 @@ function PanZoom(stage, layer, o) {
     const cx = vw * .5, cy = vh * .78, dx = p[0] - cx, dy = p[1] - cy;
     return [cx + dx * Math.cos(R) - dy * Math.sin(R), cy + dx * Math.sin(R) + dy * Math.cos(R)]; };
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('button.fab,.placebar,#mini')) return;
+    if (e.target.closest('button.fab,.placebar,#mini,.simpad')) return;
     pts.set(e.pointerId, loc(e));
     if (pts.size === 1) {
       moved = 0; drag = false; downT = e.target;
@@ -880,7 +921,7 @@ function drawFloor() {
   dotEl = null;
   mapPZ.reset(); drawDot(); drawMini();
 }
-$('#floorTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; floor = +b.dataset.i; dotShown = false; drawFloor(); };
+$('#floorTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; floor = +b.dataset.i; dotShown = false; drawFloor(); if (SIM && geoWatch === 'sim') simStart(); };
 function drawMini() {
   const f = plan(); if (!f || !$('#map').classList.contains('on')) return;
   const O = world(f), W = O.w, H = O.h, cw = 150, ch = Math.round(cw * H / W), dpr = window.devicePixelRatio || 1;
@@ -889,7 +930,8 @@ function drawMini() {
   c.setTransform(dpr * s, 0, 0, dpr * s, 0, 0); c.clearRect(0, 0, W, H);
   const o = outline(f);
   c.fillStyle = '#fff'; c.fillRect(O.ox + o[0], O.oy + o[1], o[2] - o[0], o[3] - o[1]);
-  (f.zones || []).forEach(z => { c.fillStyle = z.color || '#ddd'; c.fillRect(O.ox + z.rect[0], O.oy + z.rect[1], z.rect[2] - z.rect[0], z.rect[3] - z.rect[1]); });
+  (f.zones || []).forEach(z => { c.fillStyle = !curZone ? (z.color || '#ddd') : z.name === curZone ? '#ffffff' : '#a8a8a8'; c.fillRect(O.ox + z.rect[0], O.oy + z.rect[1], z.rect[2] - z.rect[0], z.rect[3] - z.rect[1]); });
+  if (curZone) (f.booths || []).forEach(b => { c.fillStyle = b.cat === curZone ? '#111' : '#6e6e6e'; c.fillRect(O.ox + b.x, O.oy + b.y, b.w, b.h); });
   c.lineWidth = u; c.strokeStyle = '#888'; c.strokeRect(O.ox + o[0], O.oy + o[1], o[2] - o[0], o[3] - o[1]);
   const { k, tx, ty, vw, vh } = view;
   if (k) { c.lineWidth = 1.5 * u; c.strokeStyle = '#222'; c.strokeRect(-tx / k, -ty / k, vw / k, vh / k); }
@@ -941,11 +983,63 @@ function paintLoc() {
 const onMapView = () => $('#map').classList.contains('on');
 const geoDenied = async () => { try { return navigator.permissions && (await navigator.permissions.query({ name: 'geolocation' })).state === 'denied'; } catch (e) { return false; } };
 $('#locBtn').onclick = async () => {
-  if (ls.get('gb_loc') === 'on') { ls.set('gb_loc', 'off'); stopGeo(); myPos = null; }
+  if (ls.get('gb_loc') === 'on') { ls.set('gb_loc', 'off'); stopGeo(); myPos = null; if (!SIM) venueOK = false; }
   else if (await geoDenied()) { dialog(`<h3>${sx(esc(t('locT')))}</h3><p>${esc(t('locDenied'))}</p>`, [{ label: t('ok'), primary: true }]); }
-  else { ls.set('gb_loc', 'on'); autoFloor = false; if (onMapView()) startGeo(); }
-  paintLoc(); drawDot();
+  else { ls.set('gb_loc', 'on'); autoFloor = false; if (onMapView() || cur === 'entry') startGeo(); }
+  paintLoc(); drawDot(); gateUI();
 };
+$('#gate').onclick = () => { if (ls.get('gb_loc') !== 'on') { ls.set('gb_loc_asked', true); $('#locBtn').onclick(); } };
+let venueOK = false, curZone = null, zoneTm = 0;
+FLOORS.forEach(f => (f.zones || []).forEach(z => {
+  if (z.name) return;
+  const n = {};
+  (f.booths || []).forEach(b => { const x = b.x + b.w / 2, y = b.y + b.h / 2; if (b.cat && x >= z.rect[0] && x <= z.rect[2] && y >= z.rect[1] && y <= z.rect[3]) n[b.cat] = (n[b.cat] || 0) + 1; });
+  const k = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; if (k) z.name = k;
+}));
+function gateUI() {
+  const g = $('#gate'); if (!g) return;
+  const on = ls.get('gb_loc') === 'on';
+  g.textContent = venueOK ? '' : !on ? t('gateOff') : !myPos ? t('locWait') : t('gateFar');
+  g.classList.toggle('show', !venueOK);
+  const inp = $('#nameIn'); $('#okBtn').disabled = !(inp && inp.value.trim()) || !venueOK;
+}
+function rawProject(f, pos) {
+  const g = f.geo; if (!g || !g.p1 || !g.p2) return null;
+  const [x1, y1, la1, ln1] = g.p1, [x2, y2, la2, ln2] = g.p2, cs = Math.cos(la1 * Math.PI / 180);
+  const L = (la, ln) => [ln * cs * 111320, -la * 110540], A = L(la1, ln1), B = L(la2, ln2), Q = L(pos.lat, pos.lng);
+  const dz = [B[0] - A[0], B[1] - A[1]], dw = [x2 - x1, y2 - y1], den = dz[0] ** 2 + dz[1] ** 2;
+  if (!den) return null;
+  const a = [(dw[0] * dz[0] + dw[1] * dz[1]) / den, (dw[1] * dz[0] - dw[0] * dz[1]) / den], q = [Q[0] - A[0], Q[1] - A[1]];
+  return { x: x1 + a[0] * q[0] - a[1] * q[1], y: y1 + a[0] * q[1] + a[1] * q[0], mpp: Math.sqrt(den / (dw[0] ** 2 + dw[1] ** 2)) };
+}
+function venueDist(pos) {
+  let best = Infinity, any = false;
+  FLOORS.forEach(f => {
+    const r = rawProject(f, pos); if (!r) return; any = true;
+    const o = outline(f), dx = Math.max(o[0] - r.x, 0, r.x - o[2]), dy = Math.max(o[1] - r.y, 0, r.y - o[3]);
+    best = Math.min(best, Math.hypot(dx, dy) * r.mpp);
+  });
+  return any ? best : 0;
+}
+function askLocOnce() {
+  gateUI();
+  if (ls.get('gb_loc') === 'on') return startGeo();
+  if (ls.get('gb_loc_asked') || SIM) return;
+  ls.set('gb_loc_asked', true);
+  dialog(`<h3>${sx(esc(t('locT')))}</h3><p>${esc(t('gateAsk'))}</p>`, [{ label: t('locN') }, { label: t('locY'), primary: true }])
+    .then(i => { ls.set('gb_loc', i === 1 ? 'on' : 'off'); paintLoc(); if (i === 1) startGeo(); gateUI(); });
+}
+function zoneAt(f, x, y) {
+  const z = (f.zones || []).find(z => z.name && x >= z.rect[0] && x <= z.rect[2] && y >= z.rect[1] && y <= z.rect[3]);
+  return z ? z.name : null;
+}
+function setZone(z) {
+  if (z === curZone) return;
+  curZone = z; drawMini();
+  if (!z) return;
+  const el = $('#zoneToast'); el.innerHTML = sx(esc(t('zone')(z))); el.classList.add('on');
+  clearTimeout(zoneTm); zoneTm = setTimeout(() => el.classList.remove('on'), 1800);
+}
 function openMap(mode) {
   if (mode !== mapMode) { mapMode = mode; floor = 0; }
   dotShown = false; autoFloor = false;
@@ -954,26 +1048,42 @@ function openMap(mode) {
   if (ls.get('gb_loc_asked')) return;
   ls.set('gb_loc_asked', true);
   dialog(`<h3>${sx(esc(t('locT')))}</h3><p>${esc(t('locB'))}</p>`, [{ label: t('locN') }, { label: t('locY'), primary: true }])
-    .then(i => { ls.set('gb_loc', i === 1 ? 'on' : 'off'); paintLoc(); if (i === 1) startGeo(); drawDot(); });
+    .then(i => { ls.set('gb_loc', i === 1 ? 'on' : 'off'); paintLoc(); if (i === 1) startGeo(); drawDot(); gateUI(); });
+}
+function onFix(np) {
+  if (!SIM) { venueOK = venueDist(np) <= 20; gateUI(); }
+  stepped = false;
+  if (lastFix && meters(lastFix, np) >= 1) { lastFix = np; stepped = true; walking(true); } else if (!lastFix) { lastFix = np; stepped = true; first = true; } else if (!myPos || meters(myPos, np) < .1) walking(false);
+  myPos = np; if (onMapView()) drawDot();
+}
+const SIM = framed || ls.get('gb_sim') === 'on', LAT0 = 37.46, LNG0 = 126.95, CS0 = Math.cos(LAT0 * Math.PI / 180);
+let sim = null;
+if (SIM) venueOK = true;
+const simLL = (f, x, y) => ({ lat: LAT0 - (y - f.entrance[1]) / f.ppm / 110540, lng: LNG0 + (x - f.entrance[0]) / f.ppm / (111320 * CS0), sim: true, f });
+function simStart() {
+  const f = plan(); if (!f || !f.entrance) return;
+  sim = { f, x: f.entrance[0], y: f.entrance[1], h: 0 };
+  lastFix = null; first = false; onFix(simLL(f, sim.x, sim.y));
 }
 function startGeo() {
+  if (SIM) { if (!sim || sim.f !== plan()) simStart(); geoWatch = 'sim'; return; }
   if (geoWatch !== null || !navigator.geolocation) return;
   compassOn();
   try {
     geoWatch = navigator.geolocation.watchPosition(
-      p => {
-        const np = { lat: p.coords.latitude, lng: p.coords.longitude };
-        stepped = false;
-        if (lastFix && meters(lastFix, np) >= 1) { lastFix = np; stepped = true; walking(true); } else if (!lastFix) { lastFix = np; stepped = true; first = true; } else walking(false);
-        myPos = np; drawDot();
-      },
+      p => onFix({ lat: p.coords.latitude, lng: p.coords.longitude }),
       err => { if (err.code === 1) { ls.set('gb_loc', 'off'); stopGeo(); paintLoc(); drawDot(); } },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
   } catch (e) { geoWatch = null; }
 }
-function stopGeo() { compass = null; if (geoWatch !== null && navigator.geolocation) navigator.geolocation.clearWatch(geoWatch); geoWatch = null; }
-const SIM = false; let sim = null;
+function stopGeo() { compass = null; if (geoWatch === 'sim') { geoWatch = null; return; } if (geoWatch !== null && navigator.geolocation) navigator.geolocation.clearWatch(geoWatch); geoWatch = null; }
 function project(f, pos) {
+  if (pos.sim) {
+    if (pos.f !== f) return null;
+    const x = f.entrance[0] + (pos.lng - LNG0) * 111320 * CS0 * f.ppm, y = f.entrance[1] - (pos.lat - LAT0) * 110540 * f.ppm, o = outline(f);
+    const near = Math.hypot(x - f.entrance[0], y - f.entrance[1]) / f.ppm <= 5;
+    return { x, y, near, inside: inWorld(f, x, y) };
+  }
   const g = f.geo; if (!g || !g.p1 || !g.p2) return null;
   const [x1, y1, la1, ln1] = g.p1, [x2, y2, la2, ln2] = g.p2, cs = Math.cos(la1 * Math.PI / 180);
   const L = (la, ln) => [ln * cs * 111320, -la * 110540], A = L(la1, ln1), B = L(la2, ln2), Q = L(pos.lat, pos.lng);
@@ -1004,6 +1114,7 @@ function drawDot() {
   }
   const [x, y] = pos ? [Math.min(O.w, Math.max(0, pos[0])), Math.min(O.h, Math.max(0, pos[1]))] : f.entrance ? [O.ox + f.entrance[0], O.oy + f.entrance[1]] : [O.pad * .5, O.h - O.pad * .5];
   dotXY = [x, y];
+  setZone(pos ? zoneAt(f, x - O.ox, y - O.oy) : null);
   if (!dotEl) {
     dotEl = document.createElement('div'); dotEl.className = 'medot' + (dotShown ? '' : ' blink');
     dotEl.innerHTML = '<div class="in"><s class="hd"></s><i></i><b></b><em></em></div>'; mapLayer.appendChild(dotEl); dotShown = true;
@@ -1168,6 +1279,27 @@ $('#placeOk').onclick = async () => {
 
 addEventListener('resize', () => { if (cur === 'map' || cur === 'route') { mapPZ.reset(); drawDot(); } if (cur === 'memo') wbPZ.refit(); });
 
+if (SIM) {
+  document.body.classList.add('sim');
+  let hold = null, tm = 0;
+  const tick = () => {
+    if (!hold || !sim) return;
+    if (ls.get('gb_loc') !== 'on') { ls.set('gb_loc', 'on'); ls.set('gb_loc_asked', true); paintLoc(); startGeo(); }
+    if (hold === 'l') sim.h -= 9; else if (hold === 'r') sim.h += 9;
+    else {
+      const st = 1.4 * .1 * sim.f.ppm * (hold === 'f' ? 1 : -1), a = sim.h * Math.PI / 180;
+      sim.x += Math.sin(a) * st; sim.y -= Math.cos(a) * st;
+      onFix(simLL(sim.f, sim.x, sim.y)); return;
+    }
+    drawDot();
+  };
+  const go = m => { if (!sim) { ls.set('gb_loc', 'on'); ls.set('gb_loc_asked', true); paintLoc(); startGeo(); } hold = m; clearInterval(tm); tick(); tm = setInterval(tick, 100); };
+  const stop = () => { hold = null; clearInterval(tm); };
+  document.querySelectorAll('.simpad button').forEach(b => {
+    b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture && b.setPointerCapture(e.pointerId); go(b.dataset.m); });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, stop));
+  });
+}
 paintStatic();
 paintLoc();
 route();
