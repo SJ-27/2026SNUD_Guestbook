@@ -14,7 +14,7 @@ window.SITE = {
   FLOORS: [
     { name: '전시장 1', w: 2338, h: 1654, image: 'img/floor1.png',
       outline: [510, 540, 1852, 1210],
-      start: { x: 1180, y: 870, k: 2.5 }, maxK: 5, label: 14,
+      start: { x: 1180, y: 870, k: 1.25 }, maxK: 5, label: 14,
       zones: [
         { rect: [521, 540, 1209, 720],  color: '#3a3a3a' },
         { rect: [521, 720, 852, 1210],  color: '#3a3a3a' },
@@ -71,7 +71,7 @@ window.SITE = {
       ]},
     { name: '전시장 2', w: 2010, h: 950, image: 'img/floor2.png',
       outline: [132, 118, 1830, 790],
-      start: { x: 1400, y: 400, k: 3.5 }, maxK: 7, label: 6.5,
+      start: { x: 1400, y: 400, k: 1.75 }, maxK: 7, label: 6.5,
       zones: [
         { rect: [985, 125, 1420, 440],  color: '#3a3a3a' },
         { rect: [1420, 125, 1625, 440], color: '#6a6a6a' },
