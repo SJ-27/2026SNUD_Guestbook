@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>방명록</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Nanum+Pen+Script&family=Gaegu:wght@700&family=Jua&family=Gowun+Batang:wght@700&family=Caveat:wght@600&family=Playfair+Display:ital,wght@1,600&family=Pacifico&family=Zen+Maru+Gothic:wght@700&family=Yomogi&family=Kaisei+Decol:wght@700&family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&family=Liu+Jian+Mao+Cao&family=Noto+Sans:wght@500&family=Noto+Serif:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e6e6e4; --card:#f4f4f2; --ink:#222; --sub:#8a8a86; --me:#2f7bf6;
+  --pink:#f9d9df; --blue:#d6e6f7; --green:#d8eedb; --yellow:#fbf1c4;
+  --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
+  --nbw:min(92vw,380px,calc((100svh - 390px) * .82));
+  --hand:'Nanum Pen Script','Yomogi','Ma Shan Zheng','Caveat',cursive;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.view{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(12px + var(--safe-t)) 16px calc(16px + var(--safe-b))}
+.view.on{display:flex}
+.icon{width:56px;height:56px;flex:none;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.icon svg{width:30px;height:30px}
+.go{height:54px;border-radius:99px;background:var(--ink);color:#fff;font-size:17px;font-weight:700;padding:0 24px}
+.go:disabled{opacity:.3}
+.ghost{height:54px;border-radius:99px;background:var(--card);font-size:17px;font-weight:700;padding:0 22px}
+
+#globe{position:fixed;top:calc(12px + var(--safe-t));right:14px;z-index:15;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;opacity:.45}
+#globe svg{width:26px;height:26px}
+#locBtn{position:fixed;top:calc(12px + var(--safe-t));right:62px;z-index:15;width:44px;height:44px;border-radius:50%;display:none;place-items:center;opacity:.45;color:var(--ink)}
+#locBtn.show{display:grid}
+#locBtn.on{opacity:1;color:var(--me)}
+#locBtn svg{width:24px;height:24px}
+
+/* 홈 */
+#home{align-items:center}
+.headrow{width:100%;height:44px;display:flex;align-items:center;padding-right:110px}
+.badge{display:none;align-items:center;height:40px;max-width:60vw;padding:0 14px;border-radius:99px;background:var(--card);opacity:0;transition:opacity .2s}
+.badge span{font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+#home.closed .badge,#home.flying .badge{display:flex}
+#home.closed .badge.ready{opacity:1}
+.homeback{display:none}
+#home.browse .homeback{display:grid;width:44px;height:44px}
+#home.browse .homeback svg{width:24px;height:24px}
+.stats{display:flex;gap:22px;justify-content:center;margin:2px 0 0;min-height:52px}
+.stats div{text-align:center;line-height:1.2}
+.stats b{display:block;font-size:21px}
+.stats span{font-size:13px;color:var(--sub)}
+#home.browse .stats,#home.entry .stats{visibility:hidden}
+
+.stage3d{flex:1;width:100%;display:grid;place-items:center;perspective:1000px}
+.nb{position:relative;width:var(--nbw);aspect-ratio:.82;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+#home.entry .nb{transform:rotateX(24deg) translateY(-10px)}
+.page,.cover{position:absolute;inset:0;border-radius:6px 6px 10px 10px}
+.page{background:#fffdf8;box-shadow:0 18px 30px rgba(0,0,0,.16),0 2px 0 #ddd8cc,0 4px 0 #f6f3ec,0 6px 0 #ddd8cc;overflow:hidden}
+.page::after{content:"";position:absolute;top:0;bottom:0;left:16px;border-left:1.5px solid #f0b8b8}
+.rings{position:absolute;top:-10px;left:6%;right:6%;height:26px;display:flex;justify-content:space-between;z-index:3;pointer-events:none}
+.rings i{width:8px;height:26px;border-radius:5px;background:linear-gradient(90deg,#8d8d8d,#e8e8e8 50%,#8d8d8d)}
+.lines{position:absolute;left:24px;right:18px;top:20%;bottom:8%;display:grid;grid-template-rows:repeat(6,1fr);--maxfs:calc(var(--nbw) * .1)}
+.lines div{container-type:inline-size;display:flex;align-items:flex-end;padding-bottom:3px;border-bottom:1px solid #c9d6e3;overflow:hidden}
+.lines span,.lines input{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.lines input{border:0;background:transparent;font-family:inherit;padding:0;outline:none;color:var(--ink)}
+.lines input::placeholder{color:#c4c4c4}
+.lines.fl{animation:fl .35s}.lines.fr{animation:fr .35s}
+@keyframes fl{from{opacity:0;transform:translateX(30px)}}
+@keyframes fr{from{opacity:0;transform:translateX(-30px)}}
+.cover{background:linear-gradient(160deg,#2f2f2f,#1b1b1b);color:#f3f3f1;display:grid;place-items:center;padding:24px;text-align:center;font-size:24px;font-weight:700;line-height:1.25;transform-origin:50% 0;backface-visibility:hidden;transition:transform .9s cubic-bezier(.5,0,.2,1);box-shadow:0 18px 30px rgba(0,0,0,.2);z-index:2}
+.nb.open .cover{transform:rotateX(176deg)}
+.welcome{position:absolute;inset:18% 16px 10%;display:grid;place-items:center;text-align:center;background:rgba(255,253,248,.94);font-size:20px;font-weight:700;line-height:1.5;opacity:0;transition:opacity .45s;pointer-events:none;z-index:4}
+.welcome.on{opacity:1}
+.welcome .wn{display:inline-block;font-weight:400;line-height:1.2;white-space:nowrap}
+
+.fontrow{flex:none;display:flex;gap:8px;overflow-x:auto;width:100%;padding:4px 2px 10px;scrollbar-width:none}
+.fontrow::-webkit-scrollbar{display:none}
+.fontrow button{flex:none;height:50px;min-width:92px;max-width:220px;padding:0 16px;border-radius:14px;background:var(--card);font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fontrow button.on{box-shadow:0 0 0 2px var(--ink)}
+#home .fontrow,#home .okrow,#home .langs{display:none}
+#home.entry .fontrow,#home.entry .okrow,#home.entry .langs{display:flex}
+.langs{gap:5px;justify-content:center;width:100%;padding:8px 0 8px;flex:none}
+.langs button{height:40px;padding:0 11px;border-radius:99px;font-size:13px;font-weight:700;background:var(--card);white-space:nowrap}
+.langs button.on{background:var(--ink);color:#fff}
+.langs + .note{display:none}
+#home.entry .langnote{display:block}
+.langnote{display:none;margin:-4px 0 6px}
+.okrow{width:100%;flex:none}.okrow .go{width:100%}
+
+.circles{display:none;gap:8px;justify-content:center;width:100%;padding-bottom:6px}
+#home.closed .circles{display:flex;animation:up .5s both}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.circle{width:min(calc((100vw - 56px) / 4),96px);aspect-ratio:1;border-radius:50%;background:#fff;font-size:13px;font-weight:700;line-height:1.3;box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.circle.dark{background:var(--ink);color:#fff}
+.pager{display:none;align-items:center;gap:18px;justify-content:center;padding-bottom:6px}
+#home.browse .pager{display:flex}
+.pager span{min-width:70px;text-align:center;font-weight:700}
+
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-right:104px;min-height:56px}
+.tabs{flex:1;display:flex;gap:6px;justify-content:flex-end}
+.tabs button{height:44px;padding:0 18px;border-radius:99px;background:var(--card);font-weight:700}
+.tabs button.on{background:var(--ink);color:#fff}
+
+/* 확대·이동 */
+.stage{position:relative;flex:1;overflow:hidden;border-radius:18px;background:var(--card);touch-action:none}
+.layer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.layer .bg{position:absolute;pointer-events:none;-webkit-user-drag:none}
+.booth{position:absolute;display:grid;place-items:center;border-radius:6px;background:rgba(34,34,34,.08);border:2px solid var(--ink);font-size:var(--fs,12px);font-weight:700;line-height:1.2;text-align:center;padding:2px;overflow:hidden}
+.medot{position:absolute;width:0;height:0;z-index:5;pointer-events:none}
+.medot .in{position:absolute;left:0;top:0;transform:scale(var(--inv,1));transform-origin:0 0}
+.medot i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--me);box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(47,123,246,.18)}
+.medot.blink i{animation:blink .55s ease-in-out 3}
+@keyframes blink{50%{opacity:.1}}
+.medot b{position:absolute;top:9px;left:0;transform:translateX(-50%);font-size:9px;font-weight:400;white-space:nowrap;color:var(--me);text-shadow:0 0 3px #fff,0 0 3px #fff}
+.medot em{position:absolute;top:22px;left:0;transform:translateX(-50%);font-size:10px;font-style:normal;font-weight:700;white-space:nowrap;background:var(--me);color:#fff;border-radius:99px;padding:1px 7px}
+
+#post{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;padding:calc(12px + var(--safe-t)) 16px calc(16px + var(--safe-b))}
+#post.on{display:flex}
+#post .who{font-size:18px;font-weight:700}
+#post iframe{flex:1;width:100%;border:0;border-radius:14px;background:#fff}
+
+/* 화이트보드 */
+#memo .stage{background:#d4d4d1}
+.wb{background:#fcfcfb;border:12px solid #bfc1c3;border-radius:8px;box-shadow:inset 0 0 0 1px #e3e3e3}
+.poster{position:absolute;background:#ccc;box-shadow:0 6px 14px rgba(0,0,0,.18);display:grid;place-items:center;color:#777;font-weight:700;letter-spacing:.04em;overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.memo{position:absolute;width:120px;height:120px;padding:15px 10px 7px;display:flex;flex-direction:column;box-shadow:0 3px 7px rgba(0,0,0,.14);font-family:var(--hand);font-size:17px;line-height:1.15;white-space:pre-wrap;word-break:break-word;overflow:hidden}
+.memo::before{content:"";position:absolute;top:0;left:50%;width:40px;height:12px;margin-left:-20px;background:rgba(255,255,255,.6);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.memo p{margin:0;flex:1;overflow:hidden}
+.memo small{font-size:14px;opacity:.6;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.memo.lift{box-shadow:0 16px 26px rgba(0,0,0,.28);z-index:100000;scale:1.06}
+.memo.placing{outline:2px dashed var(--ink);outline-offset:4px}
+.pad{position:absolute;width:76px;height:76px;box-shadow:2px 2px 0 rgba(0,0,0,.06),4px 4px 0 rgba(0,0,0,.05),0 3px 6px rgba(0,0,0,.14)}
+.c-pink{background:var(--pink)}.c-blue{background:var(--blue)}.c-green{background:var(--green)}.c-yellow{background:var(--yellow)}
+.c-white{background:#fff repeating-linear-gradient(transparent 0 19px,#e2e2e2 19px 20px);background-position:0 14px;border:1px solid #ddd}
+.c-black{background:#1c1c1c;color:#f3f3f3}
+.c-black::before{background:#c9a75a;opacity:.85}
+.fab{position:absolute;right:26px;bottom:calc(28px + var(--safe-b));width:68px;height:68px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.fab svg{width:30px;height:30px}
+.placebar{position:absolute;left:16px;right:16px;bottom:calc(24px + var(--safe-b));display:none;gap:10px}
+.placebar button{flex:1}
+#memo.placing .placebar{display:flex}
+#memo.placing .fab{display:none}
+
+#memoView{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:rgba(0,0,0,.45);padding:24px}
+#memoView.on{display:flex}
+#memoView .memo{position:relative;left:auto!important;top:auto!important;width:min(78vw,320px);height:min(78vw,320px);padding:34px 22px 16px;font-size:30px;transform:none!important}
+#memoView .memo::before{width:80px;height:22px;margin-left:-40px}
+#memoView .memo small{font-size:22px}
+#memoView .row{width:min(78vw,320px)}
+/* 시트·대화창 */
+.sheet{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;background:rgba(0,0,0,.35)}
+.sheet.on{display:flex}
+.sheet .in{width:100%;background:var(--bg);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + var(--safe-b));display:flex;flex-direction:column;gap:14px}
+.count{font-size:13px;color:var(--sub);text-align:right;margin:-8px 2px 0}
+.sheet textarea{width:100%;height:140px;border:0;border-radius:4px;padding:14px;font-family:var(--hand);font-size:24px;line-height:1.15;resize:none;outline:none}
+.swatches{display:flex;gap:12px;justify-content:center}
+.swatches button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.swatches button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;justify-content:center}
+.check input{width:22px;height:22px;accent-color:var(--ink)}
+.row{display:flex;gap:10px}
+.row .go,.row .ghost{flex:1}
+.langlist{display:grid;gap:8px}
+.langlist button{height:52px;border-radius:14px;background:var(--card);font-size:17px;font-weight:700}
+.langlist button.on{background:var(--ink);color:#fff}
+.note{font-size:13px;color:var(--sub);text-align:center;margin:0}
+#dlg{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(0,0,0,.4);padding:24px}
+#dlg.on{display:grid}
+#dlg .box{width:min(100%,360px);background:var(--bg);border-radius:22px;padding:22px 18px 18px;display:flex;flex-direction:column;gap:16px;text-align:center}
+#dlg h3{margin:0;font-size:19px;line-height:1.4}
+#dlg p{margin:0;font-size:15px;color:#555;line-height:1.5}
+#dlg .dname{font-size:30px;line-height:1.2;word-break:break-all}
+#dlg input{height:54px;border:0;border-radius:14px;background:#fff;padding:0 14px;font-size:20px;text-align:center;outline:none;width:100%}
+
+#pc{position:fixed;inset:0;z-index:99;background:var(--bg);display:none;place-items:center;text-align:center;font-size:20px;font-weight:700;padding:24px}
+#pc.on{display:grid}
+@media (prefers-reduced-motion:reduce){.nb,.cover{transition-duration:.01s}}
+</style>
+</head>
+<body>
+
+<div id="pc"></div>
+
+<button id="locBtn" aria-label="Location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" fill="currentColor" stroke="none"/></svg></button>
+<button id="globe" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z"/></svg></button>
+
+<section class="view" id="home">
+  <div class="headrow">
+    <button class="badge" id="badge"><span id="badgeName"></span></button>
+    <button class="icon homeback" data-back aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="stage3d">
+    <div class="nb" id="nb">
+      <div class="page" id="page">
+        <div class="rings" id="rings1"></div>
+        <div class="lines" id="lines"></div>
+        <div class="welcome" id="welcome"></div>
+      </div>
+      <div class="cover"><div class="rings" id="rings2"></div><span id="coverTitle"></span></div>
+    </div>
+  </div>
+  <div class="langs" id="langs"></div>
+  <p class="note langnote" data-t="warn"></p>
+  <div class="fontrow" id="fonts"></div>
+  <div class="okrow"><button class="go" id="okBtn" disabled></button></div>
+  <div class="circles">
+    <button class="circle dark" data-to="guest" data-t="guest"></button>
+    <button class="circle" data-to="map" data-t="map"></button>
+    <button class="circle" data-to="route" data-t="route"></button>
+    <button class="circle" data-to="memo" data-t="memo"></button>
+  </div>
+  <div class="pager">
+    <button class="icon" id="prevPg" aria-label="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="pgNum"></span>
+    <button class="icon" id="nextPg" aria-label="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</section>
+
+<section class="view" id="map">
+  <div class="top">
+    <button class="icon" data-back aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="tabs" id="floorTabs"></div>
+  </div>
+  <div class="stage" id="mapStage"><div class="layer" id="mapLayer"></div></div>
+</section>
+
+<div id="post">
+  <div class="top">
+    <button class="icon" data-back aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="who" id="postWho"></div>
+  </div>
+  <iframe id="postFrame" allow="encrypted-media"></iframe>
+</div>
+
+<section class="view" id="memo">
+  <div class="top">
+    <button class="icon" data-back aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  </div>
+  <div class="stage" id="wbStage">
+    <div class="layer wb" id="wbLayer"><div id="wbFixed"></div><div id="wbMemos"></div></div>
+    <button class="fab" id="addBtn" aria-label="+"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <div class="placebar"><button class="ghost" id="placeCancel" data-t="cancel"></button><button class="go" id="placeOk" data-t="stick"></button></div>
+  </div>
+</section>
+
+<div class="sheet" id="memoSheet">
+  <div class="in">
+    <textarea id="memoIn" maxlength="80"></textarea>
+    <div class="count" id="memoCount"></div>
+    <div class="swatches" id="swatches"></div>
+    <label class="check"><input type="checkbox" id="anonIn"><span data-t="anon"></span></label>
+    <div class="row"><button class="ghost" id="memoCancel" data-t="cancel"></button><button class="go" id="memoOk" disabled></button></div>
+  </div>
+</div>
+
+<div class="sheet" id="langSheet">
+  <div class="in">
+    <div class="langlist" id="langList"></div>
+    <p class="note" data-t="warn"></p>
+  </div>
+</div>
+
+<div id="memoView"><div id="mvCard"></div><div class="row" id="mvBtns"><button class="ghost" id="mvMove" data-t="move"></button><button class="go" id="mvEdit" data-t="editBtn"></button></div></div>
+<div id="dlg"><div class="box" id="dlgBox"></div></div>
+
+<script src="config.js"></script>
+<script>
+{
+const C = window.SITE || {};
+const FLOORS = C.FLOORS || [], POSTERS = C.POSTERS || [];
+const ROUTE = C.ROUTE || { name: '', w: 1000, h: 1000, image: '', geo: null };
+const PER_PAGE = 6, MAX_UNITS = 16, TZ = 9;
+
+const LANGS = {
+  ko:{label:'한국어', fonts:['Noto Sans KR','Nanum Pen Script','Gaegu','Jua','Gowun Batang'], sample:'이름'},
+  en:{label:'English', fonts:['Caveat','Playfair Display','Pacifico'], sample:'Name'},
+  ja:{label:'日本語', fonts:['Zen Maru Gothic','Yomogi','Kaisei Decol'], sample:'名前'},
+  zh:{label:'中文', fonts:['Ma Shan Zheng','ZCOOL KuaiLe','Liu Jian Mao Cao'], sample:'名字'},
+  etc:{label:'Other', fonts:['Noto Sans','Noto Serif'], sample:'Name'},
+};
+const T = {
+  ko:{ok:'확인',total:'누적 방문',today:'오늘 방문',day:n=>n>0?`${n}일차`:`D-${1-n}`,ppl:n=>`${n}명`,
+      map:'전시장<br>둘러보기',memo:'후기<br>남기기',guest:'방명록<br>둘러보기',route:'오가는<br>길',
+      anon:'익명으로 남기기',editBtn:'수정',move:'옮기기',stick:'붙이기',cancel:'취소',next:'다음',save:'수정',yes:'네',no:'아니요',
+      confirm:'이 이름이 맞나요?',welcome:n=>`환영합니다<br>${n}님`,revisit:'날짜가 지났어요.<br>새로 이름을 쓸까요?',
+      locT:'내 위치를 켤까요?',locB:'허용하면 도면에 내 위치가 표시되고, 허용하지 않으면 표시되지 않아요.',locY:'위치 켜기',locN:'안 할게요',
+      outside:'전시장 밖이에요',warn:'선택한 언어에 따라 폰트가 깨질 수 있어요',pc:'모바일 환경에서 이용해주세요'},
+  en:{ok:'OK',total:'Visitors',today:'Today',day:n=>n>0?`Day ${n}`:`D-${1-n}`,ppl:n=>`${n}`,
+      map:'Explore<br>the floor',memo:'Leave a<br>note',guest:'View<br>guestbook',route:'Getting<br>here',
+      anon:'Post anonymously',editBtn:'Edit',move:'Move',stick:'Stick',cancel:'Cancel',next:'Next',save:'Save',yes:'Yes',no:'No',
+      confirm:'Is this your name?',welcome:n=>`Welcome,<br>${n}`,revisit:"It's a new day.<br>Sign the guestbook again?",
+      locT:'Turn on location?',locB:"If you allow it, your position appears on the map. If not, it won't be shown.",locY:'Turn on',locN:'Not now',
+      outside:"You're outside the venue",warn:'Some fonts may not display every character',pc:'Please open this page on a mobile device'},
+  ja:{ok:'OK',total:'累計来場',today:'本日来場',day:n=>n>0?`${n}日目`:`D-${1-n}`,ppl:n=>`${n}人`,
+      map:'会場を<br>見る',memo:'感想を<br>書く',guest:'芳名録を<br>見る',route:'アクセス',
+      anon:'匿名で残す',editBtn:'編集',move:'移動',stick:'貼る',cancel:'キャンセル',next:'次へ',save:'保存',yes:'はい',no:'いいえ',
+      confirm:'このお名前でよろしいですか？',welcome:n=>`ようこそ<br>${n}さん`,revisit:'日付が変わりました。<br>もう一度お名前を書きますか？',
+      locT:'位置情報をオンにしますか？',locB:'許可すると地図に現在地が表示されます。許可しない場合は表示されません。',locY:'オンにする',locN:'しない',
+      outside:'会場の外にいます',warn:'言語によってはフォントが正しく表示されない場合があります',pc:'モバイル端末でご覧ください'},
+  zh:{ok:'确定',total:'累计参观',today:'今日参观',day:n=>n>0?`第${n}天`:`D-${1-n}`,ppl:n=>`${n}人`,
+      map:'参观<br>展厅',memo:'留下<br>感想',guest:'浏览<br>留言簿',route:'交通<br>指南',
+      anon:'匿名留言',editBtn:'编辑',move:'移动',stick:'贴上',cancel:'取消',next:'下一步',save:'保存',yes:'是',no:'否',
+      confirm:'这个名字对吗？',welcome:n=>`欢迎光临<br>${n}`,revisit:'日期已变更。<br>要重新签名吗？',
+      locT:'要开启定位吗？',locB:'允许后会在地图上显示你的位置，不允许则不显示。',locY:'开启定位',locN:'暂不',
+      outside:'你在展厅外',warn:'根据所选语言，字体可能无法正常显示',pc:'请在手机上浏览'},
+};
+const COLORS = { pink:'#f9d9df', blue:'#d6e6f7', green:'#d8eedb', yellow:'#fbf1c4', white:'#ffffff', black:'#1c1c1c' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ff = f => `'${String(f || 'Noto Sans KR').replace(/['"\\;]/g,'')}', 'Noto Sans KR', 'Noto Sans', sans-serif`;
+const store_ = (s) => ({ get(k){ try{ return JSON.parse(s.getItem(k)); }catch(e){ return null; } }, set(k,v){ try{ v === null ? s.removeItem(k) : s.setItem(k, JSON.stringify(v)); }catch(e){} } });
+const ls = store_(window.localStorage || { getItem(){return null}, setItem(){}, removeItem(){} });
+let ss; try { ss = store_(window.sessionStorage); } catch (e) { ss = { get(){ return null; }, set(){} }; }
+const dayKey = ms => Math.floor((ms + TZ * 3600e3) / 864e5);
+const today = () => dayKey(Date.now());
+
+/* ---------- 이름 길이·크기 ---------- */
+const units = ch => /[\u1100-\u11ff\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]/.test(ch) ? 1 : .5;
+const ulen = s => [...String(s)].reduce((a, c) => a + units(c), 0);
+function clip(s) { let u = 0, out = ''; for (const ch of String(s)) { u += units(ch); if (u > MAX_UNITS + 1e-6) break; out += ch; } return out; }
+/* 한글 4자까지는 최대 크기, 그보다 길면 한 줄에 맞게 줄어듦 */
+const lineFS = s => `min(var(--maxfs), calc(100cqw / ${(Math.max(ulen(s), 4) * 1.12).toFixed(2)}))`;
+
+/* ---------- 언어 ---------- */
+const navLang = (navigator.language || 'ko').slice(0,2);
+let me = ls.get('gb_me');
+let lang = (me && me.lang) || ls.get('gb_lang') || (T[navLang] ? navLang : 'ko');
+let langPicked = !!ls.get('gb_lang');
+let font = (me && me.font) || LANGS[lang].fonts[0];
+const t = k => (T[lang] || T.en)[k];
+function detectLang(s) {
+  if (/[\uac00-\ud7a3\u3131-\u318e]/.test(s)) return 'ko';
+  if (/[\u3040-\u30ff]/.test(s)) return 'ja';
+  if (/[\u4e00-\u9fff]/.test(s)) return 'zh';
+  if (/[A-Za-z]/.test(s)) return 'en';
+  return s.trim() ? 'etc' : null;
+}
+function paintStatic() {
+  document.querySelectorAll('[data-t]').forEach(el => el.innerHTML = t(el.dataset.t));
+  $('#okBtn').textContent = t('ok'); $('#pc').textContent = t('pc');
+  document.documentElement.lang = lang === 'etc' ? 'en' : lang;
+  drawStats();
+}
+function setLang(l) {
+  lang = l; langPicked = true; ls.set('gb_lang', l);
+  if (me) { me.lang = l; ls.set('gb_me', me); }
+  if (!me && !LANGS[l].fonts.includes(font)) font = LANGS[l].fonts[0];
+  paintStatic(); drawFonts(); drawPage();
+  const inp = $('#nameIn'); if (inp) inp.placeholder = LANGS[lang].sample;
+}
+$('#globe').onclick = () => {
+  $('#langList').innerHTML = Object.entries(LANGS).map(([k,v]) => `<button class="${k===lang?'on':''}" data-l="${k}">${v.label}</button>`).join('');
+  $('#langSheet').classList.add('on');
+};
+$('#langSheet').onclick = e => {
+  const b = e.target.closest('[data-l]');
+  if (b) setLang(b.dataset.l);
+  if (b || e.target.id === 'langSheet') $('#langSheet').classList.remove('on');
+};
+
+const framed = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+if (!framed && matchMedia('(pointer:fine)').matches && Math.min(screen.width, innerWidth) > 820 && !/[?&]pc=1/.test(location.search)) $('#pc').classList.add('on');
+
+/* ---------- 대화창 ---------- */
+function dialog(html, buttons, onOpen) {
+  return new Promise(res => {
+    $('#dlgBox').innerHTML = html + `<div class="row">${buttons.map((b, i) => `<button class="${b.primary ? 'go' : 'ghost'}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div>`;
+    $('#dlg').classList.add('on');
+    onOpen && onOpen($('#dlgBox'));
+    $('#dlgBox').querySelectorAll('.row button').forEach(b => b.onclick = () => {
+      const i = +b.dataset.i; const keep = buttons[i].check && !buttons[i].check($('#dlgBox'));
+      if (keep) return;
+      $('#dlg').classList.remove('on'); res(i);
+    });
+  });
+}
+
+/* ---------- 저장소 ---------- */
+const store = (() => {
+  const subs = {}; let fb = null; const api = { uid: null };
+  const lget = col => ls.get('gb_' + col) || [];
+  const lset = (col, list) => { ls.set('gb_' + col, list); (subs[col] || []).forEach(cb => cb(list)); };
+  api.ready = (async () => {
+    if (C.FIREBASE_CONFIG) {
+      try {
+        const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+        const [app, fs, au] = await Promise.all([import(V+'firebase-app.js'), import(V+'firebase-firestore.js'), import(V+'firebase-auth.js')]);
+        const a = app.initializeApp(C.FIREBASE_CONFIG);
+        const cred = await au.signInAnonymously(au.getAuth(a));
+        fb = { fs, db: fs.getFirestore(a) }; api.uid = cred.user.uid; return;
+      } catch (e) { console.warn('Firebase 연결 실패, 기기 저장으로 전환', e); fb = null; }
+    }
+    api.uid = ls.get('gb_uid') || (Date.now().toString(36) + Math.random().toString(36).slice(2,8));
+    ls.set('gb_uid', api.uid);
+  })();
+  api.add = async (col, data) => {
+    await api.ready;
+    if (fb) return (await fb.fs.addDoc(fb.fs.collection(fb.db, col), data)).id;
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    lset(col, [...lget(col), { id, ...data }]); return id;
+  };
+  api.set = async (col, id, data) => { await api.ready; if (fb) return fb.fs.setDoc(fb.fs.doc(fb.db, col, id), data); };
+  api.update = async (col, id, patch) => {
+    await api.ready;
+    if (fb) return fb.fs.updateDoc(fb.fs.doc(fb.db, col, id), patch);
+    lset(col, lget(col).map(r => r.id === id ? { ...r, ...patch } : r));
+  };
+  api.watch = async (col, cb) => {
+    await api.ready;
+    if (fb) { const { fs, db } = fb;
+      return fs.onSnapshot(fs.query(fs.collection(db, col), fs.orderBy('t')), s => cb(s.docs.map(d => ({ id: d.id, ...d.data() })))); }
+    (subs[col] ||= []).push(cb); cb(lget(col));
+  };
+  return api;
+})();
+
+/* ---------- 화면 전환 ---------- */
+const go = h => { location.hash = h; };
+let cur = null;
+function route() {
+  const h = location.hash.slice(1);
+  const v = !me ? 'entry' : ({ guest:'guest', map:'map', route:'route', post:'post', memo:'memo' }[h] || 'home');
+  const homeLike = v === 'entry' || v === 'home' || v === 'guest';
+  const mapLike = v === 'map' || v === 'post' || v === 'route';
+  $('#home').classList.toggle('on', homeLike);
+  $('#map').classList.toggle('on', mapLike);
+  $('#memo').classList.toggle('on', v === 'memo');
+  $('#post').classList.toggle('on', v === 'post');
+  if (v !== 'post') $('#postFrame').src = 'about:blank';
+  if (homeLike) setHome(v);
+  if (mapLike && cur !== 'post' && v !== 'post') openMap(v === 'route' ? 'route' : 'map');
+  if (!mapLike) stopGeo();
+  if (v === 'memo' && cur !== 'memo') requestAnimationFrame(() => wbPZ.reset());
+  if (v !== 'memo') cancelPlace();
+  cur = v;
+}
+addEventListener('hashchange', route);
+document.querySelectorAll('[data-to]').forEach(b => b.onclick = () => go(b.dataset.to));
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
+  if (history.length > 1 && location.hash) history.back(); else go('home');
+});
+
+/* ---------- 방명록 공책 ---------- */
+let names = [], pg = 0, writing = false, writePage = 0;
+$('#coverTitle').textContent = C.TITLE || '';
+const rings = Array.from({ length: 11 }, () => '<i></i>').join('');
+$('#rings1').innerHTML = rings; $('#rings2').innerHTML = rings;
+const pageCount = () => Math.max(1, Math.ceil(names.length / PER_PAGE));
+const entryPage = () => Math.floor(names.length / PER_PAGE);
+const nameRow = n => `<div><span style="font-family:${esc(ff(n.font))};font-size:${lineFS(n.name)}">${esc(n.name)}</span></div>`;
+
+function drawPage(anim) {
+  const home = $('#home'), L = $('#lines');
+  let rows;
+  const prevVal = $('#nameIn') ? $('#nameIn').value : '';
+  const hadFocus = $('#nameIn') && document.activeElement === $('#nameIn');
+  if (home.classList.contains('entry') || writing) {
+    const p = writing ? writePage : entryPage();
+    rows = names.slice(p * PER_PAGE, p * PER_PAGE + PER_PAGE).map(nameRow);
+    if (!writing && rows.length < PER_PAGE) rows.push(`<div><input id="nameIn" placeholder="${esc(LANGS[lang].sample)}" autocomplete="off" enterkeyhint="done"></div>`);
+  } else {
+    rows = names.slice(pg * PER_PAGE, pg * PER_PAGE + PER_PAGE).map(nameRow);
+    $('#pgNum').textContent = `${pg + 1} / ${pageCount()}`;
+  }
+  while (rows.length < PER_PAGE) rows.push('<div></div>');
+  L.innerHTML = rows.join('');
+  const inp = $('#nameIn');
+  if (inp) { inp.value = prevVal; bindInput(inp); styleInput(); if (hadFocus) inp.focus(); }
+  if (anim) { L.classList.remove('fl','fr'); void L.offsetWidth; L.classList.add(anim); }
+}
+function styleInput() {
+  const inp = $('#nameIn'); if (!inp) return;
+  inp.style.fontFamily = ff(font);
+  inp.style.fontSize = lineFS(inp.value || LANGS[lang].sample);
+}
+function bindInput(inp) {
+  inp.oninput = () => {
+    const v = clip(inp.value); if (v !== inp.value) inp.value = v;
+    const d = detectLang(v);
+    if (d && !langPicked && d !== lang) { lang = d; font = LANGS[d].fonts[0]; paintStatic(); inp.placeholder = LANGS[lang].sample; }
+    $('#okBtn').disabled = !inp.value.trim();
+    drawFonts(); styleInput();
+  };
+  inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) askName(); };
+}
+function drawFonts() {
+  const inp = $('#nameIn'); const txt = (inp && inp.value.trim()) || LANGS[lang].sample;
+  $('#langs').innerHTML = Object.entries(LANGS).map(([k, v]) => `<button class="${k===lang?'on':''}" data-l="${k}">${v.label}</button>`).join('');
+  $('#fonts').innerHTML = fontChips(txt, font);
+  $('.langnote').style.display = lang === 'etc' ? '' : 'none';
+}
+$('#langs').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; setLang(b.dataset.l); font = LANGS[lang].fonts[0]; drawFonts(); styleInput(); };
+const fontChips = (txt, sel, l = lang) => LANGS[l].fonts.map(f => `<button class="${f===sel?'on':''}" data-f="${esc(f)}" style="font-family:${esc(ff(f))}">${esc(txt)}</button>`).join('');
+$('#fonts').onclick = e => { const b = e.target.closest('button'); if (!b) return; font = b.dataset.f; drawFonts(); styleInput(); };
+$('#okBtn').onclick = () => askName();
+
+async function askName() {
+  const inp = $('#nameIn'); const name = clip((inp && inp.value || '').trim());
+  if (!name || writing) return;
+  inp.blur();
+  const ok = await dialog(`<h3>${esc(t('confirm'))}</h3><div class="dname" style="font-family:${esc(ff(font))}">${esc(name)}</div>`,
+    [{ label: t('no') }, { label: t('yes'), primary: true }]);
+  if (ok === 1) submitName(name);
+}
+async function submitName(name) {
+  writePage = entryPage(); writing = true; $('#okBtn').disabled = true;
+  await store.ready;
+  const row = { name, font, lang, uid: store.uid, t: Date.now() };
+  let id = null;
+  try { id = await store.add('names', row); } catch (e) { console.warn(e); }
+  me = { name, font, lang, day: today(), docId: id };
+  ls.set('gb_me', me);
+  drawPage();
+  const w = $('#welcome');
+  const wfs = Math.min(34, Math.floor(280 / (Math.max(ulen(name), 3) * 1.12)));
+  w.innerHTML = `<div>${t('welcome')(`<span class="wn" id="wname" style="font-family:${esc(ff(font))};font-size:${wfs}px">${esc(name)}</span>`)}</div>`;
+  w.classList.add('on');
+  setBadge();
+  setTimeout(() => {
+    const home = $('#home'); home.classList.add('flying');
+    fly($('#wname'), $('#badgeName'), () => { $('#badge').classList.add('ready'); });
+    setTimeout(() => {
+      w.classList.remove('on');
+      home.classList.remove('entry');
+      $('#nb').classList.remove('open');
+    }, 250);
+    setTimeout(() => { writing = false; home.classList.remove('flying'); history.replaceState(null, '', '#home'); route(); }, 1250);
+  }, 1500);
+}
+function fly(from, to, done) {
+  if (!from || !to) return done && done();
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+  const c = from.cloneNode(true); c.removeAttribute('id');
+  Object.assign(c.style, { position: 'fixed', left: a.left + 'px', top: a.top + 'px', margin: 0, zIndex: 50, transformOrigin: '0 0',
+    transition: 'transform .8s cubic-bezier(.55,-0.25,.25,1)', pointerEvents: 'none', color: 'var(--ink)' });
+  document.body.appendChild(c); from.style.visibility = 'hidden';
+  const s = b.height / (a.height || 1);
+  requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transform = `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${s})`; }));
+  setTimeout(() => { c.remove(); done && done(); }, 850);
+}
+function setBadge() {
+  const s = $('#badgeName'); if (!me) return;
+  s.textContent = me.name; s.style.fontFamily = ff(me.font);
+}
+$('#badge').onclick = async () => {
+  if (!me) return;
+  let nf = me.font; const l = LANGS[me.lang] ? me.lang : lang;
+  const r = await dialog(`<input id="editIn" maxlength="40" autocomplete="off"><div class="fontrow" id="editFonts"></div>`,
+    [{ label: t('cancel') }, { label: t('save'), primary: true, check: box => !!clip(box.querySelector('#editIn').value.trim()) }],
+    box => {
+      const inp = box.querySelector('#editIn'), fr = box.querySelector('#editFonts');
+      inp.value = me.name; inp.style.fontFamily = ff(nf);
+      const paint = () => { fr.innerHTML = fontChips(inp.value.trim() || LANGS[l].sample, nf, l); inp.style.fontFamily = ff(nf); };
+      inp.oninput = () => { const v = clip(inp.value); if (v !== inp.value) inp.value = v; paint(); };
+      fr.onclick = e => { const b = e.target.closest('button'); if (!b) return; nf = b.dataset.f; paint(); };
+      paint();
+      box.__get = () => clip(inp.value.trim());
+    });
+  if (r !== 1) return;
+  const name = $('#dlgBox').__get();
+  me.name = name; me.font = nf; ls.set('gb_me', me); setBadge();
+  if (me.docId) store.update('names', me.docId, { name, font: nf }).catch(console.warn);
+};
+
+function setHome(v) {
+  if (writing) return;
+  const h = $('#home');
+  const state = v === 'entry' ? 'entry' : v === 'guest' ? 'browse' : 'closed';
+  const wasEntry = h.classList.contains('entry');
+  h.classList.remove('entry', 'browse', 'closed'); h.classList.add(state);
+  if (state === 'entry' && !wasEntry) {
+    $('#nb').classList.remove('open');
+    clearTimeout(setHome.tm); setHome.tm = setTimeout(() => { if (h.classList.contains('entry')) $('#nb').classList.add('open'); }, 700);
+  } else $('#nb').classList.toggle('open', state !== 'closed');
+  $('#badge').classList.toggle('ready', state === 'closed');
+  if (state === 'browse') pg = pageCount() - 1;
+  setBadge(); drawFonts(); drawPage(); drawStats();
+  $('#okBtn').disabled = !($('#nameIn') && $('#nameIn').value.trim());
+}
+function flip(d) {
+  const n = Math.min(pageCount() - 1, Math.max(0, pg + d));
+  if (n === pg) return; pg = n; drawPage(d > 0 ? 'fl' : 'fr');
+}
+$('#prevPg').onclick = () => flip(-1);
+$('#nextPg').onclick = () => flip(1);
+addEventListener('keydown', e => {
+  if (!$('#home').classList.contains('browse') || !$('#home').classList.contains('on')) return;
+  if (e.key === 'ArrowLeft') flip(-1); if (e.key === 'ArrowRight') flip(1);
+});
+{ let sx = null;
+  $('#page').addEventListener('pointerdown', e => { sx = e.clientX; });
+  $('#page').addEventListener('pointerup', e => {
+    if (sx === null || !$('#home').classList.contains('browse')) return;
+    const dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) flip(dx < 0 ? 1 : -1);
+  });
+}
+
+function drawStats() {
+  const td = today();
+  const start = C.START_DATE ? dayKey(Date.parse(C.START_DATE + 'T00:00:00+09:00')) : td;
+  const todayN = names.filter(n => dayKey(n.t || 0) === td).length;
+  $('#stats').innerHTML =
+    `<div><b>${esc(t('ppl')(names.length))}</b><span>${esc(t('total'))}</span></div>` +
+    `<div><b>${esc(t('day')(td - start + 1))}</b><span>&nbsp;</span></div>` +
+    `<div><b>${esc(t('ppl')(todayN))}</b><span>${esc(t('today'))}</span></div>`;
+}
+setInterval(drawStats, 60000);
+
+store.watch('names', list => {
+  names = list.filter(n => n && n.name).map(n => ({ ...n, name: clip(String(n.name)) }));
+  if (!writing) { if ($('#home').classList.contains('browse')) pg = Math.min(pg, pageCount() - 1); drawPage(); }
+  drawStats();
+});
+
+/* ---------- 확대·이동 ---------- */
+function PanZoom(stage, layer, o) {
+  let k = 1, tx = 0, ty = 0, minK = 1, vw = 0, vh = 0;
+  const pts = new Map(); let moved = 0, downT = null, pinch = null, lastTap = 0, timer = 0, drag = false, longed = false;
+  const maxK = () => o.max(minK);
+  function measure() {
+    vw = stage.clientWidth; vh = stage.clientHeight;
+    const [fw, fh] = o.fit ? o.fit() : [o.w(), o.h()];
+    minK = Math.min(vw / fw, vh / fh);
+  }
+  function clamp() {
+    k = Math.min(maxK(), Math.max(minK, k)); const w = o.w() * k, h = o.h() * k;
+    tx = w <= vw ? (vw - w) / 2 : Math.min(0, Math.max(vw - w, tx));
+    ty = h <= vh ? (vh - h) / 2 : Math.min(0, Math.max(vh - h, ty));
+  }
+  const apply = () => { layer.style.transform = `translate(${tx}px,${ty}px) scale(${k})`; layer.style.setProperty('--inv', 1 / k); };
+  function zoomAt(nk, cx, cy) { nk = Math.min(maxK(), Math.max(minK, nk)); tx = cx - (cx - tx) * nk / k; ty = cy - (cy - ty) * nk / k; k = nk; clamp(); apply(); }
+  const api = {
+    reset() { measure(); if (!vw) return; layer.style.width = o.w() + 'px'; layer.style.height = o.h() + 'px';
+      const r = o.init ? o.init(minK, vw, vh) : { k: minK, x: (vw - o.w() * minK) / 2, y: (vh - o.h() * minK) / 2 };
+      k = r.k; tx = r.x; ty = r.y; clamp(); apply(); o.onReset && o.onReset(minK); },
+    refit() { measure(); clamp(); apply(); },
+    center() { return [(vw / 2 - tx) / k, (vh / 2 - ty) / k]; },
+    overview() { return k < minK * 1.15; },
+    zoomTo(nk, cx, cy) {
+      layer.style.transition = 'transform .45s cubic-bezier(.2,.8,.2,1)';
+      zoomAt(Math.max(nk, minK * 2), cx, cy);
+      clearTimeout(api.tt); api.tt = setTimeout(() => { layer.style.transition = ''; }, 470);
+    },
+  };
+  const loc = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  stage.addEventListener('pointerdown', e => {
+    if (e.target.closest('button.fab,.placebar')) return;
+    pts.set(e.pointerId, loc(e));
+    if (pts.size === 1) {
+      moved = 0; longed = false; drag = false; downT = e.target;
+      if (o.grab && o.grab(downT)) drag = true;
+      else if (o.onLong) { clearTimeout(timer); timer = setTimeout(() => {
+        if (moved < 8 && pts.size === 1) { longed = true; if (o.onLong(downT)) { drag = true; navigator.vibrate && navigator.vibrate(15); } } }, 430); }
+    } else {
+      clearTimeout(timer);
+      if (drag) { drag = false; o.onDrop && o.onDrop(); }
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0]-b[0], a[1]-b[1]) || 1, k }; moved = 99; }
+    }
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    const p = pts.get(e.pointerId), c = loc(e); pts.set(e.pointerId, c);
+    const dx = c[0] - p[0], dy = c[1] - p[1];
+    if (pts.size === 1) {
+      moved += Math.abs(dx) + Math.abs(dy);
+      if (moved >= 8) clearTimeout(timer);
+      if (drag) o.onDrag(dx / k, dy / k);
+      else { tx += dx; ty += dy; clamp(); apply(); }
+    } else if (pts.size === 2 && pinch) {
+      const [a, b] = [...pts.values()];
+      zoomAt(pinch.k * Math.hypot(a[0]-b[0], a[1]-b[1]) / pinch.d, (a[0]+b[0]) / 2, (a[1]+b[1]) / 2);
+    }
+  });
+  const up = e => {
+    if (!pts.has(e.pointerId)) return;
+    const p = pts.get(e.pointerId); pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (pts.size) return;
+    clearTimeout(timer);
+    if (drag) { drag = false; o.onDrop && o.onDrop(); return; }
+    if (moved < 8 && !longed) {
+      if (o.onTap && o.onTap(downT, p)) return;
+      const now = Date.now();
+      if (now - lastTap < 300) { zoomAt(k > minK * 1.6 ? minK : k * 2.2, p[0], p[1]); lastTap = 0; } else lastTap = now;
+    }
+  };
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  stage.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = loc(e); zoomAt(k * (e.deltaY < 0 ? 1.15 : 1 / 1.15), x, y); }, { passive: false });
+  stage.addEventListener('contextmenu', e => e.preventDefault());
+  return api;
+}
+
+/* ---------- 전시장 · 오가는 길 ---------- */
+let mapMode = 'map', floor = 0;
+const plans = () => mapMode === 'route' ? [ROUTE] : FLOORS;
+const plan = () => plans()[floor] || plans()[0];
+const margin = f => Math.round(Math.max(f.w, f.h) * .1);
+const mapLayer = $('#mapLayer');
+const mapPZ = PanZoom($('#mapStage'), mapLayer, {
+  w: () => plan().w + margin(plan()) * 2, h: () => plan().h + margin(plan()) * 2,
+  max: m => m * 4,
+  onReset: m => mapLayer.style.setProperty('--fs', (12 / m) + 'px'),
+  onTap: el => { const b = el.closest && el.closest('.booth'); if (!b) return false; openPost(+b.dataset.b); return true; },
+});
+function drawFloor() {
+  const P = plans();
+  $('#floorTabs').innerHTML = P.length > 1 ? P.map((f, i) => `<button class="${i===floor?'on':''}" data-i="${i}">${esc(f.name)}</button>`).join('') : '';
+  const f = plan(); if (!f) return;
+  const M = margin(f);
+  const box = `left:${M}px;top:${M}px;width:${f.w}px;height:${f.h}px`;
+  const bg = f.image ? `<img class="bg" src="${esc(f.image)}" alt="" style="${box}">`
+    : `<svg class="bg" style="${box}" viewBox="0 0 ${f.w} ${f.h}"><rect x="4" y="4" width="${f.w-8}" height="${f.h-8}" fill="#fff" stroke="#222" stroke-width="8"/></svg>`;
+  mapLayer.innerHTML = bg + (f.booths || []).map((b, i) =>
+    `<div class="booth" data-b="${i}" style="left:${M + b.x}px;top:${M + b.y}px;width:${b.w}px;height:${b.h}px">${esc(b.name)}</div>`).join('');
+  dotEl = null;
+  mapPZ.reset(); drawDot();
+}
+$('#floorTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; floor = +b.dataset.i; dotShown = false; drawFloor(); };
+function instaEmbed(url) {
+  const m = String(url || '').match(/instagram\.com\/(p|reel|tv)\/([\w-]+)/);
+  return m ? `https://www.instagram.com/${m[1]}/${m[2]}/embed/` : '';
+}
+function openPost(i) {
+  const b = (plan().booths || [])[i]; if (!b) return;
+  const src = instaEmbed(b.insta); if (!src) return;
+  $('#postWho').textContent = b.name; $('#postFrame').src = src; go('post');
+}
+
+/* 내 위치 */
+let geoWatch = null, myPos = null, dotEl = null, dotShown = false, autoFloor = false;
+function paintLoc() {
+  $('#locBtn').classList.toggle('show', !!ls.get('gb_loc_asked'));
+  $('#locBtn').classList.toggle('on', ls.get('gb_loc') === 'on');
+}
+const onMapView = () => cur === 'map' || cur === 'route' || $('#map').classList.contains('on');
+$('#locBtn').onclick = () => {
+  if (ls.get('gb_loc') === 'on') { ls.set('gb_loc', 'off'); stopGeo(); myPos = null; if (dotEl) { dotEl.remove(); dotEl = null; } }
+  else { ls.set('gb_loc', 'on'); dotShown = false; if (onMapView()) startGeo(); }
+  paintLoc();
+};
+function openMap(mode) {
+  if (mode !== mapMode) { mapMode = mode; floor = 0; }
+  dotShown = false; autoFloor = false;
+  requestAnimationFrame(drawFloor);
+  if (ls.get('gb_loc') === 'on') return startGeo();
+  if (ls.get('gb_loc_asked')) return;
+  ls.set('gb_loc_asked', true);
+  dialog(`<h3>${esc(t('locT'))}</h3><p>${esc(t('locB'))}</p>`, [{ label: t('locN') }, { label: t('locY'), primary: true }])
+    .then(i => { ls.set('gb_loc', i === 1 ? 'on' : 'off'); paintLoc(); if (i === 1) startGeo(); });
+}
+function startGeo() {
+  if (geoWatch !== null || !navigator.geolocation) return;
+  try {
+    geoWatch = navigator.geolocation.watchPosition(
+      p => { myPos = { lat: p.coords.latitude, lng: p.coords.longitude }; drawDot(); },
+      err => { if (err.code === 1) { ls.set('gb_loc', 'off'); stopGeo(); paintLoc(); } },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+  } catch (e) { geoWatch = null; }
+}
+function stopGeo() { if (geoWatch !== null && navigator.geolocation) navigator.geolocation.clearWatch(geoWatch); geoWatch = null; }
+function project(f, pos) {
+  const g = f.geo; if (!g || !g.nw || !g.se) return null;
+  const x = (pos.lng - g.nw[1]) / (g.se[1] - g.nw[1]) * f.w;
+  const y = (pos.lat - g.nw[0]) / (g.se[0] - g.nw[0]) * f.h;
+  return { x, y, inside: x >= 0 && y >= 0 && x <= f.w && y <= f.h };
+}
+function drawDot() {
+  if (!myPos || !$('#map').classList.contains('on')) return;
+  const P = plans();
+  if (!autoFloor && P.length > 1) {
+    autoFloor = true;
+    const i = P.findIndex(f => { const r = project(f, myPos); return r && r.inside; });
+    if (i >= 0 && i !== floor) { floor = i; drawFloor(); return; }
+  }
+  const f = plan(), M = margin(f), r = project(f, myPos);
+  const inOther = P.some((g, i) => i !== floor && (project(g, myPos) || {}).inside);
+  if (r && !r.inside && inOther) { if (dotEl) { dotEl.remove(); dotEl = null; } return; }
+  const inside = !!(r && r.inside);
+  const W = f.w + M * 2, H = f.h + M * 2;
+  /* 전시장 밖이면 도면 아래 고정 위치 */
+  const x = inside ? M + r.x : M * .9;
+  const y = inside ? M + r.y : H - M * .55;
+  if (!dotEl) {
+    dotEl = document.createElement('div'); dotEl.className = 'medot' + (dotShown ? '' : ' blink');
+    dotEl.innerHTML = '<div class="in"><i></i><b></b><em></em></div>'; mapLayer.appendChild(dotEl); dotShown = true;
+  }
+  dotEl.style.left = x + 'px'; dotEl.style.top = y + 'px';
+  const nb = dotEl.querySelector('b'); nb.textContent = me ? me.name : ''; nb.style.fontFamily = ff(me && me.font);
+  const em = dotEl.querySelector('em'); em.textContent = inside ? '' : t('outside'); em.style.display = inside ? 'none' : '';
+  Object.assign(em.style, { top: '-10px', left: '14px', transform: 'none' });
+}
+
+/* ---------- 후기 화이트보드 ---------- */
+const WB = { w: 1800, h: 2600 }, MW = 120;
+let memos = [], dragId = null, dragPos = null, placing = null, sheetMode = null, color = 'pink';
+const wbLayer = $('#wbLayer');
+const isMine = m => m && m.uid && m.uid === store.uid;
+const cl = (v, max) => Math.round(Math.min(max, Math.max(0, v)));
+const posEl = (el, p) => { if (el) { el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } };
+const tilt = id => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return ((Math.abs(h) % 7) - 3) * 0.9; };
+const wbPZ = PanZoom($('#wbStage'), wbLayer, {
+  w: () => WB.w, h: () => WB.h,
+  max: () => 2.5,
+  grab: el => !!(placing && el.closest && el.closest('.memo.placing')),
+  onDrag: (dx, dy) => {
+    if (placing) { placing.x = cl(placing.x + dx, WB.w - MW); placing.y = cl(placing.y + dy, WB.h - MW); posEl($('#placingMemo'), placing); return; }
+    if (!dragId) return;
+    dragPos.x = cl(dragPos.x + dx, WB.w - MW); dragPos.y = cl(dragPos.y + dy, WB.h - MW);
+    posEl(document.querySelector(`.memo[data-id="${CSS.escape(dragId)}"]`), dragPos);
+  },
+  onDrop: () => {
+    if (!dragId) return;
+    const id = dragId, p = dragPos; dragId = null; dragPos = null;
+    const m = memos.find(x => x.id === id); const z = Date.now();
+    if (m) { m.x = p.x; m.y = p.y; m.z = z; }
+    store.update('memos', id, { x: p.x, y: p.y, z }).catch(console.warn);
+    drawMemos();
+  },
+  onTap: (el, p) => {
+    if (wbPZ.overview()) { wbPZ.zoomTo(1, p[0], p[1]); return true; }
+    if (!el.closest) return false;
+    if (placing) return !!el.closest('.memo.placing');
+    const pad = el.closest('.pad'); if (pad) { openSheet('new', null, pad.dataset.c); return true; }
+    const n = el.closest('.memo'); if (!n) return false;
+    const m = memos.find(x => x.id === n.dataset.id);
+    if (m) { viewMemo(m); return true; }
+    return false;
+  },
+});
+(function drawFixed() {
+  const PW = 300, PH = 424, GAP = 40, px = (WB.w - PW * 2 - GAP) / 2, py = WB.h / 2 - PH / 2 - 90;
+  const P = [{ x: px, y: py }, { x: px + PW + GAP, y: py }];
+  const padX = (WB.w - (6 * 76 + 5 * 28)) / 2, padY = py + PH + 60;
+  const html = POSTERS.slice(0, 2).map((p, i) =>
+    `<div class="poster" style="left:${P[i].x}px;top:${P[i].y}px;width:${PW}px;height:${PH}px">${p.src ? `<img src="${esc(p.src)}" alt="">` : esc(p.label || '')}</div>`).join('');
+  const pads = Object.keys(COLORS).map((c, i) =>
+    `<div class="pad c-${c}" data-c="${c}" style="left:${padX + i * 104}px;top:${padY}px;transform:rotate(${(i % 2 ? 1.5 : -1.5)}deg)"></div>`).join('');
+  $('#wbFixed').innerHTML = html + pads;
+})();
+let viewing = null;
+function viewMemo(m) {
+  viewing = m;
+  $('#mvCard').innerHTML = memoHTML(m);
+  $('#mvBtns').style.display = isMine(m) ? '' : 'none';
+  $('#memoView').classList.add('on');
+}
+const closeView = () => { $('#memoView').classList.remove('on'); viewing = null; };
+$('#memoView').onclick = e => { if (!e.target.closest('button')) closeView(); };
+$('#mvEdit').onclick = () => { const m = viewing; closeView(); if (m) openSheet('edit', m); };
+$('#mvMove').onclick = () => {
+  const m = viewing; closeView(); if (!m) return;
+  placing = { ...m, moving: true }; $('#memo').classList.add('placing'); drawMemos();
+};
+function memoHTML(m, placingEl) {
+  const c = COLORS[m.color] ? m.color : 'yellow';
+  const by = !m.anon && m.name ? `<small>${esc(m.name)}</small>` : '';
+  return `<div class="memo c-${c}${placingEl ? ' placing' : ''}" ${placingEl ? 'id="placingMemo"' : `data-id="${esc(m.id)}"`} style="left:${+m.x || 0}px;top:${+m.y || 0}px;transform:rotate(${tilt(m.id || 'new')}deg)"><p>${esc(m.text)}</p>${by}</div>`;
+}
+function drawMemos() {
+  if (dragId) return;
+  $('#wbMemos').innerHTML = memos.filter(m => !(placing && placing.id === m.id)).sort((a, b) => (+a.z || 0) - (+b.z || 0)).map(m => memoHTML(m)).join('') + (placing ? memoHTML(placing, true) : '');
+}
+store.watch('memos', list => { memos = list.filter(m => m && m.text); drawMemos(); });
+
+$('#swatches').innerHTML = Object.entries(COLORS).map(([k, c]) => `<button data-c="${k}" style="background:${c}" aria-label="${k}"></button>`).join('');
+function paintSheet() {
+  document.querySelectorAll('#swatches button').forEach(b => b.classList.toggle('on', b.dataset.c === color));
+  const ta = $('#memoIn'); ta.className = 'c-' + color;
+  $('#memoOk').textContent = t(sheetMode && sheetMode.type === 'edit' ? 'save' : 'ok');
+  $('#memoOk').disabled = !ta.value.trim();
+  $('#memoCount').textContent = `${[...ta.value].length} / 80`;
+}
+function openSheet(type, m, c) {
+  if (!me) return go('');
+  sheetMode = { type, id: m && m.id };
+  color = (m && m.color) || c || color;
+  $('#memoIn').value = m ? m.text : '';
+  $('#anonIn').checked = !!(m && m.anon);
+  paintSheet(); $('#memoSheet').classList.add('on');
+  setTimeout(() => $('#memoIn').focus(), 60);
+}
+const closeSheet = () => $('#memoSheet').classList.remove('on');
+$('#addBtn').onclick = () => openSheet('new');
+$('#memoCancel').onclick = closeSheet;
+$('#memoSheet').onclick = e => { if (!e.target.closest('textarea')) $('#memoIn').blur(); };
+$('#swatches').onclick = e => { const b = e.target.closest('button'); if (!b) return; color = b.dataset.c; paintSheet(); };
+$('#memoIn').oninput = paintSheet;
+$('#memoOk').onclick = async () => {
+  const text = $('#memoIn').value.trim(); if (!text) return;
+  const anon = $('#anonIn').checked;
+  closeSheet(); $('#memoIn').blur();
+  if (sheetMode.type === 'edit') {
+    const id = sheetMode.id; const m = memos.find(x => x.id === id);
+    const patch = { text, color, anon, name: anon ? '' : me.name };
+    if (m) Object.assign(m, patch); drawMemos();
+    try { await store.update('memos', id, patch); await store.set('memo_authors', id, { name: me.name, uid: store.uid }); } catch (e) { console.warn(e); }
+    return;
+  }
+  const [cx, cy] = wbPZ.center();
+  placing = { text, color, anon, name: anon ? '' : me.name, x: cl(cx - MW / 2, WB.w - MW), y: cl(cy - MW / 2, WB.h - MW) };
+  $('#memo').classList.add('placing'); drawMemos();
+};
+function cancelPlace() { if (!placing) return; placing = null; $('#memo').classList.remove('placing'); drawMemos(); }
+$('#placeCancel').onclick = cancelPlace;
+$('#placeOk').onclick = async () => {
+  if (!placing) return;
+  const p = placing; placing = null; $('#memo').classList.remove('placing');
+  const now = Date.now();
+  if (p.moving) {
+    const m = memos.find(x => x.id === p.id); if (m) { m.x = p.x; m.y = p.y; m.z = now; }
+    drawMemos();
+    store.update('memos', p.id, { x: p.x, y: p.y, z: now }).catch(console.warn);
+    return;
+  }
+  const row = { text: p.text, color: p.color, anon: p.anon, name: p.name, x: p.x, y: p.y, uid: store.uid, t: now, z: now };
+  try {
+    const id = await store.add('memos', row);
+    if (id) await store.set('memo_authors', id, { name: me.name, uid: store.uid });
+  } catch (e) { console.warn(e); }
+  drawMemos();
+};
+
+addEventListener('resize', () => { if (cur === 'map' || cur === 'route') { mapPZ.reset(); drawDot(); } if (cur === 'memo') wbPZ.refit(); });
+
+/* ---------- 시작 ---------- */
+paintStatic();
+paintLoc();
+route();
+if (me && me.day !== today()) {
+  dialog(`<h3>${t('revisit')}</h3>`, [{ label: t('no') }, { label: t('yes'), primary: true }]).then(i => {
+    if (i === 1) { me = null; ls.set('gb_me', null); font = LANGS[lang].fonts[0]; history.replaceState(null, '', location.pathname + location.search); route(); }
+    else { me.day = today(); ls.set('gb_me', me); }
+  });
+}
+}
+</script>
+</body>
+</html>

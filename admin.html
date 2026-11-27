@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>방명록 관리</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e6e6e4;color:#222;font:15px/1.5 system-ui,"Noto Sans KR",sans-serif}
+main{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 16px}
+input,button{font:inherit}
+.login{display:grid;gap:10px;max-width:340px}
+.login input{height:46px;border:0;border-radius:10px;padding:0 14px}
+.btn{height:44px;border:0;border-radius:99px;background:#222;color:#fff;font-weight:700;padding:0 18px;cursor:pointer}
+.btn.ghost{background:#fff;color:#222}
+.tabs{display:flex;gap:8px;margin-bottom:14px;align-items:center}
+.tabs .btn.on{background:#222;color:#fff}.tabs .btn:not(.on){background:#fff;color:#222}
+.tabs .sp{flex:1}
+.list{display:grid;gap:8px}
+.item{background:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
+.item .sw{width:22px;height:22px;border-radius:4px;flex:none;border:1px solid #ddd}
+.item .body{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word}
+.item .meta{font-size:13px;color:#777;margin-top:4px}
+.item .del{height:36px;border:0;border-radius:99px;background:#e9e9e7;padding:0 14px;cursor:pointer;flex:none}
+.item .del:hover{background:#f6d5d5}
+.msg{color:#b33;min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+  <h1>방명록 관리</h1>
+  <section id="loginBox" class="login">
+    <input id="email" type="email" placeholder="이메일" autocomplete="username">
+    <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">
+    <button class="btn" id="loginBtn">로그인</button>
+    <div class="msg" id="msg"></div>
+  </section>
+  <section id="panel" hidden>
+    <div class="tabs">
+      <button class="btn on" data-tab="memos">후기</button>
+      <button class="btn" data-tab="names">이름</button>
+      <span class="sp"></span>
+      <button class="btn ghost" id="logout">로그아웃</button>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script type="module">
+const C = window.SITE || {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = { pink:'#f9d9df', blue:'#d6e6f7', green:'#d8eedb', yellow:'#fbf1c4', white:'#ffffff', black:'#1c1c1c' };
+if (!C.FIREBASE_CONFIG) { $('#msg').textContent = 'config.js에 FIREBASE_CONFIG를 먼저 넣어주세요.'; }
+else {
+  const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const [app, fs, au] = await Promise.all([import(V+'firebase-app.js'), import(V+'firebase-firestore.js'), import(V+'firebase-auth.js')]);
+  const a = app.initializeApp(C.FIREBASE_CONFIG);
+  const auth = au.getAuth(a), db = fs.getFirestore(a);
+  let tab = 'memos', memos = [], authors = {}, names = [], unsub = [];
+
+  $('#loginBtn').onclick = async () => {
+    $('#msg').textContent = '';
+    try { await au.signInWithEmailAndPassword(auth, $('#email').value.trim(), $('#pw').value); }
+    catch (e) { $('#msg').textContent = '로그인 실패: ' + e.code; }
+  };
+  $('#pw').onkeydown = e => { if (e.key === 'Enter') $('#loginBtn').click(); };
+  $('#logout').onclick = () => au.signOut(auth);
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+    tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); draw();
+  });
+
+  au.onAuthStateChanged(auth, user => {
+    unsub.forEach(f => f()); unsub = [];
+    const ok = user && !user.isAnonymous;
+    $('#loginBox').hidden = !!ok; $('#panel').hidden = !ok;
+    if (!ok) return;
+    const err = e => { $('#list').innerHTML = `<div class="msg">권한이 없어요. firestore.rules의 관리자 이메일을 확인해주세요. (${esc(e.code)})</div>`; };
+    unsub.push(fs.onSnapshot(fs.query(fs.collection(db, 'memos'), fs.orderBy('t', 'desc')), s => { memos = s.docs.map(d => ({ id: d.id, ...d.data() })); draw(); }, err));
+    unsub.push(fs.onSnapshot(fs.collection(db, 'memo_authors'), s => { authors = {}; s.docs.forEach(d => authors[d.id] = d.data()); draw(); }, err));
+    unsub.push(fs.onSnapshot(fs.query(fs.collection(db, 'names'), fs.orderBy('t', 'desc')), s => { names = s.docs.map(d => ({ id: d.id, ...d.data() })); draw(); }, err));
+  });
+
+  const when = ms => ms ? new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '';
+  function draw() {
+    if (tab === 'memos') {
+      $('#list').innerHTML = memos.map(m => {
+        const who = (authors[m.id] && authors[m.id].name) || m.name || '';
+        return `<div class="item"><span class="sw" style="background:${COLORS[m.color] || '#fff'}"></span>
+          <div class="body">${esc(m.text)}<div class="meta">${esc(who)}${m.anon ? ' · 익명' : ''} · ${esc(when(m.t))}</div></div>
+          <button class="del" data-col="memos" data-id="${esc(m.id)}">삭제</button></div>`;
+      }).join('') || '<div class="meta">아직 후기가 없어요.</div>';
+    } else {
+      const byUid = {};
+      [...names].sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(n => { (byUid[n.uid] ||= []).push(n.id); });
+      const uniq = Object.keys(byUid).length;
+      const head = `<div class="meta">전체 기록 ${names.length}건 · 실제 방문자 ${uniq}명 · 중복 ${names.length - uniq}건</div>`;
+      $('#list').innerHTML = head + (names.map(n => {
+        const all = byUid[n.uid] || [], nth = all.indexOf(n.id) + 1;
+        const dup = all.length > 1 ? ` · 같은 방문자 ${all.length}회 중 ${nth}번째` : '';
+        return `<div class="item"><div class="body"><span style="font-family:'${esc(String(n.font || '').replace(/['"\\;]/g, ''))}',sans-serif">${esc(n.name)}</span>
+          <div class="meta">입장 ${esc(when(n.t))}${dup}</div></div>
+          <button class="del" data-col="names" data-id="${esc(n.id)}">삭제</button></div>`;
+      }).join('') || '<div class="meta">아직 이름이 없어요.</div>');
+    }
+  }
+  $('#list').onclick = async e => {
+    const b = e.target.closest('.del'); if (!b) return;
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = '정말 삭제'; setTimeout(() => { b.dataset.armed = ''; b.textContent = '삭제'; }, 3000); return; }
+    const { col, id } = b.dataset;
+    try {
+      await fs.deleteDoc(fs.doc(db, col, id));
+      if (col === 'memos') await fs.deleteDoc(fs.doc(db, 'memo_authors', id)).catch(() => {});
+    } catch (err) { alert('삭제 실패: ' + err.code); }
+  };
+}
+</script>
+</body>
+</html>
