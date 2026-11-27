@@ -53,8 +53,7 @@ const C = window.SITE || {};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS = { pink:'#f9d9df', blue:'#d6e6f7', green:'#d8eedb', yellow:'#fbf1c4', white:'#ffffff', black:'#1c1c1c' };
-if (!C.FIREBASE_CONFIG) { $('#msg').textContent = 'config.js에 FIREBASE_CONFIG를 먼저 넣어주세요.'; }
-else {
+if (C.FIREBASE_CONFIG) {
   const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
   const [app, fs, au] = await Promise.all([import(V+'firebase-app.js'), import(V+'firebase-firestore.js'), import(V+'firebase-auth.js')]);
   const a = app.initializeApp(C.FIREBASE_CONFIG);
@@ -77,7 +76,7 @@ else {
     const ok = user && !user.isAnonymous;
     $('#loginBox').hidden = !!ok; $('#panel').hidden = !ok;
     if (!ok) return;
-    const err = e => { $('#list').innerHTML = `<div class="msg">권한이 없어요. firestore.rules의 관리자 이메일을 확인해주세요. (${esc(e.code)})</div>`; };
+    const err = e => { $('#list').innerHTML = `<div class="msg">권한이 없어요.</div>`; };
     unsub.push(fs.onSnapshot(fs.query(fs.collection(db, 'memos'), fs.orderBy('t', 'desc')), s => { memos = s.docs.map(d => ({ id: d.id, ...d.data() })); draw(); }, err));
     unsub.push(fs.onSnapshot(fs.collection(db, 'memo_authors'), s => { authors = {}; s.docs.forEach(d => authors[d.id] = d.data()); draw(); }, err));
     unsub.push(fs.onSnapshot(fs.query(fs.collection(db, 'names'), fs.orderBy('t', 'desc')), s => { names = s.docs.map(d => ({ id: d.id, ...d.data() })); draw(); }, err));

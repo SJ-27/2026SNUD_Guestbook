@@ -1,59 +1,119 @@
-/* ===================== 사이트 설정 ===================== */
+const IG = 'https://www.instagram.com/p/DfZfznCj82s/';
 window.SITE = {
-  /* 공책 표지에 들어가는 전시명 */
-  TITLE: '전시명',
+  TITLE: '무주소 無住所',
 
-  /* 전시 시작일 (N일차 계산용) */
-  START_DATE: '2026-12-01',
+  START_DATE: '2026-12-09',
 
-  /* Firebase 설정. null이면 각 기기에만 저장됩니다(테스트용). */
   FIREBASE_CONFIG: null,
-  /* 예:
-  FIREBASE_CONFIG: {
-    apiKey: "...",
-    authDomain: "...firebaseapp.com",
-    projectId: "...",
-    appId: "..."
-  },
-  */
 
-  /* 후기 게시판 포스터 2종. src에 이미지 경로(예: 'img/keyvisual.jpg') */
   POSTERS: [
-    { src: '', label: 'KEY VISUAL' },
-    { src: '', label: 'SCHEDULE' },
+    { src: 'img/poster1.jpg', w: 300, h: 424, link: 'https://www.instagram.com/snudesignweek/' },
+    { src: 'img/poster2.jpg', w: 300, h: 302, link: 'https://naver.me/xRheDax3' },
   ],
 
-  /*
-    도면 설정
-    - image: 도면 이미지 경로 (비워두면 빈 사각형)
-    - w, h: 도면 이미지의 가로·세로 픽셀 크기. 부스 좌표(x,y,w,h)도 이 기준
-    - geo: 내 위치 표시용. 도면의 왼쪽 위 모서리와 오른쪽 아래 모서리의 [위도, 경도]
-           (구글 지도에서 그 지점을 길게 누르면 나오는 숫자). 도면 위쪽이 북쪽일 때 정확합니다.
-           null이면 위치 점이 표시되지 않습니다.
-  */
   FLOORS: [
-    { name: 'A관', w: 1000, h: 700, image: '',
-      /* 테스트용 기본값: 서울대학교 68동 파워플랜트 부근(대략). 실제 도면에 맞게 바꿔주세요 */
-      geo: { nw: [37.46500, 126.95370], se: [37.46470, 126.95400] },
-      booths: [
-        { x: 60,  y: 60,  w: 200, h: 140, name: '전시자 1', insta: 'https://www.instagram.com/p/POST_ID_1/' },
-        { x: 300, y: 60,  w: 200, h: 140, name: '전시자 2', insta: '' },
-        { x: 540, y: 60,  w: 200, h: 140, name: '전시자 3', insta: '' },
-        { x: 780, y: 60,  w: 160, h: 300, name: '전시자 4', insta: '' },
-        { x: 60,  y: 480, w: 300, h: 160, name: '전시자 5', insta: '' },
-        { x: 420, y: 480, w: 300, h: 160, name: '전시자 6', insta: '' },
+    { name: '전시장 1', w: 2338, h: 1654, image: 'img/floor1.png',
+      outline: [510, 540, 1852, 1210],
+      start: { x: 1180, y: 870, k: 2.5 }, maxK: 5, label: 14,
+      zones: [
+        { rect: [521, 540, 1209, 720],  color: '#3a3a3a' },
+        { rect: [521, 720, 852, 1210],  color: '#3a3a3a' },
+        { rect: [852, 720, 1215, 840],  color: '#3a3a3a' },
+        { rect: [852, 840, 1490, 1210], color: '#8a8a8a' },
+        { rect: [1215, 700, 1490, 840], color: '#8a8a8a' },
+        { rect: [1490, 600, 1852, 1210], color: '#bdbdbd' },
+      ],
+      geo: null,      booths: [
+        { x: 529, y: 544, w: 59, h: 59, name: '1', cat: '브랜딩', insta: IG },
+        { x: 686, y: 544, w: 59, h: 59, name: '2', cat: '브랜딩', insta: IG },
+        { x: 843, y: 570, w: 58, h: 58, name: '3', cat: '브랜딩', insta: IG },
+        { x: 988, y: 544, w: 58, h: 59, name: '4', cat: '브랜딩', insta: IG },
+        { x: 1130, y: 544, w: 58, h: 59, name: '5', cat: '브랜딩', insta: IG },
+        { x: 666, y: 663, w: 59, h: 58, name: '6', cat: '브랜딩', insta: IG },
+        { x: 666, y: 722, w: 59, h: 59, name: '7', cat: '브랜딩', insta: IG },
+        { x: 529, y: 779, w: 59, h: 58, name: '8', cat: '브랜딩', insta: IG },
+        { x: 877, y: 779, w: 59, h: 58, name: '9', cat: '브랜딩', insta: IG },
+        { x: 1014, y: 779, w: 58, h: 58, name: '10', cat: '브랜딩', insta: IG },
+        { x: 1150, y: 779, w: 59, h: 58, name: '11', cat: '브랜딩', insta: IG },
+        { x: 634, y: 841, w: 58, h: 58, name: '12', cat: '브랜딩', insta: IG },
+        { x: 521, y: 939, w: 58, h: 59, name: '13', cat: '브랜딩', insta: IG },
+        { x: 521, y: 1097, w: 58, h: 58, name: '14', cat: '브랜딩', insta: IG },
+        { x: 634, y: 1146, w: 58, h: 58, name: '15', cat: '브랜딩', insta: IG },
+        { x: 790, y: 1146, w: 59, h: 58, name: '16', cat: '브랜딩', insta: IG },
+        { x: 658, y: 990, w: 58, h: 59, name: '17', cat: '브랜딩', insta: IG },
+        { x: 717, y: 990, w: 59, h: 59, name: '18', cat: '브랜딩', insta: IG },
+        { x: 852, y: 1146, w: 59, h: 58, name: '19', cat: '그래픽', insta: IG },
+        { x: 990, y: 1146, w: 59, h: 58, name: '20', cat: '그래픽', insta: IG },
+        { x: 1123, y: 1146, w: 59, h: 58, name: '21', cat: '그래픽', insta: IG },
+        { x: 1252, y: 1146, w: 59, h: 58, name: '22', cat: '그래픽', insta: IG },
+        { x: 1396, y: 1146, w: 59, h: 58, name: '23', cat: '그래픽', insta: IG },
+        { x: 1541, y: 1146, w: 59, h: 58, name: '24', cat: '그래픽', insta: IG },
+        { x: 1003, y: 1023, w: 59, h: 59, name: '25', cat: '그래픽', insta: IG },
+        { x: 1003, y: 963, w: 59, h: 59, name: '26', cat: '그래픽', insta: IG },
+        { x: 1223, y: 1007, w: 58, h: 59, name: '27', cat: '그래픽', insta: IG },
+        { x: 1223, y: 947, w: 58, h: 59, name: '28', cat: '그래픽', insta: IG },
+        { x: 1396, y: 990, w: 59, h: 59, name: '29', cat: '그래픽', insta: IG },
+        { x: 1396, y: 930, w: 59, h: 59, name: '30', cat: '그래픽', insta: IG },
+        { x: 852, y: 919, w: 59, h: 58, name: '31', cat: '그래픽', insta: IG },
+        { x: 959, y: 841, w: 59, h: 58, name: '32', cat: '그래픽', insta: IG },
+        { x: 1096, y: 841, w: 58, h: 58, name: '33', cat: '그래픽', insta: IG },
+        { x: 1237, y: 776, w: 59, h: 59, name: '34', cat: '그래픽', insta: IG },
+        { x: 1349, y: 714, w: 59, h: 59, name: '35', cat: '그래픽', insta: IG },
+        { x: 1635, y: 1106, w: 58, h: 59, name: '36', cat: 'UXUI', insta: IG },
+        { x: 1788, y: 1106, w: 58, h: 59, name: '37', cat: 'UXUI', insta: IG },
+        { x: 1788, y: 972, w: 58, h: 58, name: '38', cat: 'UXUI', insta: IG },
+        { x: 1744, y: 845, w: 58, h: 59, name: '39', cat: 'UXUI', insta: IG },
+        { x: 1609, y: 845, w: 59, h: 59, name: '40', cat: 'UXUI', insta: IG },
+        { x: 1519, y: 954, w: 58, h: 58, name: '41', cat: 'UXUI', insta: IG },
+        { x: 1599, y: 744, w: 58, h: 59, name: '42', cat: 'UXUI', insta: IG },
+        { x: 1727, y: 744, w: 59, h: 59, name: '43', cat: 'UXUI', insta: IG },
+        { x: 1788, y: 651, w: 58, h: 59, name: '44', cat: 'UXUI', insta: IG },
       ]},
-    { name: 'B관', w: 800, h: 900, image: '',
-      geo: { nw: [37.46500, 126.95400], se: [37.46470, 126.95425] },
+    { name: '전시장 2', w: 2010, h: 950, image: 'img/floor2.png',
+      outline: [132, 118, 1830, 790],
+      start: { x: 1400, y: 400, k: 3.5 }, maxK: 7, label: 6.5,
+      zones: [
+        { rect: [985, 125, 1420, 440],  color: '#3a3a3a' },
+        { rect: [1420, 125, 1625, 440], color: '#6a6a6a' },
+        { rect: [1625, 125, 1822, 440], color: '#9a9a9a' },
+        { rect: [1465, 515, 1620, 612], color: '#bdbdbd' },
+        { rect: [1620, 525, 1810, 775], color: '#555' },
+      ],
+      geo: { p1: [132, 118, 37.46505, 126.95322], p2: [1830, 790, 37.46465, 126.95449] },
       booths: [
-        { x: 60,  y: 60,  w: 300, h: 180, name: '전시자 7',  insta: '' },
-        { x: 440, y: 60,  w: 300, h: 180, name: '전시자 8',  insta: '' },
-        { x: 60,  y: 340, w: 300, h: 180, name: '전시자 9',  insta: '' },
-        { x: 440, y: 340, w: 300, h: 180, name: '전시자 10', insta: '' },
-        { x: 200, y: 640, w: 400, h: 180, name: '전시자 11', insta: '' },
+        { x: 1632, y: 132, w: 52, h: 25, name: '최준혁', cat: 'MOBILITY', insta: IG },
+        { x: 1719, y: 132, w: 53, h: 25, name: '홍세윤', cat: 'MOBILITY', insta: IG },
+        { x: 1786, y: 171, w: 26, h: 49, name: '안덕우', cat: 'MOBILITY', insta: IG },
+        { x: 1786, y: 238, w: 26, h: 49, name: '홍성우', cat: 'MOBILITY', insta: IG },
+        { x: 1786, y: 306, w: 26, h: 49, name: '이원화', cat: 'MOBILITY', insta: IG },
+        { x: 1786, y: 374, w: 26, h: 49, name: '이태하', cat: 'MOBILITY', insta: IG },
+        { x: 1212, y: 147, w: 33, h: 62, name: '이태하', cat: 'PRODUCT', insta: IG },
+        { x: 1287, y: 151, w: 94, h: 52, name: '이태하', cat: 'PRODUCT', insta: IG },
+        { x: 1025, y: 231, w: 33, h: 63, name: '이원화', cat: 'PRODUCT', insta: IG },
+        { x: 1095, y: 231, w: 66, h: 63, name: '강민구', cat: 'PRODUCT', insta: IG },
+        { x: 1213, y: 255, w: 33, h: 62, name: '정시은', cat: 'PRODUCT', insta: IG },
+        { x: 1281, y: 255, w: 32, h: 62, name: '홍세윤', cat: 'PRODUCT', insta: IG },
+        { x: 1348, y: 255, w: 33, h: 62, name: '김희서', cat: 'PRODUCT', insta: IG },
+        { x: 1026, y: 334, w: 33, h: 63, name: '최준혁', cat: 'PRODUCT', insta: IG },
+        { x: 1060, y: 334, w: 66, h: 31, name: '최준혁', cat: 'PRODUCT', insta: IG },
+        { x: 1245, y: 365, w: 135, h: 31, name: '홍성우', cat: 'PRODUCT', insta: IG },
+        { x: 1432, y: 178, w: 67, h: 63, name: 'TBD', cat: 'LIVING', insta: IG },
+        { x: 1551, y: 221, w: 67, h: 63, name: 'TBD', cat: 'LIVING', insta: IG },
+        { x: 1432, y: 278, w: 67, h: 62, name: 'TBD', cat: 'LIVING', insta: IG },
+        { x: 1551, y: 320, w: 67, h: 63, name: 'TBD', cat: 'LIVING', insta: IG },
+        { x: 1477, y: 527, w: 114, h: 69, name: '정시은', cat: 'SPATIAL', insta: IG },
+        { x: 1626, y: 569, w: 24, h: 32, name: '김민성', cat: 'MEDIA', insta: IG },
+        { x: 1636, y: 606, w: 25, h: 24, name: '정서린', cat: 'MEDIA', insta: IG },
+        { x: 1685, y: 558, w: 17, h: 47, name: '신지호', cat: 'MEDIA', insta: IG },
+        { x: 1707, y: 548, w: 29, h: 51, name: '유지원', cat: 'MEDIA', insta: IG },
+        { x: 1781, y: 558, w: 25, h: 51, name: '김경민', cat: 'MEDIA', insta: IG },
+        { x: 1739, y: 621, w: 67, h: 67, name: '박수민', cat: 'MEDIA', insta: IG },
+        { x: 1681, y: 681, w: 33, h: 51, name: '심어진', cat: 'MEDIA', insta: IG },
       ]},
   ],
 
-  /* 오가는 길 안내 지도 (FLOORS와 같은 방식) */
-  ROUTE: { name: '오가는 길', w: 1000, h: 1000, image: '', geo: { nw: [37.46700, 126.95150], se: [37.46250, 126.95650] } },
+  ROUTE: { name: '오가는 길', w: 1000, h: 1000, image: '',
+    outline: [0, 0, 1000, 1000],
+    start: { x: 500, y: 500, k: 0.6 },
+    geo: { p1: [0, 0, 37.46700, 126.95150], p2: [1000, 1000, 37.46250, 126.95650] } },
 };
