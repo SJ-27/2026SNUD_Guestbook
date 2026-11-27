@@ -61,15 +61,21 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .page{background:#fffdf8;box-shadow:0 18px 30px rgba(0,0,0,.16),0 2px 0 #ddd8cc,0 4px 0 #f6f3ec,0 6px 0 #ddd8cc;overflow:hidden}
 .page::after{content:"";position:absolute;top:0;bottom:0;left:16px;border-left:1.5px solid #f0b8b8}
 .rings{position:absolute;top:-10px;left:6%;right:6%;height:26px;display:flex;justify-content:space-between;z-index:3;pointer-events:none}
+.rings.ringtop{z-index:10;transform:translateZ(2px)}
+.flipwrap{position:absolute;inset:0;z-index:11;transform:translateZ(4px);transform-style:flat;pointer-events:none}
 .rings i{width:8px;height:26px;border-radius:5px;background:linear-gradient(90deg,#8d8d8d,#e8e8e8 50%,#8d8d8d)}
-.lines{position:absolute;left:24px;right:18px;top:20%;bottom:8%;display:grid;grid-template-rows:repeat(6,1fr);--maxfs:calc(var(--nbw) * .1)}
-.lines div{container-type:inline-size;display:flex;align-items:flex-end;padding-bottom:3px;border-bottom:1px solid #c9d6e3;overflow:hidden}
+.lines{position:absolute;z-index:2;left:24px;right:18px;top:20%;bottom:8%;display:grid;grid-template-rows:repeat(6,minmax(0,1fr));--maxfs:calc(var(--nbw) * .1)}
+.lines div{min-height:0;container-type:inline-size;display:flex;align-items:flex-end;padding-bottom:3px;border-bottom:1px solid transparent;overflow:hidden}
 .lines span,.lines input{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
 .lines input{border:0;background:transparent;font-family:inherit;padding:0;outline:none;color:var(--ink)}
 .lines input::placeholder{color:#c4c4c4}
-.lines.fl{animation:fl .35s}.lines.fr{animation:fr .35s}
-@keyframes fl{from{opacity:0;transform:translateX(30px)}}
-@keyframes fr{from{opacity:0;transform:translateX(-30px)}}
+.pgimg{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
+.flipsheet{position:absolute;inset:0;transform-origin:50% 7px;transform-style:preserve-3d;pointer-events:none}
+.face{position:absolute;inset:0;border-radius:6px 6px 10px 10px;overflow:hidden}
+.face canvas{display:block;width:100%;height:100%}
+.face.back{transform:rotateX(180deg)}
+.face b{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.22));opacity:0}
+.undershade{position:absolute;inset:0;border-radius:6px 6px 10px 10px;background:linear-gradient(180deg,rgba(0,0,0,0) 0,rgba(0,0,0,.06) 14%,rgba(0,0,0,0) 50%);opacity:0}
 .cover{background:linear-gradient(160deg,#2f2f2f,#1b1b1b);color:#f3f3f1;display:grid;place-items:center;padding:24px;text-align:center;font-size:24px;font-weight:700;line-height:1.25;transform-origin:50% 0;backface-visibility:hidden;transition:transform .9s cubic-bezier(.5,0,.2,1);box-shadow:0 18px 30px rgba(0,0,0,.2);z-index:2}
 .nb.open .cover{transform:rotateX(176deg)}
 .welcome{position:absolute;inset:18% 16px 10%;display:grid;place-items:center;text-align:center;background:rgba(255,253,248,.94);font-size:20px;font-weight:700;line-height:1.5;opacity:0;transition:opacity .45s;pointer-events:none;z-index:4}
@@ -113,8 +119,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .booth.r span{transform:rotate(90deg) scaleX(1.1)}
 #mini{position:absolute;top:10px;left:10px;width:130px;z-index:6;background:rgba(255,255,255,.92);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.15);opacity:0;transition:opacity .4s;pointer-events:none}
 #mini.show{opacity:1}
+.entmark{position:absolute;width:0;height:0;z-index:4;pointer-events:none}
+.rotwrap{position:absolute;inset:0;transform-origin:50% 78%;transition:transform .3s linear}
+.entmark .in{position:absolute;left:0;top:0;transform:scale(var(--inv,1)) rotate(var(--mr,0deg));transform-origin:0 0}
+.entmark i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#111;box-shadow:0 0 0 2px #fff}
+.entmark b{position:absolute;left:0;top:-26px;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap;color:#111;background:#fff;border:1px solid #111;border-radius:99px;padding:1px 7px;letter-spacing:0}
 .medot{position:absolute;width:0;height:0;z-index:5;pointer-events:none}
-.medot .in{position:absolute;left:0;top:0;transform:scale(var(--inv,1));transform-origin:0 0}
+.medot .in{position:absolute;left:0;top:0;transform:scale(var(--inv,1)) rotate(var(--mr,0deg));transform-origin:0 0}
+.medot .hd{position:absolute;left:-9px;top:-9px;width:18px;height:18px;transform-origin:9px 9px}
+.medot .hd::before{content:"";position:absolute;left:4px;top:-9px;border:5px solid transparent;border-bottom:11px solid rgba(47,123,246,.55);border-top:0}
 .medot i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--me);box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(47,123,246,.18)}
 .medot.blink i{animation:blink .55s ease-in-out 3}
 @keyframes blink{50%{opacity:.1}}
@@ -127,15 +140,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #post iframe{flex:1;width:100%;border:0;border-radius:14px;background:#fff}
 
 #memo .stage{background:#d4d4d1}
+#map .stage{background:#fff}
 .wb{background:#fcfcfb;border:12px solid #bfc1c3;border-radius:8px;box-shadow:inset 0 0 0 1px #e3e3e3}
 .poster{position:absolute;z-index:0;background:#ccc;box-shadow:0 6px 14px rgba(0,0,0,.18)}
 .poster img{position:absolute;inset:0}
-.mag{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 48% 42%,#f2512f 0,#e8401f 55%,#d0341a 82%,#b52a14 100%);box-shadow:1.5px 2.5px 3px rgba(0,0,0,.28),0 0 1px rgba(0,0,0,.25),inset -1px -1.5px 2px rgba(0,0,0,.18),inset 1px 1px 1.5px rgba(255,200,180,.35);z-index:2;pointer-events:none;overflow:hidden}
-.mag::before,.mag::after{content:"";position:absolute;border-top:1.2px solid rgba(255,255,255,.85);border-radius:50%;filter:blur(.2px)}
-.mag::before{left:40%;top:56%;width:48%;height:22%;transform:rotate(-6deg)}
-.mag::after{left:44%;top:74%;width:40%;height:18%;transform:rotate(-10deg);opacity:.75}
-.mag i{position:absolute;left:30%;top:22%;width:2px;height:2px;border-radius:50%;background:rgba(255,255,255,.7)}
-.mag.tl{left:3px;top:3px}.mag.tr{right:3px;top:3px}.mag.bl{left:3px;bottom:3px}.mag.br{right:3px;bottom:3px}
+.mag{position:absolute;border-radius:50%;z-index:2;pointer-events:none;box-shadow:1.5px 2.5px 3px rgba(0,0,0,.28),0 0 1px rgba(0,0,0,.3),inset -1px -1.5px 2px rgba(0,0,0,.18)}
+.mag.black{background:radial-gradient(circle at 46% 44%,#3a3a3a 0,#262626 62%,#0e0e0e 100%)}
+.mag.white{background:radial-gradient(circle at 46% 44%,#fdfdfd 0,#f1f1f1 62%,#cfcfcf 100%)}
+.mag.red{background:radial-gradient(circle at 46% 44%,#ec4529 0,#e03a22 62%,#b52a16 100%)}
+.mag.blue{background:radial-gradient(circle at 46% 44%,#3b7be0 0,#2e6cd3 62%,#1f4b9e 100%)}
+.mag.green{background:radial-gradient(circle at 46% 44%,#35a85c 0,#2b9550 62%,#1d6d39 100%)}
+.mag.white i{background:#fff;box-shadow:0 0 1px rgba(0,0,0,.08)}
+.mag i{position:absolute;border-radius:50%;background:rgba(255,255,255,.75);filter:blur(.3px)}
 .poster img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
 .memo{position:absolute;width:76px;height:76px;padding:10px 6px 4px;display:flex;flex-direction:column;box-shadow:0 3px 7px rgba(0,0,0,.14);font-size:calc(7.5px * var(--s,1));line-height:1.3;white-space:pre-wrap;word-break:break-word;overflow:hidden}
 .memo::before{content:"";position:absolute;top:0;left:50%;width:26px;height:8px;margin-left:-13px;background:rgba(255,255,255,.6);box-shadow:0 1px 2px rgba(0,0,0,.08)}
@@ -210,11 +226,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
   <div class="stage3d">
     <div class="nb" id="nb">
       <div class="page" id="page">
-        <div class="rings" id="rings1"></div>
         <div class="lines" id="lines"></div>
         <div class="welcome" id="welcome"></div>
       </div>
-      <div class="cover"><div class="rings" id="rings2"></div><span id="coverTitle"></span></div>
+      <div class="cover"><span id="coverTitle"></span></div>
+      <div class="flipwrap" id="flipwrap"></div>
+      <div class="rings ringtop" id="rings1"></div>
     </div>
   </div>
   <div class="langs" id="langs"></div>
@@ -239,7 +256,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
     <button class="icon" data-back aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="tabs" id="floorTabs"></div>
   </div>
-  <div class="stage" id="mapStage"><div class="layer" id="mapLayer"></div><canvas id="mini"></canvas></div>
+  <div class="stage" id="mapStage"><div class="rotwrap" id="mapRot"><div class="layer" id="mapLayer"></div></div><canvas id="mini"></canvas></div>
 </section>
 
 <div id="post">
@@ -302,26 +319,26 @@ const T = {
       map:'전시장<br>둘러보기',memo:'후기<br>남기기',guest:'방명록<br>둘러보기',route:'오가는<br>길',
       anon:'익명으로 남기기',editBtn:'수정',move:'옮기기',stick:'붙이기',cancel:'취소',next:'다음',save:'수정',yes:'네',no:'아니요',
       confirm:'이 이름이 맞나요?',welcome:n=>`환영합니다<br>${n}님`,revisit:'날짜가 지났어요.<br>새로 이름을 쓸까요?',
-      locT:'내 위치를 켤까요?',locB:'허용하면 도면에 내 위치가 표시되고, 허용하지 않으면 표시되지 않아요.',locY:'위치 켜기',locN:'안 할게요',
-      outside:'전시장 밖이에요',locOff:'위치 꺼짐',locWait:'위치 확인 중',inOther:n=>`${n}에 있어요`,warn:'선택한 언어에 따라 폰트가 깨질 수 있어요',pc:'모바일 환경에서 이용해주세요'},
+      locT:'내 위치를 켤까요?',locB:'허용하면 도면에 내 위치가 표시되고, 허용하지 않으면 표시되지 않아요.',locY:'위치 켜기',locN:'안 할게요',locDenied:'이 사이트의 위치 권한이 거부되어 있어요. 브라우저의 사이트 설정에서 위치를 허용으로 바꾼 뒤 다시 눌러주세요.',
+      outside:'전시장 밖이에요',entrance:'전시장 입구',locOff:'위치 꺼짐',locWait:'위치 확인 중',inOther:n=>`${n}에 있어요`,warn:'선택한 언어에 따라 폰트가 깨질 수 있어요',pc:'모바일 환경에서 이용해주세요'},
   en:{ok:'OK',total:'Visitors',today:'Today',day:n=>n>0?`Day ${n}`:`${1-n} day${1-n>1?'s':''} to go`,ppl:n=>`${n}`,
       map:'Explore<br>the floor',memo:'Leave a<br>note',guest:'View<br>guestbook',route:'Walk-<br>way',
       anon:'Post anonymously',editBtn:'Edit',move:'Move',stick:'Stick',cancel:'Cancel',next:'Next',save:'Save',yes:'Yes',no:'No',
       confirm:'Is this your name?',welcome:n=>`Welcome,<br>${n}`,revisit:"It's a new day.<br>Sign the guestbook again?",
-      locT:'Turn on location?',locB:"If you allow it, your position appears on the map. If not, it won't be shown.",locY:'Turn on',locN:'Not now',
-      outside:"You're outside the venue",locOff:'Location off',locWait:'Locating…',inOther:n=>`You're in ${n}`,warn:'Some fonts may not display every character',pc:'Please open this page on a mobile device'},
+      locT:'Turn on location?',locB:"If you allow it, your position appears on the map. If not, it won't be shown.",locY:'Turn on',locN:'Not now',locDenied:'Location access is blocked for this site. Allow it in your browser’s site settings, then tap again.',
+      outside:"You're outside the venue",entrance:'Entrance',locOff:'Location off',locWait:'Locating…',inOther:n=>`You're in ${n}`,warn:'Some fonts may not display every character',pc:'Please open this page on a mobile device'},
   ja:{ok:'OK',total:'累計来場',today:'本日来場',day:n=>n>0?`${n}日目`:`開幕まで${1-n}日`,ppl:n=>`${n}人`,
       map:'会場を<br>見る',memo:'感想を<br>書く',guest:'芳名録を<br>見る',route:'通路',
       anon:'匿名で残す',editBtn:'編集',move:'移動',stick:'貼る',cancel:'キャンセル',next:'次へ',save:'保存',yes:'はい',no:'いいえ',
       confirm:'このお名前でよろしいですか？',welcome:n=>`ようこそ<br>${n}さん`,revisit:'日付が変わりました。<br>もう一度お名前を書きますか？',
-      locT:'位置情報をオンにしますか？',locB:'許可すると地図に現在地が表示されます。許可しない場合は表示されません。',locY:'オンにする',locN:'しない',
-      outside:'会場の外にいます',locOff:'位置情報オフ',locWait:'位置を確認中',inOther:n=>`${n}にいます`,warn:'言語によってはフォントが正しく表示されない場合があります',pc:'モバイル端末でご覧ください'},
+      locT:'位置情報をオンにしますか？',locB:'許可すると地図に現在地が表示されます。許可しない場合は表示されません。',locY:'オンにする',locN:'しない',locDenied:'このサイトの位置情報がブロックされています。ブラウザのサイト設定で許可してから、もう一度押してください。',
+      outside:'会場の外にいます',entrance:'入口',locOff:'位置情報オフ',locWait:'位置を確認中',inOther:n=>`${n}にいます`,warn:'言語によってはフォントが正しく表示されない場合があります',pc:'モバイル端末でご覧ください'},
   zh:{ok:'确定',total:'累计参观',today:'今日参观',day:n=>n>0?`第${n}天`:`距开幕${1-n}天`,ppl:n=>`${n}人`,
       map:'参观<br>展厅',memo:'留下<br>感想',guest:'浏览<br>留言簿',route:'通道',
       anon:'匿名留言',editBtn:'编辑',move:'移动',stick:'贴上',cancel:'取消',next:'下一步',save:'保存',yes:'是',no:'否',
       confirm:'这个名字对吗？',welcome:n=>`欢迎光临<br>${n}`,revisit:'日期已变更。<br>要重新签名吗？',
-      locT:'要开启定位吗？',locB:'允许后会在地图上显示你的位置，不允许则不显示。',locY:'开启定位',locN:'暂不',
-      outside:'你在展厅外',locOff:'定位已关闭',locWait:'正在定位',inOther:n=>`你在${n}`,warn:'根据所选语言，字体可能无法正常显示',pc:'请在手机上浏览'},
+      locT:'要开启定位吗？',locB:'允许后会在地图上显示你的位置，不允许则不显示。',locY:'开启定位',locN:'暂不',locDenied:'此网站的定位权限已被拒绝。请在浏览器的网站设置中允许定位后再试。',
+      outside:'你在展厅外',entrance:'入口',locOff:'定位已关闭',locWait:'正在定位',inOther:n=>`你在${n}`,warn:'根据所选语言，字体可能无法正常显示',pc:'请在手机上浏览'},
 };
 const COLORS = { pink:'#f9d9df', blue:'#d6e6f7', green:'#d8eedb', yellow:'#fbf1c4', white:'#ffffff', black:'#1c1c1c' };
 
@@ -457,30 +474,63 @@ document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
 let names = [], pg = 0, writing = false, writePage = 0;
 $('#coverTitle').innerHTML = sx(esc(C.TITLE || ''));
 const rings = Array.from({ length: 11 }, () => '<i></i>').join('');
-$('#rings1').innerHTML = rings; $('#rings2').innerHTML = rings;
+$('#rings1').innerHTML = rings;
 const pageCount = () => Math.max(1, Math.ceil(names.length / PER_PAGE));
 const entryPage = () => Math.floor(names.length / PER_PAGE);
-const nameRow = n => `<div><span style="font-family:${esc(ff(n.font))}">${esc(n.name)}</span></div>`;
 
-function drawPage(anim) {
+function drawPage() {
   const home = $('#home'), L = $('#lines');
-  let rows;
-  const prevVal = $('#nameIn') ? $('#nameIn').value : '';
-  const hadFocus = $('#nameIn') && document.activeElement === $('#nameIn');
-  if (home.classList.contains('entry') || writing) {
-    const p = writing ? writePage : entryPage();
-    rows = names.slice(p * PER_PAGE, p * PER_PAGE + PER_PAGE).map(nameRow);
-    if (!writing && rows.length < PER_PAGE) rows.push(`<div><input id="nameIn" placeholder="${esc(LANGS[lang].sample)}" autocomplete="off" enterkeyhint="done"></div>`);
-  } else {
-    rows = names.slice(pg * PER_PAGE, pg * PER_PAGE + PER_PAGE).map(nameRow);
-    $('#pgNum').innerHTML = sx(`${pg + 1} / ${pageCount()}`);
+  const entry = home.classList.contains('entry') || writing;
+  const p = entry ? (writing ? writePage : entryPage()) : pg;
+  const list = names.slice(p * PER_PAGE, p * PER_PAGE + PER_PAGE);
+  const row = entry && !writing && list.length < PER_PAGE ? list.length : -1;
+  if (L.dataset.row !== String(row)) {
+    const prevVal = $('#nameIn') ? $('#nameIn').value : '';
+    const hadFocus = $('#nameIn') && document.activeElement === $('#nameIn');
+    const rows = [];
+    for (let i = 0; i < PER_PAGE; i++) rows.push(i === row ? `<div><input id="nameIn" placeholder="${esc(LANGS[lang].sample)}" autocomplete="off" enterkeyhint="done"></div>` : '<div></div>');
+    L.innerHTML = rows.join(''); L.dataset.row = String(row);
+    const inp = $('#nameIn');
+    if (inp) { inp.value = prevVal; bindInput(inp); if (hadFocus) inp.focus(); }
   }
-  while (rows.length < PER_PAGE) rows.push('<div></div>');
-  L.innerHTML = rows.join('');
-  fitNames();
-  const inp = $('#nameIn');
-  if (inp) { inp.value = prevVal; bindInput(inp); styleInput(); if (hadFocus) inp.focus(); }
-  if (anim) { L.classList.remove('fl','fr'); void L.offsetWidth; L.classList.add(anim); }
+  if ($('#nameIn')) { $('#nameIn').placeholder = LANGS[lang].sample; styleInput(); }
+  if (!entry) $('#pgNum').innerHTML = sx(`${pg + 1} / ${pageCount()}`);
+  showPage(list);
+}
+const pageCache = new Map();
+let showSeq = 0;
+async function showPage(list) {
+  const seq = ++showSeq, cv = await pageCanvas(list);
+  if (!cv || seq !== showSeq) return;
+  const old = $('#page .pgimg');
+  if (old !== cv) old ? old.replaceWith(cv) : $('#page').prepend(cv);
+}
+async function pageCanvas(list) {
+  const pe = $('#page'), W = pe.clientWidth, H = pe.clientHeight;
+  if (!W || !H) return null;
+  const key = [W, H, ...list.map(n => n.font + '\u0001' + n.name)].join('\u0002');
+  if (pageCache.has(key)) return pageCache.get(key);
+  if (document.fonts && list.length) await Promise.race([
+    Promise.all(list.map(n => document.fonts.load(`20px '${String(n.font || '').replace(/'/g, '')}'`, n.name).catch(() => {}))),
+    new Promise(res => setTimeout(res, 2500))]);
+  const dpr = Math.min(3, window.devicePixelRatio || 1), cv = document.createElement('canvas');
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.className = 'pgimg';
+  const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  c.fillStyle = '#fffdf8'; c.fillRect(0, 0, W, H);
+  holes(W).forEach(x => { const g = c.createLinearGradient(0, 0, 0, 13); g.addColorStop(0, '#d9d4c8'); g.addColorStop(1, '#eee9de'); c.fillStyle = g; slot(c, x); c.fill(); });
+  c.strokeStyle = '#f0b8b8'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(16.75, 0); c.lineTo(16.75, H); c.stroke();
+  const L = 24, R = W - 18, top = H * .2, rh = (H * .72) / PER_PAGE;
+  c.strokeStyle = '#c9d6e3'; c.lineWidth = 1;
+  for (let i = 1; i <= PER_PAGE; i++) { const y = Math.round(top + rh * i) - .5; c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); }
+  c.fillStyle = '#222'; c.textBaseline = 'alphabetic';
+  list.forEach((n, i) => {
+    const fam = ff(n.font), fs = fitSize(n.name, fam, R - L);
+    c.font = `${fs}px ${fam}`;
+    c.fillText(n.name, L, top + rh * (i + 1) - 4 - fs * .26);
+  });
+  const ok = !document.fonts || list.every(n => document.fonts.check(`20px '${String(n.font || '').replace(/'/g, '')}'`, n.name));
+  if (ok) pageCache.set(key, cv);
+  return cv;
 }
 const mctx = document.createElement('canvas').getContext('2d');
 function fitSize(text, family, avail) {
@@ -490,15 +540,11 @@ function fitSize(text, family, avail) {
   return Math.max(6, Math.min(maxfs, avail * 100 / w * .97));
 }
 function fitNames() {
-  document.querySelectorAll('#lines span').forEach(sp => {
-    const avail = sp.parentElement.clientWidth; if (!avail) return;
-    sp.style.fontSize = fitSize(sp.textContent, sp.style.fontFamily, avail) + 'px';
-  });
   const inp = $('#nameIn');
   if (inp && inp.parentElement.clientWidth) inp.style.fontSize = fitSize(inp.value || LANGS[lang].sample, ff(font), inp.parentElement.clientWidth) + 'px';
 }
-if (document.fonts) { document.fonts.ready.then(fitNames); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', fitNames); }
-addEventListener('resize', () => fitNames());
+if (document.fonts) { document.fonts.ready.then(() => { fitNames(); drawPage(); }); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { fitNames(); if (!$('.flipsheet')) drawPage(); }); }
+addEventListener('resize', () => { fitNames(); drawPage(); });
 function styleInput() {
   const inp = $('#nameIn'); if (!inp) return;
   inp.style.fontFamily = ff(font);
@@ -608,9 +654,67 @@ function setHome(v) {
   setBadge(); drawFonts(); drawPage(); drawStats();
   $('#okBtn').disabled = !($('#nameIn') && $('#nameIn').value.trim());
 }
-function flip(d) {
+let flipping = false;
+function holes(W) {
+  const n = 11, x0 = W * .06, step = (W * .88 - 8) / (n - 1);
+  return Array.from({ length: n }, (_, i) => x0 + 4 + step * i);
+}
+function slot(c, x) {
+  const w = 5.2, b = 13;
+  c.beginPath(); c.moveTo(x - w, -1); c.lineTo(x - w, b - w); c.arc(x, b - w, w, Math.PI, 0, true); c.lineTo(x + w, -1); c.closePath();
+}
+function punch(c, W, dpr) {
+  c.save(); c.scale(dpr, dpr); c.globalCompositeOperation = 'destination-out';
+  holes(W).forEach(x => { slot(c, x); c.fill(); });
+  c.restore();
+}
+function sheetOf(cv) {
+  const sh = document.createElement('div'); sh.className = 'flipsheet';
+  sh.innerHTML = '<div class="face front"><b></b></div><div class="face back"><b></b></div>';
+  const W = $('#page').clientWidth, dpr = cv.width / W;
+  const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
+  const x = c.getContext('2d'); x.drawImage(cv, 0, 0); punch(x, W, dpr);
+  const bk = document.createElement('canvas'); bk.width = cv.width; bk.height = cv.height;
+  const y = bk.getContext('2d'); y.fillStyle = '#f4f0e6'; y.fillRect(0, 0, bk.width, bk.height);
+  y.save(); y.translate(0, bk.height); y.scale(1, -1); punch(y, W, dpr); y.restore();
+  sh.firstChild.prepend(c); sh.lastChild.prepend(bk);
+  const us = document.createElement('div'); us.className = 'undershade';
+  $('#flipwrap').append(us, sh); return [sh, us];
+}
+async function flip(d) {
   const n = Math.min(pageCount() - 1, Math.max(0, pg + d));
-  if (n === pg) return; pg = n; drawPage(d > 0 ? 'fl' : 'fr');
+  if (n === pg || flipping) return;
+  flipping = true;
+  const oldCv = $('#page .pgimg'), list = names.slice(n * PER_PAGE, n * PER_PAGE + PER_PAGE);
+  const newCv = await pageCanvas(list);
+  pg = n; $('#pgNum').innerHTML = sx(`${pg + 1} / ${pageCount()}`);
+  if (!oldCv || !newCv || !document.body.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) { flipping = false; return drawPage(); }
+  const swap = () => { const cur = $('#page .pgimg'); if (cur !== newCv) cur ? cur.replaceWith(newCv) : $('#page').prepend(newCv); };
+  const [sh, us] = sheetOf(d > 0 ? oldCv : newCv);
+  if (d > 0) swap();
+  const T = 1050, P = 'perspective(1100px) rotateX', R = v => `${P}(${v}deg)`;
+  const slow = 'cubic-bezier(.45,0,.8,.5)', fast = 'linear', settle = 'cubic-bezier(.2,.6,.35,1)';
+  let frames, sw;
+  if (d > 0) {
+    sw = .44;
+    frames = [{ transform: R(0), opacity: 1, easing: slow }, { transform: R(30), opacity: 1, offset: .3, easing: fast }, { transform: R(90), opacity: 1, offset: sw, easing: fast },
+      { transform: R(150), opacity: 1, offset: .58, easing: settle }, { transform: R(180), opacity: 0, offset: 1 }];
+  } else {
+    sw = .56;
+    frames = [{ transform: R(180), opacity: 0, easing: 'cubic-bezier(.3,0,.6,1)' }, { transform: R(150), opacity: 1, offset: .42, easing: fast }, { transform: R(90), opacity: 1, offset: sw, easing: fast },
+      { transform: R(30), opacity: 1, offset: .7, easing: settle }, { transform: R(0), opacity: 1, offset: 1 }];
+  }
+  const opt = { duration: T, easing: 'linear', fill: 'forwards' };
+  const fShade = d > 0 ? [{ opacity: 0 }, { opacity: 1, offset: sw }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 1, offset: sw }, { opacity: 0 }];
+  const uShade = d > 0 ? [{ opacity: 1 }, { opacity: .6, offset: sw }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: .6, offset: sw }, { opacity: 1, offset: .9 }, { opacity: 0 }];
+  const anim = sh.animate(frames, opt);
+  sh.querySelector('.front b').animate(fShade, opt);
+  us.animate(uShade, opt);
+  const on = [{ opacity: 1 }, { opacity: 1, offset: sw }, { opacity: 0, offset: sw }, { opacity: 0 }], off = on.map(f => ({ ...f, opacity: 1 - f.opacity }));
+  sh.querySelector('.front').animate(d > 0 ? on : off, opt);
+  sh.querySelector('.back').animate(d > 0 ? off : on, opt);
+  try { await anim.finished; } catch (e) {}
+  swap(); sh.remove(); us.remove(); flipping = false;
 }
 $('#prevPg').onclick = () => flip(-1);
 $('#nextPg').onclick = () => flip(1);
@@ -637,8 +741,9 @@ function drawStats() {
 }
 setInterval(drawStats, 60000);
 
+const DEMO = C.DEMO_NAMES ? [{"name": "김하늘", "font": "Nanum Pen Script"}, {"name": "이도윤", "font": "Noto Sans KR"}, {"name": "박서연", "font": "Jua"}, {"name": "Emily Carter", "font": "Caveat"}, {"name": "최민준", "font": "Gaegu"}, {"name": "정유나", "font": "Gowun Batang"}, {"name": "さくら", "font": "Yomogi"}, {"name": "한지우", "font": "Nanum Pen Script"}, {"name": "王小明", "font": "Ma Shan Zheng"}, {"name": "오세린", "font": "Noto Sans KR"}, {"name": "Lucas Moreau", "font": "Playfair Display"}, {"name": "윤하람", "font": "Jua"}, {"name": "강다온", "font": "Gaegu"}, {"name": "たなか ゆうと", "font": "Zen Maru Gothic"}, {"name": "서지안", "font": "Gowun Batang"}, {"name": "임가온누리별빛하늘바다", "font": "Nanum Pen Script"}, {"name": "Sophie", "font": "Pacifico"}, {"name": "조은솔", "font": "Noto Sans KR"}, {"name": "李静", "font": "ZCOOL KuaiLe"}, {"name": "신예준", "font": "Jua"}, {"name": "Alexander Montgomery Smith", "font": "Caveat"}, {"name": "배수아", "font": "Gaegu"}].map((n, i) => ({ ...n, id: 'demo' + i, t: Date.parse('2026-11-27T10:00:00+09:00') + i * 6e5 })) : [];
 store.watch('names', list => {
-  names = list.filter(n => n && n.name).map(n => ({ ...n, name: clip(String(n.name)) }));
+  names = [...DEMO, ...list].filter(n => n && n.name).map(n => ({ ...n, name: clip(String(n.name)) }));
   if (!writing) { if ($('#home').classList.contains('browse')) pg = Math.min(pg, pageCount() - 1); drawPage(); }
   drawStats();
 });
@@ -654,8 +759,9 @@ function PanZoom(stage, layer, o) {
   }
   function clamp() {
     k = Math.min(maxK(), Math.max(minK, k)); const w = o.w() * k, h = o.h() * k;
-    tx = w <= vw ? (vw - w) / 2 : Math.min(0, Math.max(vw - w, tx));
-    ty = h <= vh ? (vh - h) / 2 : Math.min(0, Math.max(vh - h, ty));
+    const [sx, sy] = o.slack ? o.slack(vw, vh) : [0, 0];
+    tx = w + sx * 2 <= vw ? (vw - w) / 2 : Math.min(sx, Math.max(vw - w - sx, tx));
+    ty = h + sy * 2 <= vh ? (vh - h) / 2 : Math.min(sy, Math.max(vh - h - sy, ty));
   }
   const apply = () => { layer.style.transform = `translate(${tx}px,${ty}px) scale(${k})`; layer.style.setProperty('--inv', 1 / k); o.onChange && o.onChange(k, tx, ty, vw, vh); };
   function zoomAt(nk, cx, cy) { nk = Math.min(maxK(), Math.max(minK, nk)); tx = cx - (cx - tx) * nk / k; ty = cy - (cy - ty) * nk / k; k = nk; clamp(); apply(); }
@@ -678,7 +784,10 @@ function PanZoom(stage, layer, o) {
       clearTimeout(api.tt); api.tt = setTimeout(() => { layer.style.transition = ''; }, 470);
     },
   };
-  const loc = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const loc0 = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const loc = e => { const p = loc0(e), R = (o.rot ? o.rot() : 0) * Math.PI / 180; if (!R) return p;
+    const cx = vw * .5, cy = vh * .78, dx = p[0] - cx, dy = p[1] - cy;
+    return [cx + dx * Math.cos(R) - dy * Math.sin(R), cy + dx * Math.sin(R) + dy * Math.cos(R)]; };
   stage.addEventListener('pointerdown', e => {
     if (e.target.closest('button.fab,.placebar,#mini')) return;
     pts.set(e.pointerId, loc(e));
@@ -725,56 +834,63 @@ function PanZoom(stage, layer, o) {
 let mapMode = 'map', floor = 0;
 const plans = () => mapMode === 'route' ? [ROUTE] : FLOORS;
 const plan = () => plans()[floor] || plans()[0];
-const margin = f => Math.round(Math.max(f.w, f.h) * .1);
 const outline = f => f.outline || [0, 0, f.w, f.h];
+const inWorld = (f, x, y) => { const O = world(f); return x >= -O.ox && x <= O.w - O.ox && y >= -O.oy && y <= O.h - O.oy; };
+const world = f => { const b = (f.bounds || outline(f)).slice(), e = f.entrance; if (e) { b[0] = Math.min(b[0], e[0]); b[1] = Math.min(b[1], e[1]); b[2] = Math.max(b[2], e[0]); b[3] = Math.max(b[3], e[1]); }
+  const pad = Math.round(Math.max(b[2] - b[0], b[3] - b[1]) * (f.bounds ? .03 : .06)); return { pad, ox: pad - b[0], oy: pad - b[1], w: b[2] - b[0] + pad * 2, h: b[3] - b[1] + pad * 2 }; };
 const mapLayer = $('#mapLayer'), mini = $('#mini');
 let view = { k: 1, tx: 0, ty: 0, vw: 0, vh: 0 };
 const mapPZ = PanZoom($('#mapStage'), mapLayer, {
-  w: () => plan().w + margin(plan()) * 2, h: () => plan().h + margin(plan()) * 2,
+  w: () => world(plan()).w, h: () => world(plan()).h,
   max: m => Math.max(m, plan().maxK || m * 4),
   init: (m, vw, vh) => {
-    const f = plan(), M = margin(f), st = f.start || { x: f.w / 2, y: f.h / 2, k: m * 3 };
+    const f = plan(), O = world(f), st = f.start || { x: f.w / 2, y: f.h / 2, k: m * 3 };
     const k = Math.max(m, st.k || m);
-    return { k, x: vw / 2 - (M + st.x) * k, y: vh / 2 - (M + st.y) * k };
+    const e = f.entrance;
+    if (e) return { k, x: vw * .2 - (O.ox + e[0]) * k, y: vh * .8 - (O.oy + e[1]) * k };
+    return { k, x: vw / 2 - (O.ox + st.x) * k, y: vh / 2 - (O.oy + st.y) * k };
   },
   onChange: (k, tx, ty, vw, vh) => { view = { k, tx, ty, vw, vh }; drawMini(); },
   onUser: () => { guiding = false; },
+  rot: () => curRot,
+  slack: (vw, vh) => [vw * .5, vh * .8],
   onTap: el => { const b = el.closest && el.closest('.booth'); if (!b) return false; openPost(+b.dataset.b); return true; },
 });
 const bctx = document.createElement('canvas').getContext('2d');
-function boothHTML(b, i, M, fs) {
+function boothHTML(b, i, O, fs) {
   const n = String(b.name || '');
   bctx.font = `500 ${fs}px ${getComputedStyle(document.body).fontFamily}`;
   const tw = bctx.measureText(n).width * 1.1 * .96;
   const fitH = tw <= b.w * .9 && fs * 1.2 <= b.h, fitR = tw <= b.h * .9 && fs * 1.2 <= b.w;
   const rot = !fitH && (fitR || b.h > b.w);
-  return `<div class="booth${rot ? ' r' : ''}" data-b="${i}" style="left:${M + b.x}px;top:${M + b.y}px;width:${b.w}px;height:${b.h}px;font-size:${fs}px"><span>${esc(n)}</span></div>`;
+  return `<div class="booth${rot ? ' r' : ''}" data-b="${i}" style="left:${O.ox + b.x}px;top:${O.oy + b.y}px;width:${b.w}px;height:${b.h}px;font-size:${fs}px"><span>${esc(n)}</span></div>`;
 }
 function drawFloor() {
   const P = plans();
   $('#floorTabs').innerHTML = P.length > 1 ? P.map((f, i) => `<button class="${i===floor?'on':''}" data-i="${i}">${sx(esc(f.name))}</button>`).join('') : '';
   const f = plan(); if (!f) return;
-  const M = margin(f);
-  const box = `left:${M}px;top:${M}px;width:${f.w}px;height:${f.h}px`;
+  const O = world(f);
+  const box = `left:${O.ox}px;top:${O.oy}px;width:${f.w}px;height:${f.h}px`;
   const o = outline(f);
   const bg = f.image ? `<img class="bg" src="${esc(f.image)}" alt="" style="${box}">`
     : `<svg class="bg" style="${box}" viewBox="0 0 ${f.w} ${f.h}"><rect x="${o[0]+4}" y="${o[1]+4}" width="${o[2]-o[0]-8}" height="${o[3]-o[1]-8}" fill="#fff" stroke="#222" stroke-width="8"/></svg>`;
   mapLayer.innerHTML = bg + (f.booths || []).map((b, i) =>
-    boothHTML(b, i, M, f.label || 12)).join('');
+    boothHTML(b, i, O, f.label || 12)).join('') +
+    (f.entrance ? `<div class="entmark" style="left:${O.ox + f.entrance[0]}px;top:${O.oy + f.entrance[1]}px"><div class="in"><i></i><b>${sx(esc(t('entrance')))}</b></div></div>` : '');
   dotEl = null;
   mapPZ.reset(); drawDot(); drawMini();
 }
 $('#floorTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; floor = +b.dataset.i; dotShown = false; drawFloor(); };
 function drawMini() {
   const f = plan(); if (!f || !$('#map').classList.contains('on')) return;
-  const M = margin(f), W = f.w + 2 * M, H = f.h + 2 * M, cw = 150, ch = Math.round(cw * H / W), dpr = window.devicePixelRatio || 1;
+  const O = world(f), W = O.w, H = O.h, cw = 150, ch = Math.round(cw * H / W), dpr = window.devicePixelRatio || 1;
   if (mini.width !== Math.round(cw * dpr) || mini.height !== Math.round(ch * dpr)) { mini.width = Math.round(cw * dpr); mini.height = Math.round(ch * dpr); mini.style.height = ch + 'px'; }
   const c = mini.getContext('2d'), s = cw / W, u = 1 / s;
   c.setTransform(dpr * s, 0, 0, dpr * s, 0, 0); c.clearRect(0, 0, W, H);
   const o = outline(f);
-  c.fillStyle = '#fff'; c.fillRect(M + o[0], M + o[1], o[2] - o[0], o[3] - o[1]);
-  (f.zones || []).forEach(z => { c.fillStyle = z.color || '#ddd'; c.fillRect(M + z.rect[0], M + z.rect[1], z.rect[2] - z.rect[0], z.rect[3] - z.rect[1]); });
-  c.lineWidth = u; c.strokeStyle = '#888'; c.strokeRect(M + o[0], M + o[1], o[2] - o[0], o[3] - o[1]);
+  c.fillStyle = '#fff'; c.fillRect(O.ox + o[0], O.oy + o[1], o[2] - o[0], o[3] - o[1]);
+  (f.zones || []).forEach(z => { c.fillStyle = z.color || '#ddd'; c.fillRect(O.ox + z.rect[0], O.oy + z.rect[1], z.rect[2] - z.rect[0], z.rect[3] - z.rect[1]); });
+  c.lineWidth = u; c.strokeStyle = '#888'; c.strokeRect(O.ox + o[0], O.oy + o[1], o[2] - o[0], o[3] - o[1]);
   const { k, tx, ty, vw, vh } = view;
   if (k) { c.lineWidth = 1.5 * u; c.strokeStyle = '#222'; c.strokeRect(-tx / k, -ty / k, vw / k, vh / k); }
   if (dotXY) { c.fillStyle = '#2f7bf6'; c.beginPath(); c.arc(dotXY[0], dotXY[1], 3.2 * u, 0, 7); c.fill(); }
@@ -791,15 +907,42 @@ function openPost(i) {
 
 let lastFix = null, guiding = false, stepped = false, first = false, miniTm = 0;
 const meters = (a, b) => { const R = 6371000, toR = Math.PI / 180, dy = (b.lat - a.lat) * toR, dx = (b.lng - a.lng) * toR * Math.cos(a.lat * toR); return R * Math.hypot(dx, dy); };
-function walking() { mini.classList.add('show'); clearTimeout(miniTm); miniTm = setTimeout(() => mini.classList.remove('show'), 4000); }
+function walking(on) { clearTimeout(miniTm); if (!on) return mini.classList.remove('show'); mini.classList.add('show'); miniTm = setTimeout(() => mini.classList.remove('show'), 1500); }
+let curRot = 0, compass = null;
+function setMapRot(deg) {
+  const d = ((deg - curRot) % 360 + 540) % 360 - 180;
+  if (Math.abs(d) < .5) return;
+  curRot += d;
+  $('#mapRot').style.transform = `rotate(${-curRot}deg)`; mapLayer.style.setProperty('--mr', curRot + 'deg');
+}
+function theta(f) {
+  const g = f.geo; if (!g || !g.p1 || !g.p2) return 0;
+  const [x1, y1, la1, ln1] = g.p1, [x2, y2, la2, ln2] = g.p2, cs = Math.cos(la1 * Math.PI / 180);
+  const dz = [(ln2 - ln1) * cs * 111320, -(la2 - la1) * 110540], dw = [x2 - x1, y2 - y1];
+  return (Math.atan2(dw[1], dw[0]) - Math.atan2(dz[1], dz[0])) * 180 / Math.PI;
+}
+function onOri(e) {
+  let h = e.webkitCompassHeading;
+  if (h == null && e.absolute && e.alpha != null) h = 360 - e.alpha;
+  if (h == null) return;
+  if (compass == null || Math.abs(((h - compass) % 360 + 540) % 360 - 180) > 3) { compass = h; drawDot(); }
+}
+function compassOn() {
+  if (!window.DeviceOrientationEvent) return;
+  const add = () => { addEventListener('deviceorientationabsolute', onOri, true); addEventListener('deviceorientation', onOri, true); };
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') DeviceOrientationEvent.requestPermission().then(st => { if (st === 'granted') add(); }).catch(() => {});
+  else add();
+}
 let geoWatch = null, myPos = null, dotEl = null, dotShown = false, autoFloor = false, dotXY = null;
 function paintLoc() {
   $('#locBtn').classList.toggle('show', !!ls.get('gb_loc_asked'));
   $('#locBtn').classList.toggle('on', ls.get('gb_loc') === 'on');
 }
 const onMapView = () => $('#map').classList.contains('on');
-$('#locBtn').onclick = () => {
+const geoDenied = async () => { try { return navigator.permissions && (await navigator.permissions.query({ name: 'geolocation' })).state === 'denied'; } catch (e) { return false; } };
+$('#locBtn').onclick = async () => {
   if (ls.get('gb_loc') === 'on') { ls.set('gb_loc', 'off'); stopGeo(); myPos = null; }
+  else if (await geoDenied()) { dialog(`<h3>${sx(esc(t('locT')))}</h3><p>${esc(t('locDenied'))}</p>`, [{ label: t('ok'), primary: true }]); }
   else { ls.set('gb_loc', 'on'); autoFloor = false; if (onMapView()) startGeo(); }
   paintLoc(); drawDot();
 };
@@ -815,31 +958,37 @@ function openMap(mode) {
 }
 function startGeo() {
   if (geoWatch !== null || !navigator.geolocation) return;
+  compassOn();
   try {
     geoWatch = navigator.geolocation.watchPosition(
       p => {
         const np = { lat: p.coords.latitude, lng: p.coords.longitude };
         stepped = false;
-        if (lastFix && meters(lastFix, np) >= 2) { lastFix = np; stepped = true; walking(); } else if (!lastFix) { lastFix = np; stepped = true; first = true; }
+        if (lastFix && meters(lastFix, np) >= 1) { lastFix = np; stepped = true; walking(true); } else if (!lastFix) { lastFix = np; stepped = true; first = true; } else walking(false);
         myPos = np; drawDot();
       },
       err => { if (err.code === 1) { ls.set('gb_loc', 'off'); stopGeo(); paintLoc(); drawDot(); } },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
   } catch (e) { geoWatch = null; }
 }
-function stopGeo() { if (geoWatch !== null && navigator.geolocation) navigator.geolocation.clearWatch(geoWatch); geoWatch = null; }
+function stopGeo() { compass = null; if (geoWatch !== null && navigator.geolocation) navigator.geolocation.clearWatch(geoWatch); geoWatch = null; }
+const SIM = false; let sim = null;
 function project(f, pos) {
   const g = f.geo; if (!g || !g.p1 || !g.p2) return null;
-  const [x1, y1, la1, ln1] = g.p1, [x2, y2, la2, ln2] = g.p2;
-  const x = x1 + (pos.lng - ln1) / (ln2 - ln1) * (x2 - x1);
-  const y = y1 + (pos.lat - la1) / (la2 - la1) * (y2 - y1);
-  const o = outline(f);
-  return { x, y, inside: x >= o[0] && x <= o[2] && y >= o[1] && y <= o[3] };
+  const [x1, y1, la1, ln1] = g.p1, [x2, y2, la2, ln2] = g.p2, cs = Math.cos(la1 * Math.PI / 180);
+  const L = (la, ln) => [ln * cs * 111320, -la * 110540], A = L(la1, ln1), B = L(la2, ln2), Q = L(pos.lat, pos.lng);
+  const dz = [B[0] - A[0], B[1] - A[1]], dw = [x2 - x1, y2 - y1], den = dz[0] ** 2 + dz[1] ** 2;
+  if (!den) return null;
+  const a = [(dw[0] * dz[0] + dw[1] * dz[1]) / den, (dw[1] * dz[0] - dw[0] * dz[1]) / den], q = [Q[0] - A[0], Q[1] - A[1]];
+  const x = x1 + a[0] * q[0] - a[1] * q[1], y = y1 + a[0] * q[1] + a[1] * q[0];
+  const o = outline(f), mpp = Math.sqrt(den / (dw[0] ** 2 + dw[1] ** 2)), e = f.entrance;
+  const near = !!e && Math.hypot(x - e[0], y - e[1]) * mpp <= 5;
+  return { x, y, near, inside: inWorld(f, x, y) };
 }
 function drawDot() {
   if (!onMapView()) return;
   const P = plans(), f = plan(); if (!f) return;
-  const M = margin(f), H = f.h + 2 * M;
+  const O = world(f);
   let pos = null, label;
   if (ls.get('gb_loc') !== 'on') label = t('locOff');
   else if (!myPos) label = t('locWait');
@@ -850,18 +999,22 @@ function drawDot() {
       if (i >= 0 && i !== floor) { floor = i; drawFloor(); return; }
     }
     const r = project(f, myPos);
-    if (r && r.inside) pos = [M + r.x, M + r.y];
+    if (r && r.inside) pos = [O.ox + r.x, O.oy + r.y];
     else { const i = P.findIndex((g, j) => j !== floor && (project(g, myPos) || {}).inside); label = i >= 0 ? t('inOther')(P[i].name) : t('outside'); }
   }
-  const [x, y] = pos || [M * .7, H - M * .5];
+  const [x, y] = pos ? [Math.min(O.w, Math.max(0, pos[0])), Math.min(O.h, Math.max(0, pos[1]))] : f.entrance ? [O.ox + f.entrance[0], O.oy + f.entrance[1]] : [O.pad * .5, O.h - O.pad * .5];
   dotXY = [x, y];
   if (!dotEl) {
     dotEl = document.createElement('div'); dotEl.className = 'medot' + (dotShown ? '' : ' blink');
-    dotEl.innerHTML = '<div class="in"><i></i><b></b><em></em></div>'; mapLayer.appendChild(dotEl); dotShown = true;
+    dotEl.innerHTML = '<div class="in"><s class="hd"></s><i></i><b></b><em></em></div>'; mapLayer.appendChild(dotEl); dotShown = true;
   }
   dotEl.style.left = x + 'px'; dotEl.style.top = y + 'px';
+  const hd = !pos ? null : SIM && sim ? sim.h : compass != null && f.geo ? compass + theta(f) : null;
+  setMapRot(hd == null ? 0 : hd);
+  dotEl.querySelector('.hd').style.display = hd == null ? 'none' : '';
+  if (hd != null) dotEl.querySelector('.hd').style.transform = `rotate(${hd - curRot}deg)`;
   if (pos) {
-    if (!guiding && stepped && (first || mapPZ.onScreen(x, y))) guiding = true;
+    if (stepped) guiding = true;
     if (guiding) mapPZ.centerOn(x, y, .5, .78);
   } else guiding = false;
   stepped = false; first = false;
@@ -897,18 +1050,30 @@ const wbPZ = PanZoom($('#wbStage'), wbLayer, {
     return false;
   },
 });
+const MAGS = [
+  { d: 22, h: [24, 22, 3, 2.4, -20] }, { d: 21, h: [28, 20, 2.4, 2.4, 0] }, { d: 23, h: [22, 26, 3.4, 2, -35] },
+  { d: 22, h: [30, 24, 2, 2, 0] }, { d: 21, h: [25, 18, 2.8, 2.2, 15] }, { d: 22, h: [20, 25, 3.2, 2.6, -10] },
+];
+const magHTML = (m, c, style) => { const [hx, hy, hw, hh, hr] = m.h;
+  return `<b class="mag ${c}" style="width:${m.d}px;height:${m.d}px;${style}"><i style="left:${hx}%;top:${hy}%;width:${hw}px;height:${hh}px;transform:rotate(${hr}deg)"></i></b>`; };
+const mags = i => [['left', 'top'], ['right', 'top'], ['left', 'bottom'], ['right', 'bottom']].map(([x, y], j) => {
+  const m = MAGS[(i * 4 + j * (i ? 5 : 1)) % MAGS.length], o = -m.d * .6;
+  return magHTML(m, i === 0 ? 'red' : 'black', `${x}:${o}px;${y}:${o}px`);
+}).join('');
+const LOOSE = [[18, 22, 'black'], [92, 8, 'blue'], [168, 30, 'white'], [236, 12, 'red'], [52, 70, 'white'], [130, 82, 'green'], [205, 64, 'blue'], [262, 92, 'black']];
 (function drawFixed() {
-  const PS = POSTERS.slice(0, 2), GAP = 40;
+  const PS = POSTERS.slice(0, 2), GAP = 40; let extra = '';
   const tw = PS.reduce((a, p) => a + (p.w || 300), 0) + GAP * (PS.length - 1), th = Math.max(...PS.map(p => p.h || 424), 0);
   let px = (WB.w - tw) / 2; const py = WB.h / 2 - th / 2 - 90;
   const padX = (WB.w - (6 * 76 + 5 * 28)) / 2, padY = py + th + 60;
   const html = PS.map((p, i) => {
-    const h = `<div class="poster" data-p="${i}" style="left:${px}px;top:${py}px;width:${p.w || 300}px;height:${p.h || 424}px">${p.src ? `<img src="${esc(p.src)}" alt="">` : ''}<b class="mag tl"><i></i></b><b class="mag tr"><i></i></b><b class="mag bl"><i></i></b><b class="mag br"><i></i></b></div>`;
+    const h = `<div class="poster" data-p="${i}" style="left:${px}px;top:${py}px;width:${p.w || 300}px;height:${p.h || 424}px">${p.src ? `<img src="${esc(p.src)}" alt="">` : ''}${mags(i)}</div>`;
+    if (i === 1) extra = LOOSE.map(([lx, ly, c], j) => magHTML(MAGS[(j * 5 + 2) % MAGS.length], c, `left:${px + lx}px;top:${py + (p.h || 424) + 14 + ly}px`)).join('');
     px += (p.w || 300) + GAP; return h;
   }).join('');
   const pads = Object.keys(COLORS).map((c, i) =>
     `<div class="pad c-${c}" data-c="${c}" style="left:${padX + i * 104}px;top:${padY}px;transform:rotate(${(i % 2 ? 1.5 : -1.5)}deg)"></div>`).join('');
-  $('#wbFixed').innerHTML = html + pads;
+  $('#wbFixed').innerHTML = html + extra + pads;
 })();
 function openPoster(i) {
   const p = POSTERS[i]; if (!p || !p.src) return;
