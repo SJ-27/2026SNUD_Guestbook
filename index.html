@@ -97,6 +97,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .okrow{width:100%;flex:none}
 .gate{display:none;font-size:13px;color:var(--sub);text-align:center;padding:2px 8px 8px;flex:none;text-decoration:underline;text-underline-offset:3px}
 #home.entry .gate.show{display:block}
+.testin{display:none;margin:0 auto 10px;flex:none;font-size:13px;font-weight:700;padding:6px 14px;border-radius:99px;border:1.5px solid var(--testd);color:var(--testink);background:var(--test)}
+#home.entry .testin.show{display:block}
 .zonetoast{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);z-index:8;background:var(--ink);color:#fff;font-weight:700;font-size:15px;padding:7px 16px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
 .zonetoast.on{opacity:1;transform:translate(-50%,0)}.okrow .go{width:100%}
 
@@ -134,8 +136,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .medot .hd::before{content:"";position:absolute;left:4px;top:-9px;border:5px solid transparent;border-bottom:11px solid rgba(47,123,246,.55);border-top:0}
 .simpad{position:absolute;right:12px;bottom:12px;z-index:7;display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:4px}
 body.sim #map .simpad{display:grid}
-.simpad button{border-radius:12px;background:rgba(34,34,34,.78);color:#fff;font-size:20px;touch-action:none;-webkit-user-select:none;user-select:none}
-.simpad button:active{background:#000}
+.simpad button{border-radius:12px;background:var(--test);color:var(--testink);font-size:20px;touch-action:none;-webkit-user-select:none;user-select:none}
+.simpad button:active{background:var(--testd)}
+:root{--test:#a9dcfb;--testd:#7cc8f5;--testink:#0b3a5c}
+.testbar{position:absolute;left:12px;bottom:12px;z-index:7;display:none;gap:6px}
+body.test #map .testbar{display:flex}
+.testbar button{height:36px;padding:0 12px;border-radius:99px;background:#fff;color:var(--testink);border:1.5px solid var(--testd);font-size:13px;font-weight:700}
+.testbar button.on{background:var(--test);border-color:var(--testd);box-shadow:none;color:var(--testink)}
 .medot i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--me);box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(47,123,246,.18)}
 .medot.blink i{animation:blink .55s ease-in-out 3}
 @keyframes blink{50%{opacity:.1}}
@@ -245,7 +252,7 @@ body.sim #map .simpad{display:grid}
   <div class="langs" id="langs"></div>
   <p class="note langnote" data-t="warn"></p>
   <div class="fontrow" id="fonts"></div>
-  <button class="gate" id="gate"></button>
+  <button class="gate" id="gate"></button><button class="testin" id="testIn">테스트 입장</button>
   <div class="okrow"><button class="go" id="okBtn" disabled></button></div>
   <div class="circles">
     <button class="circle" data-to="guest" data-t="guest"></button>
@@ -265,7 +272,7 @@ body.sim #map .simpad{display:grid}
     <button class="icon" data-back aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="tabs" id="floorTabs"></div>
   </div>
-  <div class="stage" id="mapStage"><div class="zonetoast" id="zoneToast"></div><div class="rotwrap" id="mapRot"><div class="layer" id="mapLayer"></div></div><canvas id="mini"></canvas><div class="simpad"><span></span><button data-m="f">▲</button><span></span><button data-m="l">⟲</button><span></span><button data-m="r">⟳</button><span></span><button data-m="b">▼</button><span></span></div></div>
+  <div class="stage" id="mapStage"><div class="zonetoast" id="zoneToast"></div><div class="rotwrap" id="mapRot"><div class="layer" id="mapLayer"></div></div><canvas id="mini"></canvas><div class="testbar"><button data-tl="real">실제 위치</button><button data-tl="sim">입구로 지정</button></div><div class="simpad"><span></span><button data-m="f">▲</button><span></span><button data-m="l">⟲</button><span></span><button data-m="r">⟳</button><span></span><button data-m="b">▼</button><span></span></div></div>
 </section>
 
 <div id="post">
@@ -830,7 +837,7 @@ function PanZoom(stage, layer, o) {
     const cx = vw * .5, cy = vh * .78, dx = p[0] - cx, dy = p[1] - cy;
     return [cx + dx * Math.cos(R) - dy * Math.sin(R), cy + dx * Math.sin(R) + dy * Math.cos(R)]; };
   stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('button.fab,.placebar,#mini,.simpad')) return;
+    if (e.target.closest('button.fab,.placebar,#mini,.simpad,.testbar')) return;
     pts.set(e.pointerId, loc(e));
     if (pts.size === 1) {
       moved = 0; drag = false; downT = e.target;
@@ -983,13 +990,14 @@ function paintLoc() {
 const onMapView = () => $('#map').classList.contains('on');
 const geoDenied = async () => { try { return navigator.permissions && (await navigator.permissions.query({ name: 'geolocation' })).state === 'denied'; } catch (e) { return false; } };
 $('#locBtn').onclick = async () => {
-  if (ls.get('gb_loc') === 'on') { ls.set('gb_loc', 'off'); stopGeo(); myPos = null; if (!SIM) venueOK = false; }
+  if (ls.get('gb_loc') === 'on') { ls.set('gb_loc', 'off'); stopGeo(); myPos = null; if (!SIM) venueOK = testPass; }
   else if (await geoDenied()) { dialog(`<h3>${sx(esc(t('locT')))}</h3><p>${esc(t('locDenied'))}</p>`, [{ label: t('ok'), primary: true }]); }
   else { ls.set('gb_loc', 'on'); autoFloor = false; if (onMapView() || cur === 'entry') startGeo(); }
   paintLoc(); drawDot(); gateUI();
 };
+$('#testIn').onclick = () => { testPass = true; venueOK = true; gateUI(); };
 $('#gate').onclick = () => { if (ls.get('gb_loc') !== 'on') { ls.set('gb_loc_asked', true); $('#locBtn').onclick(); } };
-let venueOK = false, curZone = null, zoneTm = 0;
+let testPass = false, venueOK = false, curZone = null, zoneTm = 0;
 FLOORS.forEach(f => (f.zones || []).forEach(z => {
   if (z.name) return;
   const n = {};
@@ -1001,6 +1009,7 @@ function gateUI() {
   const on = ls.get('gb_loc') === 'on';
   g.textContent = venueOK ? '' : !on ? t('gateOff') : !myPos ? t('locWait') : t('gateFar');
   g.classList.toggle('show', !venueOK);
+  $('#testIn').classList.toggle('show', TEST && !venueOK);
   const inp = $('#nameIn'); $('#okBtn').disabled = !(inp && inp.value.trim()) || !venueOK;
 }
 function rawProject(f, pos) {
@@ -1024,7 +1033,7 @@ function venueDist(pos) {
 function askLocOnce() {
   gateUI();
   if (ls.get('gb_loc') === 'on') return startGeo();
-  if (ls.get('gb_loc_asked') || SIM) return;
+  if (ls.get('gb_loc_asked')) return;
   ls.set('gb_loc_asked', true);
   dialog(`<h3>${sx(esc(t('locT')))}</h3><p>${esc(t('gateAsk'))}</p>`, [{ label: t('locN') }, { label: t('locY'), primary: true }])
     .then(i => { ls.set('gb_loc', i === 1 ? 'on' : 'off'); paintLoc(); if (i === 1) startGeo(); gateUI(); });
@@ -1051,14 +1060,15 @@ function openMap(mode) {
     .then(i => { ls.set('gb_loc', i === 1 ? 'on' : 'off'); paintLoc(); if (i === 1) startGeo(); drawDot(); gateUI(); });
 }
 function onFix(np) {
-  if (!SIM) { venueOK = venueDist(np) <= 20; gateUI(); }
+  if (!SIM) { venueOK = testPass || venueDist(np) <= 20; gateUI(); }
   stepped = false;
   if (lastFix && meters(lastFix, np) >= 1) { lastFix = np; stepped = true; walking(true); } else if (!lastFix) { lastFix = np; stepped = true; first = true; } else if (!myPos || meters(myPos, np) < .1) walking(false);
   myPos = np; if (onMapView()) drawDot();
 }
-const SIM = framed || ls.get('gb_sim') === 'on', LAT0 = 37.46, LNG0 = 126.95, CS0 = Math.cos(LAT0 * Math.PI / 180);
+const TEST = framed || ls.get('gb_test') === 'on' || !!C.TEST_ENTRY;
+let SIM = TEST && (ls.get('gb_testloc') || (framed ? 'sim' : 'real')) === 'sim';
+const LAT0 = 37.46, LNG0 = 126.95, CS0 = Math.cos(LAT0 * Math.PI / 180);
 let sim = null;
-if (SIM) venueOK = true;
 const simLL = (f, x, y) => ({ lat: LAT0 - (y - f.entrance[1]) / f.ppm / 110540, lng: LNG0 + (x - f.entrance[0]) / f.ppm / (111320 * CS0), sim: true, f });
 function simStart() {
   const f = plan(); if (!f || !f.entrance) return;
@@ -1279,8 +1289,9 @@ $('#placeOk').onclick = async () => {
 
 addEventListener('resize', () => { if (cur === 'map' || cur === 'route') { mapPZ.reset(); drawDot(); } if (cur === 'memo') wbPZ.refit(); });
 
-if (SIM) {
-  document.body.classList.add('sim');
+if (TEST) {
+  document.body.classList.add('test');
+  document.body.classList.toggle('sim', SIM);
   let hold = null, tm = 0;
   const tick = () => {
     if (!hold || !sim) return;
@@ -1299,6 +1310,18 @@ if (SIM) {
     b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture && b.setPointerCapture(e.pointerId); go(b.dataset.m); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, stop));
   });
+  const paintTest = () => document.querySelectorAll('.testbar button').forEach(b => b.classList.toggle('on', (b.dataset.tl === 'sim') === SIM));
+  const setLoc = m => {
+    stop(); stopGeo(); ls.set('gb_testloc', m); SIM = m === 'sim'; sim = null; myPos = null; lastFix = null;
+    document.body.classList.toggle('sim', SIM); paintTest();
+    if (SIM || ls.get('gb_loc') === 'on') { ls.set('gb_loc', 'on'); ls.set('gb_loc_asked', true); paintLoc(); startGeo(); }
+    drawDot(); gateUI();
+  };
+  document.querySelectorAll('.testbar button').forEach(b => b.onclick = () => setLoc(b.dataset.tl));
+  paintTest();
+  const KEYS = { ArrowUp: 'f', ArrowDown: 'b', ArrowLeft: 'l', ArrowRight: 'r' };
+  addEventListener('keydown', e => { const m = KEYS[e.key]; if (!m || !SIM || cur !== 'map' || e.target.closest('input,textarea')) return; e.preventDefault(); if (hold !== m) go(m); });
+  addEventListener('keyup', e => { if (KEYS[e.key] === hold) stop(); });
 }
 paintStatic();
 paintLoc();

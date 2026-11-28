@@ -6,7 +6,7 @@ window.SITE = {
 
   DEMO_NAMES: true,
 
-  SUPABASE: null,
+  SUPABASE: { url: "https://nmxooktyztwqqgaetvgf.supabase.co", anonKey: "sb_publishable_Dwzi0gTglewyXAYMNzG4rA_sghCmn9p" },
 
   POSTERS: [
     { src: "img/poster1.jpg", w: 300, h: 424, link: "https://www.instagram.com/snudesignweek/" },

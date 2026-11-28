@@ -7,6 +7,7 @@
 <title>방명록 관리</title>
 <style>
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:#e6e6e4;color:#222;font:15px/1.5 system-ui,"Noto Sans KR",sans-serif}
 main{max-width:900px;margin:0 auto;padding:20px 16px 60px}
 h1{font-size:22px;margin:0 0 16px}
@@ -34,6 +35,7 @@ input,button{font:inherit}
 .sw2{width:52px;height:30px;border-radius:99px;border:0;background:#ccc;position:relative;cursor:pointer;flex:none;transition:.2s}
 .sw2::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
 .sw2.on{background:#222}.sw2.on::after{left:25px}
+.sw2.t.on{background:#7cc8f5}
 </style>
 </head>
 <body>
@@ -47,7 +49,7 @@ input,button{font:inherit}
   </section>
   <section class="sets" id="sets" hidden>
     <div class="set"><div class="tx">테스트용 이름<small>전체 방문자</small></div><button class="sw2" id="swDemo" aria-label="테스트용 이름"></button></div>
-    <div class="set"><div class="tx">가상 움직이기<small>이 기기만</small></div><button class="sw2" id="swSim" aria-label="가상 움직이기"></button></div>
+    <div class="set"><div class="tx">테스트 모드<small>이 기기만</small></div><button class="sw2 t" id="swTest" aria-label="테스트 모드"></button></div>
   </section>
   <section id="panel" hidden>
     <div class="tabs">
@@ -66,9 +68,9 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 let demo = !!C.DEMO_NAMES, saveDemo = v => ls.set('gb_settings_site', { demoNames: v });
-const paintSets = () => { $('#swDemo').classList.toggle('on', demo); $('#swSim').classList.toggle('on', ls.get('gb_sim') === 'on'); };
+const paintSets = () => { $('#swDemo').classList.toggle('on', demo); $('#swTest').classList.toggle('on', ls.get('gb_test') === 'on'); };
 $('#swDemo').onclick = async () => { const v = !demo; try { await saveDemo(v); demo = v; } catch (e) { alert('저장 실패: ' + (e.code || e)); } paintSets(); };
-$('#swSim').onclick = () => { ls.set('gb_sim', ls.get('gb_sim') === 'on' ? 'off' : 'on'); paintSets(); };
+$('#swTest').onclick = () => { ls.set('gb_test', ls.get('gb_test') === 'on' ? 'off' : 'on'); paintSets(); };
 const COLORS = { pink:'#f9d9df', blue:'#d6e6f7', green:'#d8eedb', yellow:'#fbf1c4', white:'#ffffff', black:'#1c1c1c' };
 const S = C.SUPABASE;
 if (S && S.url && S.anonKey) {
