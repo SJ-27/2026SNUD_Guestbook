@@ -8,16 +8,16 @@
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:#e6e6e4;color:#222;font:15px/1.5 system-ui,"Noto Sans KR",sans-serif}
+body{margin:0;background:#e6e6e4;color:#121212;font:15px/1.5 system-ui,"Noto Sans KR",sans-serif}
 main{max-width:900px;margin:0 auto;padding:20px 16px 60px}
 h1{font-size:22px;margin:0 0 16px}
 input,button{font:inherit}
 .login{display:grid;gap:10px;max-width:340px}
 .login input{height:46px;border:0;border-radius:10px;padding:0 14px}
-.btn{height:44px;border:0;border-radius:99px;background:#222;color:#fff;font-weight:700;padding:0 18px;cursor:pointer}
-.btn.ghost{background:#fff;color:#222}
+.btn{height:44px;border:0;border-radius:99px;background:#121212;color:#fff;font-weight:700;padding:0 18px;cursor:pointer}
+.btn.ghost{background:#fff;color:#121212}
 .tabs{display:flex;gap:8px;margin-bottom:14px;align-items:center}
-.tabs .btn.on{background:#222;color:#fff}.tabs .btn:not(.on){background:#fff;color:#222}
+.tabs .btn.on{background:#121212;color:#fff}.tabs .btn:not(.on){background:#fff;color:#121212}
 .tabs .sp{flex:1}
 .list{display:grid;gap:8px}
 .item{background:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
@@ -45,8 +45,28 @@ input,button{font:inherit}
 .set .tx small{display:block;color:#777;font-size:13px}
 .sw2{width:52px;height:30px;border-radius:99px;border:0;background:#ccc;position:relative;cursor:pointer;flex:none;transition:.2s}
 .sw2::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
-.sw2.on{background:#222}.sw2.on::after{left:25px}
+.sw2.on{background:#121212}.sw2.on::after{left:25px}
 .sw2.t.on{background:#7cc8f5}
+.danger{height:36px;border:0;border-radius:99px;background:#121212;color:#fff;font-weight:700;padding:0 14px;cursor:pointer;flex:none}
+.wipe{display:none;gap:8px;padding:0 0 12px;flex-wrap:wrap;align-items:center}
+.wipe.on{display:flex}
+.wipe input{height:40px;border:1px solid #ccc;border-radius:8px;padding:0 10px;font:inherit;flex:1;min-width:140px}
+.wipe .danger:disabled{opacity:.3;cursor:default}
+.stat{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px}
+.stat h3{margin:0 0 10px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.card{background:#f4f4f2;border-radius:8px;padding:10px}
+.card b{display:block;font-size:22px;line-height:1.2}
+.card span{font-size:12px;color:#777}
+.bars{display:grid;gap:5px;font-size:13px}
+.bar{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center}
+.bar i{display:block;height:12px;background:#121212;border-radius:2px;min-width:1px}
+.bar em{font-style:normal;text-align:right;color:#555}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th,.tbl td{text-align:left;padding:5px 6px;border-bottom:1px solid #eee}
+.tbl td.n,.tbl th.n{text-align:right}
+.exp{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.exp label{font-size:14px;display:flex;gap:6px;align-items:center;margin-left:auto}
 </style>
 </head>
 <body>
@@ -61,11 +81,15 @@ input,button{font:inherit}
   <section class="sets" id="sets" hidden>
     <div class="set"><div class="tx">테스트용 이름<small>전체 방문자</small></div><button class="sw2" id="swDemo" aria-label="테스트용 이름"></button></div>
     <div class="set"><div class="tx">테스트 모드<small>전체 방문자</small></div><button class="sw2 t" id="swTest" aria-label="테스트 모드"></button></div>
+    <div class="set"><div class="tx">더미 후기<small>방명록 벽 · 전체 방문자</small></div><button class="sw2" id="swMemo" aria-label="더미 후기"></button></div>
+    <div class="set"><div class="tx">테스트 정리<small>지금까지의 이름·후기 기록 전부 삭제</small></div><button class="danger" id="wipeOpen">정리</button></div>
+    <div class="wipe" id="wipe"><input id="wipeIn" placeholder="DELETE ALL" autocomplete="off" autocapitalize="characters"><button class="danger" id="wipeGo" disabled>삭제</button><button class="btn ghost" id="wipeNo" style="height:36px">취소</button></div>
   </section>
   <section id="panel" hidden>
     <div class="tabs">
       <button class="btn on" data-tab="memos">후기</button>
       <button class="btn" data-tab="names">이름</button>
+      <button class="btn" data-tab="stats">통계</button>
       <span class="sp"></span>
       <button class="btn ghost" id="logout">로그아웃</button>
     </div>
@@ -79,12 +103,13 @@ const C = window.SITE || {};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-let sets = { demoNames: !!C.DEMO_NAMES, testMode: false }, saveSets = async v => ls.set('gb_settings_site', v);
-const readSets = d => ({ demoNames: d && typeof d.demoNames === 'boolean' ? d.demoNames : !!C.DEMO_NAMES, testMode: !!(d && d.testMode) });
-const paintSets = () => { $('#swDemo').classList.toggle('on', sets.demoNames); $('#swTest').classList.toggle('on', sets.testMode); };
-const flipSet = async k => { const v = { ...sets, [k]: !sets[k] }; try { await saveSets(v); sets = v; } catch (e) { alert('저장 실패: ' + (e.message || e.code || e)); } paintSets(); };
+let sets = { demoNames: !!C.DEMO_NAMES, testMode: false, demoMemos: false }, saveSets = async v => ls.set('gb_settings_site', v);
+const readSets = d => ({ demoNames: d && typeof d.demoNames === 'boolean' ? d.demoNames : !!C.DEMO_NAMES, testMode: !!(d && d.testMode), demoMemos: d && typeof d.demoMemos === 'boolean' ? d.demoMemos : !!(d && d.testMode) });
+const paintSets = () => { $('#swDemo').classList.toggle('on', sets.demoNames); $('#swTest').classList.toggle('on', sets.testMode); $('#swMemo').classList.toggle('on', sets.demoMemos); };
+const flipSet = async k => { const v = { ...sets, [k]: !sets[k] }; if (k === 'testMode') v.demoMemos = v.testMode; try { await saveSets(v); sets = v; } catch (e) { alert('저장 실패: ' + (e.message || e.code || e)); } paintSets(); };
 $('#swDemo').onclick = () => flipSet('demoNames');
 $('#swTest').onclick = () => flipSet('testMode');
+$('#swMemo').onclick = () => flipSet('demoMemos');
 const VEN = (C.FLOORS || []).map(f => f.name);
 const COLORS = { pink:'#f9d9df', blue:'#d6e6f7', green:'#d8eedb', yellow:'#fbf1c4', white:'#ffffff', black:'#1c1c1c' };
 const S = C.SUPABASE;
@@ -94,6 +119,18 @@ if (S && S.url && S.anonKey) {
   const flat = r => ({ ...(r.data || {}), id: r.id, uid: r.uid, t: r.t });
   let tab = 'memos', memos = [], authors = {}, names = [], chans = [];
   saveSets = async v => { const { error } = await sb.from('settings').upsert({ id: 'site', t: Date.now(), data: v }); if (error) throw error; };
+  $('#wipeOpen').onclick = () => { $('#wipe').classList.add('on'); $('#wipeIn').value = ''; $('#wipeGo').disabled = true; $('#wipeIn').focus(); };
+  $('#wipeNo').onclick = () => $('#wipe').classList.remove('on');
+  $('#wipeIn').oninput = () => { $('#wipeGo').disabled = $('#wipeIn').value !== 'DELETE ALL'; };
+  $('#wipeGo').onclick = async () => {
+    if ($('#wipeIn').value !== 'DELETE ALL') return;
+    $('#wipeGo').disabled = true;
+    const cut = Date.now(); const errs = [];
+    for (const col of ['memo_authors', 'memos', 'names']) { const { error } = await sb.from(col).delete().lt('t', cut); if (error) errs.push(col + ': ' + error.message); }
+    $('#wipe').classList.remove('on');
+    alert(errs.length ? '일부 실패\n' + errs.join('\n') : '정리 완료');
+    loadAll();
+  };
 
   $('#loginBtn').onclick = async () => {
     $('#msg').textContent = '';
@@ -131,6 +168,8 @@ if (S && S.url && S.anonKey) {
 
   const when = ms => ms ? new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '';
   function draw() {
+    $('#q').hidden = tab === 'stats';
+    if (tab === 'stats') { $('#list').innerHTML = statsHTML(); return; }
     if (tab === 'memos') {
       const q = $('#q').value.trim().toLowerCase();
       const whoOf = m => (authors[m.id] && authors[m.id].name) || m.name || '';
@@ -181,8 +220,89 @@ if (S && S.url && S.anonKey) {
     </div>`;
   }
   const opened = new Set();
+  let withTest = false;
+  const KST = 9 * 3600e3;
+  const dayOf = ms => new Date(ms + KST).toISOString().slice(0, 10);
+  const hourOf = ms => new Date(ms + KST).getUTCHours();
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
+  const LN = { ko: '한국어', en: 'English', ja: '日本語', zh: '中文', etc: 'Other' };
+  const CN = { pink: '분홍', blue: '파랑', green: '초록', yellow: '노랑', white: '흰색', black: '검정' };
+  const bars = (rows, total) => { const mx = Math.max(1, ...rows.map(r => r[1])); return `<div class="bars">${rows.map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><i style="width:${v / mx * 100}%"></i><em>${v} · ${pct(v, total)}</em></div>`).join('')}</div>`; };
+  const count = (arr, f) => { const m = {}; arr.forEach(x => { const k = f(x); if (k != null) m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  function statsHTML() {
+    const N = withTest ? names : names.filter(n => !isTest(n));
+    const testUids = new Set(names.filter(isTest).map(n => n.uid));
+    const M = withTest ? memos : memos.filter(m => !testUids.has(m.uid));
+    const uids = new Set(N.map(n => n.uid));
+    const anon = M.filter(m => m.anon).length;
+    const days = {};
+    N.forEach(n => { const d = dayOf(n.t); (days[d] ||= { u: new Set(), n: 0, m: 0 }); days[d].u.add(n.uid); days[d].n++; });
+    M.forEach(m => { const d = dayOf(m.t); (days[d] ||= { u: new Set(), n: 0, m: 0 }); days[d].m++; });
+    const dayRows = Object.keys(days).sort().map(d => `<tr><td>${d}</td><td class="n">${days[d].u.size}</td><td class="n">${days[d].n}</td><td class="n">${days[d].m}</td></tr>`).join('');
+    const hours = {}; N.forEach(n => { const h = hourOf(n.t); hours[h] = (hours[h] || 0) + 1; });
+    const hk = Object.keys(hours).map(Number); const h0 = hk.length ? Math.min(...hk) : 10, h1 = hk.length ? Math.max(...hk) : 18;
+    const hourRows = []; for (let h = h0; h <= h1; h++) hourRows.push([`${h}시`, hours[h] || 0]);
+    const ven = count(N, n => n.venue || '불명');
+    const cross = VEN.map((v, i) => {
+      const from = N.filter(n => (typeof n.vi === 'number' ? n.vi : VEN.indexOf(n.venue)) === i);
+      const went = from.filter(n => n.seen && Object.keys(n.seen).some(k => +k !== i)).length;
+      const off = from.filter(n => !(n.seen && Object.keys(n.seen).some(k => +k !== i)) && n.loc === 'off').length;
+      return `<tr><td>${esc(v)} → ${esc(VEN[1 - i] || '')}</td><td class="n">${from.length}</td><td class="n">${went} (${pct(went, from.length)})</td><td class="n">${off}</td><td class="n">${from.length - went - off}</td></tr>`;
+    }).join('');
+    const fixes = names.filter(n => n.fix || n.fixFrom).length;
+    return `<div class="exp"><button class="btn" id="csvN">이름 기록 CSV</button><button class="btn" id="csvM">후기 CSV</button><button class="btn" id="csvF">위치 기록 CSV</button><label><input type="checkbox" id="withTest"${withTest ? ' checked' : ''}>테스트 기록 포함</label></div>
+      <div class="stat"><h3>요약</h3><div class="cards">
+        <div class="card"><b>${uids.size}</b><span>방문자 (기기 기준)</span></div>
+        <div class="card"><b>${N.length}</b><span>이름 기록</span></div>
+        <div class="card"><b>${N.length - uids.size}</b><span>재방문 기록</span></div>
+        <div class="card"><b>${M.length}</b><span>후기</span></div>
+        <div class="card"><b>${pct(anon, M.length)}</b><span>익명 후기 비율</span></div>
+        <div class="card"><b>${pct(new Set(M.map(m => m.uid)).size, uids.size)}</b><span>후기 남긴 방문자</span></div>
+        <div class="card"><b>${fixes}</b><span>정정 요청</span></div>
+      </div></div>
+      <div class="stat"><h3>날짜별</h3><table class="tbl"><tr><th>날짜</th><th class="n">방문자</th><th class="n">이름 기록</th><th class="n">후기</th></tr>${dayRows || '<tr><td colspan="4">기록 없음</td></tr>'}</table></div>
+      <div class="stat"><h3>시간대별 입장</h3>${bars(hourRows, N.length)}</div>
+      <div class="stat"><h3>진입 전시장</h3>${bars(ven, N.length)}</div>
+      <div class="stat"><h3>다른 전시장 방문</h3><table class="tbl"><tr><th>경로</th><th class="n">진입</th><th class="n">방문</th><th class="n">위치 꺼짐</th><th class="n">미확인</th></tr>${cross}</table></div>
+      <div class="stat"><h3>언어</h3>${bars(count(N, n => LN[n.lang] || n.lang || '-'), N.length)}</div>
+      <div class="stat"><h3>글꼴</h3>${bars(count(N, n => n.font || '-'), N.length)}</div>
+      <div class="stat"><h3>후기 색</h3>${bars(count(M, m => CN[m.color] || m.color || '-'), M.length)}</div>`;
+  }
+  const csvCell = v => { const t = v == null ? '' : String(v); return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const download = (fn, rows) => {
+    const blob = new Blob(['\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  };
+  const stamp = () => dayOf(Date.now()).replace(/-/g, '');
+  const vid = u => String(u || '').slice(0, 8);
+  function csvNames() {
+    const rows = [['입장시각', '성함', '언어', '글꼴', '진입 전시장', '진입 방식', '다른 전시장 방문', '방문 시각', '방문 방식', '위치 상태', '테스트', '정정 요청', '이전 성함', '방문자ID']];
+    [...names].sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(n => {
+      const vi = typeof n.vi === 'number' ? n.vi : VEN.indexOf(n.venue), seen = n.seen || {};
+      const o = Object.keys(seen).map(Number).find(i => i !== vi), s0 = vi >= 0 ? seen[vi] : null, so = o != null ? seen[o] : null;
+      rows.push([when(n.t), n.name, LN[n.lang] || n.lang || '', n.font || '', n.venue || '불명', s0 ? BY[s0.by] || s0.by : '', so ? VEN[o] : '', so ? when(so.t) : '', so ? BY[so.by] || so.by : '', n.loc === 'off' ? '꺼짐' : n.loc === 'on' ? '켜짐' : '', isTest(n) ? 'Y' : '', n.fix ? 'Y' : '', n.fixFrom || '', vid(n.uid)]);
+    });
+    download(`muzuso_names_${stamp()}.csv`, rows);
+  }
+  function csvMemos() {
+    const rows = [['작성시각', '내용', '작성자', '익명', '색', '방문자ID']];
+    [...memos].sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(m => rows.push([when(m.t), m.text, (authors[m.id] && authors[m.id].name) || m.name || '', m.anon ? 'Y' : '', CN[m.color] || m.color || '', vid(m.uid)]));
+    download(`muzuso_memos_${stamp()}.csv`, rows);
+  }
+  async function csvField() {
+    const { data, error } = await sb.from('fieldlog').select('*').order('t');
+    if (error) { alert('불러오기 실패: ' + error.message); return; }
+    if (!data.length) { alert('기록 없음'); return; }
+    const rows = [['시각', '위도', '경도', '정확도(m)', '가상', '지도', '도면x', '도면y', '메모', '기기', '방문자ID']];
+    data.forEach(({ t, uid, data: d }) => rows.push([when(t), d.lat, d.lng, d.acc && Math.round(d.acc), d.sim, d.plan, d.x, d.y, d.note, d.ua, vid(uid)]));
+    download(`muzuso_fieldlog_${stamp()}.csv`, rows);
+  }
   $('#q').oninput = () => draw();
   $('#list').onclick = async e => {
+    if (e.target.id === 'csvN') return csvNames();
+    if (e.target.id === 'csvM') return csvMemos();
+    if (e.target.id === 'csvF') return csvField();
+    if (e.target.id === 'withTest') { withTest = e.target.checked; draw(); return; }
     const o = e.target.closest('[data-open]');
     if (o) { const id = o.dataset.open; opened.has(id) ? opened.delete(id) : opened.add(id); draw(); return; }
     const fb = e.target.closest('.fix');
