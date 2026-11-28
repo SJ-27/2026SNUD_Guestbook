@@ -13,7 +13,7 @@
   --bg:#e6e6e4; --card:#f4f4f2; --ink:#222; --sub:#8a8a86; --me:#2f7bf6;
   --pink:#f9d9df; --blue:#d6e6f7; --green:#d8eedb; --yellow:#fbf1c4;
   --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
-  --nbw:min(92vw,380px,calc((100svh - 390px) * .82));
+  --nbw:min(92vw,380px,max(230px,calc((var(--H,100svh) - 390px) * .82)));
   --hand:'Nanum Pen Script','Yomogi','Ma Shan Zheng','Caveat',cursive;
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -27,6 +27,7 @@ h3,.stats b,.cover,#post .who,.welcome,.tabs button,.go{font-weight:700;letter-s
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 .view{position:fixed;inset:0;display:none;flex-direction:column;padding:calc(12px + var(--safe-t)) 16px calc(16px + var(--safe-b))}
 .view.on{display:flex}
+#home{bottom:auto;height:var(--H,100%)}
 .icon{width:56px;height:56px;flex:none;border-radius:50%;background:var(--card);display:grid;place-items:center}
 .icon svg{width:30px;height:30px}
 .go{height:54px;border-radius:99px;background:var(--ink);color:#fff;font-size:17px;font-weight:700;padding:0 24px}
@@ -368,6 +369,11 @@ body,#home,#pc,#post{background:#fff}
 <div id="dlg"><div class="box" id="dlgBox"></div></div>
 
 <script src="config.js"></script>
+<script>
+{ let H0 = 0; const typing = () => { const a = document.activeElement; return a && /^(INPUT|TEXTAREA)$/.test(a.tagName); };
+  const setH = force => { const h = innerHeight; if (!force && typing() && h < H0) return; H0 = h; document.documentElement.style.setProperty('--H', h + 'px'); };
+  setH(true); addEventListener('resize', () => setH(false)); addEventListener('orientationchange', () => setTimeout(() => setH(true), 300)); }
+</script>
 <script>
 {
 const C = window.SITE || {};
