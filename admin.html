@@ -27,6 +27,17 @@ input,button{font:inherit}
 .item .del{height:36px;border:0;border-radius:99px;background:#e9e9e7;padding:0 14px;cursor:pointer;flex:none}
 .item .del:hover{background:#f6d5d5}
 .msg{color:#b33;min-height:1.5em}
+.search{width:100%;height:42px;border:0;border-radius:10px;padding:0 14px;margin-bottom:10px}
+.item.nm{flex-wrap:wrap}
+.acts{display:flex;gap:6px;flex:none}
+.item .fix{height:36px;border:0;border-radius:99px;background:#fbeed9;padding:0 14px;cursor:pointer}
+.item.nm .body{cursor:pointer}
+.det{flex-basis:100%;border-top:1px solid #eee;padding-top:10px;display:grid;gap:8px;font-size:14px}
+.det .row{display:grid;grid-template-columns:84px 1fr;gap:8px}
+.det .k{color:#777}
+.det .memo{background:#f4f4f2;border-radius:8px;padding:6px 10px;white-space:pre-wrap}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#eee;margin-left:6px;vertical-align:1px}
+.tag.ok{background:#dff1e1}.tag.off{background:#f6e3c8}
 .sets{background:#fff;border-radius:12px;padding:4px 14px;margin-bottom:14px}
 .set{display:flex;align-items:center;gap:12px;padding:10px 0}
 .set+.set{border-top:1px solid #eee}
@@ -49,7 +60,7 @@ input,button{font:inherit}
   </section>
   <section class="sets" id="sets" hidden>
     <div class="set"><div class="tx">테스트용 이름<small>전체 방문자</small></div><button class="sw2" id="swDemo" aria-label="테스트용 이름"></button></div>
-    <div class="set"><div class="tx">테스트 모드<small>이 기기만</small></div><button class="sw2 t" id="swTest" aria-label="테스트 모드"></button></div>
+    <div class="set"><div class="tx">테스트 모드<small>전체 방문자</small></div><button class="sw2 t" id="swTest" aria-label="테스트 모드"></button></div>
   </section>
   <section id="panel" hidden>
     <div class="tabs">
@@ -58,6 +69,7 @@ input,button{font:inherit}
       <span class="sp"></span>
       <button class="btn ghost" id="logout">로그아웃</button>
     </div>
+    <input class="search" id="q" type="search" placeholder="검색">
     <div class="list" id="list"></div>
   </section>
 </main>
@@ -67,10 +79,13 @@ const C = window.SITE || {};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-let demo = !!C.DEMO_NAMES, saveDemo = v => ls.set('gb_settings_site', { demoNames: v });
-const paintSets = () => { $('#swDemo').classList.toggle('on', demo); $('#swTest').classList.toggle('on', ls.get('gb_test') === 'on'); };
-$('#swDemo').onclick = async () => { const v = !demo; try { await saveDemo(v); demo = v; } catch (e) { alert('저장 실패: ' + (e.code || e)); } paintSets(); };
-$('#swTest').onclick = () => { ls.set('gb_test', ls.get('gb_test') === 'on' ? 'off' : 'on'); paintSets(); };
+let sets = { demoNames: !!C.DEMO_NAMES, testMode: false }, saveSets = async v => ls.set('gb_settings_site', v);
+const readSets = d => ({ demoNames: d && typeof d.demoNames === 'boolean' ? d.demoNames : !!C.DEMO_NAMES, testMode: !!(d && d.testMode) });
+const paintSets = () => { $('#swDemo').classList.toggle('on', sets.demoNames); $('#swTest').classList.toggle('on', sets.testMode); };
+const flipSet = async k => { const v = { ...sets, [k]: !sets[k] }; try { await saveSets(v); sets = v; } catch (e) { alert('저장 실패: ' + (e.message || e.code || e)); } paintSets(); };
+$('#swDemo').onclick = () => flipSet('demoNames');
+$('#swTest').onclick = () => flipSet('testMode');
+const VEN = (C.FLOORS || []).map(f => f.name);
 const COLORS = { pink:'#f9d9df', blue:'#d6e6f7', green:'#d8eedb', yellow:'#fbf1c4', white:'#ffffff', black:'#1c1c1c' };
 const S = C.SUPABASE;
 if (S && S.url && S.anonKey) {
@@ -78,7 +93,7 @@ if (S && S.url && S.anonKey) {
   const sb = createClient(S.url, S.anonKey, { auth: { persistSession: true, storageKey: 'gb_sb_admin' } });
   const flat = r => ({ ...(r.data || {}), id: r.id, uid: r.uid, t: r.t });
   let tab = 'memos', memos = [], authors = {}, names = [], chans = [];
-  saveDemo = async v => { const { error } = await sb.from('settings').upsert({ id: 'site', t: Date.now(), data: { demoNames: v } }); if (error) throw error; };
+  saveSets = async v => { const { error } = await sb.from('settings').upsert({ id: 'site', t: Date.now(), data: v }); if (error) throw error; };
 
   $('#loginBtn').onclick = async () => {
     $('#msg').textContent = '';
@@ -101,7 +116,7 @@ if (S && S.url && S.anonKey) {
     if (m.error || n.error) { $('#list').innerHTML = `<div class="msg">권한이 없어요.</div>`; return; }
     memos = (m.data || []).map(flat); names = (n.data || []).map(flat);
     authors = {}; (a.data || []).forEach(r => authors[r.id] = flat(r));
-    demo = st.data && typeof st.data.data.demoNames === 'boolean' ? st.data.data.demoNames : !!C.DEMO_NAMES;
+    sets = readSets(st.data && st.data.data);
     paintSets(); draw();
   };
   const onUser = user => {
@@ -117,27 +132,66 @@ if (S && S.url && S.anonKey) {
   const when = ms => ms ? new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '';
   function draw() {
     if (tab === 'memos') {
-      $('#list').innerHTML = memos.map(m => {
-        const who = (authors[m.id] && authors[m.id].name) || m.name || '';
+      const q = $('#q').value.trim().toLowerCase();
+      const whoOf = m => (authors[m.id] && authors[m.id].name) || m.name || '';
+      $('#list').innerHTML = memos.filter(m => !q || String(m.text || '').toLowerCase().includes(q) || whoOf(m).toLowerCase().includes(q)).map(m => {
+        const who = whoOf(m);
         return `<div class="item"><span class="sw" style="background:${COLORS[m.color] || '#fff'}"></span>
           <div class="body">${esc(m.text)}<div class="meta">${esc(who)}${m.anon ? ' · 익명' : ''} · ${esc(when(m.t))}</div></div>
           <button class="del" data-col="memos" data-id="${esc(m.id)}">삭제</button></div>`;
       }).join('') || '<div class="meta">아직 후기가 없어요.</div>';
     } else {
       const byUid = {};
-      [...names].sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(n => { (byUid[n.uid] ||= []).push(n.id); });
+      [...names].sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(n => { (byUid[n.uid] ||= []).push(n); });
       const uniq = Object.keys(byUid).length;
+      const q = $('#q').value.trim().toLowerCase();
+      const shown = q ? names.filter(n => String(n.name || '').toLowerCase().includes(q)) : names;
       const head = `<div class="meta">전체 기록 ${names.length}건 · 실제 방문자 ${uniq}명 · 중복 ${names.length - uniq}건</div>`;
-      $('#list').innerHTML = head + (names.map(n => {
-        const all = byUid[n.uid] || [], nth = all.indexOf(n.id) + 1;
+      $('#list').innerHTML = head + (shown.map(n => {
+        const all = byUid[n.uid] || [], nth = all.indexOf(n) + 1;
         const dup = all.length > 1 ? ` · 같은 방문자 ${all.length}회 중 ${nth}번째` : '';
-        return `<div class="item"><div class="body"><span style="font-family:'${esc(String(n.font || '').replace(/['"\;]/g, ''))}',sans-serif">${esc(n.name)}</span>
+        const cr = cross(n);
+        return `<div class="item nm"><div class="body" data-open="${esc(n.id)}"><span style="font-family:'${esc(String(n.font || '').replace(/['"\;]/g, ''))}',sans-serif">${esc(n.name)}</span><span class="tag">${esc(n.venue || '불명')}</span>${cr.tag ? `<span class="tag ${cr.cls}">${esc(cr.tag)}</span>` : ''}${n.fix ? '<span class="tag off">정정 요청됨</span>' : n.fixFrom ? `<span class="tag">정정됨 · 이전: ${esc(n.fixFrom)}</span>` : ''}
           <div class="meta">입장 ${esc(when(n.t))}${dup}</div></div>
-          <button class="del" data-col="names" data-id="${esc(n.id)}">삭제</button></div>`;
-      }).join('') || '<div class="meta">아직 이름이 없어요.</div>');
+          <div class="acts"><button class="fix" data-id="${esc(n.id)}">${n.fix ? '요청 취소' : '정정 요청'}</button><button class="del" data-col="names" data-id="${esc(n.id)}">삭제</button></div>
+          ${opened.has(n.id) ? detail(n, all) : ''}</div>`;
+      }).join('') || '<div class="meta">결과가 없어요.</div>');
     }
   }
+  const hm = ms => ms ? new Date(ms).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' }) : '';
+  const BY = { gps: '위치', qr: 'QR' };
+  function cross(n) {
+    const seen = n.seen || {}, vi = typeof n.vi === 'number' ? n.vi : VEN.indexOf(n.venue);
+    const other = Object.keys(seen).map(Number).filter(i => i !== vi);
+    if (other.length) return { tag: other.map(i => VEN[i]).join('·') + ' 방문', cls: 'ok', text: other.map(i => `${VEN[i]} · ${hm(seen[i].t)} (${BY[seen[i].by] || seen[i].by})`).join(', ') };
+    if (n.loc === 'off') return { tag: '위치 꺼짐', cls: 'off', text: '위치 꺼짐 (추적 안 됨)' };
+    if (Date.now() - (n.t || 0) < (C.CROSS_HOURS || 3) * 3600e3) return { tag: '', text: '확인 중' };
+    return { tag: '', text: vi >= 0 ? `${VEN[1 - vi] || '다른 전시장'} 미방문` : '확인 안 됨' };
+  }
+  function detail(n, all) {
+    const cr = cross(n), vi = typeof n.vi === 'number' ? n.vi : -1, s0 = n.seen && vi >= 0 && n.seen[vi];
+    const mine = memos.filter(m => m.uid && m.uid === n.uid);
+    return `<div class="det">
+      <div class="row"><span class="k">진입</span><span>${esc(n.venue || '불명')}${s0 ? ` (${esc(BY[s0.by] || s0.by)})` : ''}${n.test ? ' · 테스트 입장' : ''}</span></div>
+      <div class="row"><span class="k">다른 전시장</span><span>${esc(cr.text)}</span></div>
+      <div class="row"><span class="k">입장 기록</span><span>${all.map(a => esc(when(a.t)) + ' · ' + esc(a.venue || '불명')).join('<br>')}</span></div>
+      <div class="row"><span class="k">후기 ${mine.length}</span><span>${mine.map(m => `<div class="memo">${esc(m.text)}</div>`).join('') || '없음'}</span></div>
+    </div>`;
+  }
+  const opened = new Set();
+  $('#q').oninput = () => draw();
   $('#list').onclick = async e => {
+    const o = e.target.closest('[data-open]');
+    if (o) { const id = o.dataset.open; opened.has(id) ? opened.delete(id) : opened.add(id); draw(); return; }
+    const fb = e.target.closest('.fix');
+    if (fb) {
+      const n = names.find(x => x.id === fb.dataset.id); if (!n) return;
+      const { id, uid, t, ...data } = n;
+      const nd = n.fix ? { ...data, fix: false } : { ...data, fix: true, fixFrom: n.name };
+      const { error } = await sb.from('names').update({ data: nd }).eq('id', n.id);
+      if (error) alert('실패: ' + error.message); else loadAll();
+      return;
+    }
     const b = e.target.closest('.del'); if (!b) return;
     if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = '정말 삭제'; setTimeout(() => { b.dataset.armed = ''; b.textContent = '삭제'; }, 3000); return; }
     const { col, id } = b.dataset;
@@ -148,7 +202,7 @@ if (S && S.url && S.anonKey) {
   };
 } else {
   $('#loginBox').hidden = true; $('#sets').hidden = false;
-  const d = ls.get('gb_settings_site'); if (d && typeof d.demoNames === 'boolean') demo = d.demoNames;
+  sets = readSets(ls.get('gb_settings_site'));
   paintSets();
 }
 </script>
