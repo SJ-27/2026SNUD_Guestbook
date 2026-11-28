@@ -142,11 +142,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .booth:active{background:rgba(255,255,255,.3)}
 .booth span{display:inline-block;transform:scaleX(1.1);letter-spacing:-.04em;font-weight:500}
 .booth.r span{transform:rotate(90deg) scaleX(1.1)}
-.booth{transition:transform .3s,box-shadow .3s}
+.booth{transition:transform .3s;transform:scale(.84)}
 .zn{position:absolute;pointer-events:none;z-index:2;transition:background-color .4s}
 .zn.dim{background:rgba(0,0,0,.3);mix-blend-mode:multiply}
-.booth.near{background:#000;z-index:3;transform:scale(1.18);box-shadow:inset 0 0 0 1.5px #fff,0 4px 12px rgba(0,0,0,.35);animation:nearb 1.6s ease-in-out infinite}
-@keyframes nearb{0%,100%{transform:scale(1.14)}50%{transform:scale(1.24)}}
+.booth.near{background:#000;z-index:3;transform:scale(1)}
 .soon{position:absolute;inset:0;z-index:8;display:none;place-items:center;background:var(--card);font-weight:700;font-size:17px;color:var(--sub)}
 #map.soonon .soon{display:grid}
 #mini{position:absolute;top:10px;left:10px;width:130px;z-index:6;background:rgba(255,255,255,.92);border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.15);opacity:0;transition:opacity .4s;pointer-events:none}
@@ -250,27 +249,26 @@ body.test #map .testbar{display:flex}
 #pc.on{display:grid}
 :root{--bg:#fff;--card:#fff;--ink:#000;--sub:#000;--line:1.5px solid #000}
 body,#home,#pc,#post{background:#fff}
-.icon,.ghost,.badge,#globe,#locBtn,.fontrow button,.langs button,.tabs button,.langlist button,.tags button,.plink{border-radius:0;background:#fff;color:#000;border:var(--line);box-shadow:2px 2px 0 #000;opacity:1}
-.go{border-radius:0;background:#000;color:#fff;border:var(--line);box-shadow:2px 2px 0 #000}
-.fontrow button.on,.langs button.on,.tabs button.on,.langlist button.on,.tags button.on,#locBtn.on{background:#000;color:#fff;box-shadow:2px 2px 0 #000}
+.icon,.ghost,.badge,#globe,#locBtn,.fontrow button,.langs button,.tabs button,.langlist button,.tags button,.plink{border-radius:0;background:#fff;color:#000;border:var(--line);box-shadow:none;opacity:1}
+.go{border-radius:0;background:#000;color:#fff;border:var(--line);box-shadow:none}
+.fontrow button.on,.langs button.on,.tabs button.on,.langlist button.on,.tags button.on,#locBtn.on{background:#000;color:#fff;box-shadow:none}
 #locBtn.on svg circle{fill:#fff}
 .badge{height:40px}
 .stage{border-radius:0;border:var(--line);background:#fff}
 #memo .stage{background:#fff}
 #mini{border-radius:0;border:var(--line);box-shadow:none;background:#fff}
-#dlg .box{border-radius:0;background:#fff;border:var(--line);box-shadow:4px 4px 0 #000}
+#dlg .box{border-radius:0;background:#fff;border:var(--line);box-shadow:none}
 #dlg p,.note,.stats>span,.count,.gate{color:#000}
 #dlg input{border:var(--line);border-radius:0}
 .sheet .in{border-radius:0;background:#fff;border-top:var(--line)}
 .sheet textarea{border:var(--line)}
-.fab{border-radius:0;box-shadow:3px 3px 0 #fff,3px 3px 0 1.5px #000}
+.fab{border-radius:0;box-shadow:none;border:1.5px solid #fff;outline:var(--line)}
 .swatches button{border-radius:0;border:var(--line)}
 .swatches button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #000}
 .testin,.testbar button,.simpad button{border-radius:0;border:1.5px solid var(--testd)}
 .entmark b,.medot em{border-radius:0}
 #post iframe{border-radius:0;border:var(--line)}
 .soon{background:#fff;color:#000}
-.booth.near{box-shadow:inset 0 0 0 1.5px #fff,3px 3px 0 #000}
 @media (prefers-reduced-motion:reduce){.nb,.cover{transition-duration:.01s}}
 </style>
 </head>
@@ -1299,14 +1297,17 @@ function project(f, pos) {
   const near = !!e && Math.hypot(x - e[0], y - e[1]) * mpp <= 5;
   return { x, y, near, inside: inWorld(f, x, y) };
 }
-function nearBooths(f, p, ppm) {
-  const els = mapLayer.querySelectorAll('.booth');
-  if (!p || !ppm) { els.forEach(e => e.classList.remove('near')); return; }
-  const R = (C.NEAR_M || 3) * ppm;
-  (f.booths || []).forEach((b, i) => {
-    const d = Math.hypot(Math.max(b.x - p[0], 0, p[0] - b.x - b.w), Math.max(b.y - p[1], 0, p[1] - b.y - b.h));
-    const el = mapLayer.querySelector(`.booth[data-b="${i}"]`); if (el) el.classList.toggle('near', d <= R);
-  });
+function nearBooths(f, p, ppm, zone) {
+  let hit = -1;
+  if (p && ppm) {
+    let best = (C.NEAR_M || 1.5) * ppm;
+    (f.booths || []).forEach((b, i) => {
+      if (zone && b.cat && b.cat !== zone) return;
+      const d = Math.hypot(Math.max(b.x - p[0], 0, p[0] - b.x - b.w), Math.max(b.y - p[1], 0, p[1] - b.y - b.h));
+      if (d <= best) { best = d; hit = i; }
+    });
+  }
+  mapLayer.querySelectorAll('.booth').forEach(e => e.classList.toggle('near', +e.dataset.b === hit));
 }
 function drawDot() {
   if (!onMapView()) return;
@@ -1327,8 +1328,9 @@ function drawDot() {
   }
   const [x, y] = pos ? [Math.min(O.w, Math.max(0, pos[0])), Math.min(O.h, Math.max(0, pos[1]))] : f.entrance ? [O.ox + f.entrance[0], O.oy + f.entrance[1]] : [O.pad * .5, O.h - O.pad * .5];
   dotXY = [x, y];
-  nearBooths(f, pos ? [x - O.ox, y - O.oy] : null, pos ? (SIM && f.ppm ? f.ppm : (() => { const q = rawProject(f, myPos); return q ? 1 / q.mpp : 0; })()) : 0);
-  setZone(pos ? zoneAt(f, x - O.ox, y - O.oy) : null);
+  const zHere = pos ? zoneAt(f, x - O.ox, y - O.oy) : null;
+  setZone(zHere);
+  nearBooths(f, pos ? [x - O.ox, y - O.oy] : null, pos ? (SIM && f.ppm ? f.ppm : (() => { const q = rawProject(f, myPos); return q ? 1 / q.mpp : 0; })()) : 0, zHere);
   if (!dotEl) {
     dotEl = document.createElement('div'); dotEl.className = 'medot' + (dotShown ? '' : ' blink');
     dotEl.innerHTML = '<div class="in"><s class="hd"></s><i></i><b></b><em></em></div>'; mapLayer.appendChild(dotEl); dotShown = true;
