@@ -37,7 +37,7 @@ input,button{font:inherit}
 .det .k{color:#777}
 .det .memo{background:#f4f4f2;border-radius:8px;padding:6px 10px;white-space:pre-wrap}
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#eee;margin-left:6px;vertical-align:1px}
-.tag.ok{background:#dff1e1}.tag.off{background:#f6e3c8}
+.tag.ok{background:#dff1e1}.tag.tst{background:#a9dcfb;color:#0b3a5c}.tag.off{background:#f6e3c8}
 .sets{background:#fff;border-radius:12px;padding:4px 14px;margin-bottom:14px}
 .set{display:flex;align-items:center;gap:12px;padding:10px 0}
 .set+.set{border-top:1px solid #eee}
@@ -151,7 +151,7 @@ if (S && S.url && S.anonKey) {
         const all = byUid[n.uid] || [], nth = all.indexOf(n) + 1;
         const dup = all.length > 1 ? ` · 같은 방문자 ${all.length}회 중 ${nth}번째` : '';
         const cr = cross(n);
-        return `<div class="item nm"><div class="body" data-open="${esc(n.id)}"><span style="font-family:'${esc(String(n.font || '').replace(/['"\;]/g, ''))}',sans-serif">${esc(n.name)}</span><span class="tag">${esc(n.venue || '불명')}</span>${cr.tag ? `<span class="tag ${cr.cls}">${esc(cr.tag)}</span>` : ''}${n.fix ? '<span class="tag off">정정 요청됨</span>' : n.fixFrom ? `<span class="tag">정정됨 · 이전: ${esc(n.fixFrom)}</span>` : ''}
+        return `<div class="item nm"><div class="body" data-open="${esc(n.id)}"><span style="font-family:'${esc(String(n.font || '').replace(/['"\;]/g, ''))}',sans-serif">${esc(n.name)}</span><span class="tag">${esc(n.venue || '불명')}</span>${cr.tag ? `<span class="tag ${cr.cls}">${esc(cr.tag)}</span>` : ''}${isTest(n) ? '<span class="tag tst">테스트 모드</span>' : ''}${n.fix ? '<span class="tag off">정정 요청됨</span>' : n.fixFrom ? `<span class="tag">정정됨 · 이전: ${esc(n.fixFrom)}</span>` : ''}
           <div class="meta">입장 ${esc(when(n.t))}${dup}</div></div>
           <div class="acts"><button class="fix" data-id="${esc(n.id)}">${n.fix ? '요청 취소' : '정정 요청'}</button><button class="del" data-col="names" data-id="${esc(n.id)}">삭제</button></div>
           ${opened.has(n.id) ? detail(n, all) : ''}</div>`;
@@ -159,11 +159,13 @@ if (S && S.url && S.anonKey) {
     }
   }
   const hm = ms => ms ? new Date(ms).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit' }) : '';
-  const BY = { gps: '위치', qr: 'QR' };
+  const BY = { gps: '위치', qr: 'QR', sim: '가상 이동' };
+  const tm = x => x && x.test ? ' · 테스트 모드' : '';
+  const isTest = n => !!n.test || Object.values(n.seen || {}).some(x => x && x.test);
   function cross(n) {
     const seen = n.seen || {}, vi = typeof n.vi === 'number' ? n.vi : VEN.indexOf(n.venue);
     const other = Object.keys(seen).map(Number).filter(i => i !== vi);
-    if (other.length) return { tag: other.map(i => VEN[i]).join('·') + ' 방문', cls: 'ok', text: other.map(i => `${VEN[i]} · ${hm(seen[i].t)} (${BY[seen[i].by] || seen[i].by})`).join(', ') };
+    if (other.length) return { tag: other.map(i => VEN[i]).join('·') + ' 방문', cls: 'ok', text: other.map(i => `${VEN[i]} · ${hm(seen[i].t)} (${BY[seen[i].by] || seen[i].by})${tm(seen[i])}`).join(', ') };
     if (n.loc === 'off') return { tag: '위치 꺼짐', cls: 'off', text: '위치 꺼짐 (추적 안 됨)' };
     if (Date.now() - (n.t || 0) < (C.CROSS_HOURS || 3) * 3600e3) return { tag: '', text: '확인 중' };
     return { tag: '', text: vi >= 0 ? `${VEN[1 - vi] || '다른 전시장'} 미방문` : '확인 안 됨' };
@@ -172,7 +174,7 @@ if (S && S.url && S.anonKey) {
     const cr = cross(n), vi = typeof n.vi === 'number' ? n.vi : -1, s0 = n.seen && vi >= 0 && n.seen[vi];
     const mine = memos.filter(m => m.uid && m.uid === n.uid);
     return `<div class="det">
-      <div class="row"><span class="k">진입</span><span>${esc(n.venue || '불명')}${s0 ? ` (${esc(BY[s0.by] || s0.by)})` : ''}${n.test ? ' · 테스트 입장' : ''}</span></div>
+      <div class="row"><span class="k">진입</span><span>${esc(n.venue || '불명')}${s0 ? ` (${esc(BY[s0.by] || s0.by)})` : ''}${n.test ? ' · 테스트 모드' : ''}</span></div>
       <div class="row"><span class="k">다른 전시장</span><span>${esc(cr.text)}</span></div>
       <div class="row"><span class="k">입장 기록</span><span>${all.map(a => esc(when(a.t)) + ' · ' + esc(a.venue || '불명')).join('<br>')}</span></div>
       <div class="row"><span class="k">후기 ${mine.length}</span><span>${mine.map(m => `<div class="memo">${esc(m.text)}</div>`).join('') || '없음'}</span></div>

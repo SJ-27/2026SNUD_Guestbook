@@ -99,7 +99,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #home.entry .gate.show{display:block}
 .testin{display:none;margin:0 auto 10px;flex:none;font-size:13px;font-weight:700;padding:6px 14px;border-radius:99px;border:1.5px solid var(--testd);color:var(--testink);background:var(--test)}
 #home.entry .testin.show{display:block}
-.zonetoast{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);z-index:8;background:var(--ink);color:#fff;font-weight:700;font-size:15px;padding:7px 16px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.zonetoast{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);z-index:8;background:#000;color:#fff;padding:8px 16px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px}
+.zonetoast b{font-size:16px;font-weight:700;letter-spacing:0}
+.zonetoast small{font-size:12px;font-weight:500}
 .zonetoast.on{opacity:1;transform:translate(-50%,0)}.okrow .go{width:100%}
 
 .circles{display:none;gap:8px;justify-content:center;width:100%;padding:0 14px 6px}
@@ -107,6 +109,23 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
 .circle{width:min(calc((100vw - 84px) / 4),86px);aspect-ratio:1;border-radius:50%;background:#fff;font-size:13px;font-weight:700;line-height:1.3;box-shadow:0 6px 16px rgba(0,0,0,.12)}
 .circle.dark{background:var(--ink);color:#fff}
+.circles2{display:none;gap:14px;justify-content:center;width:100%;padding:0 14px 6px}
+#home.start .circles2{display:flex;animation:up .5s both}
+.circles2 .circle{width:min(calc((100vw - 84px) / 3),104px);font-size:15px}
+.tags{display:none;justify-content:flex-end;gap:6px;padding:0 10px;margin-bottom:-1.5px;position:relative;z-index:2;flex:none}
+#map.routing .tags{display:flex}
+.tags button{min-height:34px;padding:4px 9px;font-size:12px;line-height:1.2;font-weight:700;box-shadow:none;border-bottom:0;align-self:flex-end}
+.tags button:nth-child(odd){transform:rotate(-1.5deg) translateY(2px)}
+.tags button:nth-child(even){transform:rotate(1.2deg) translateY(1px)}
+.tags button.on{transform:none}
+.rpanel{position:absolute;inset:0;z-index:9;display:none;background:#fff;overflow:auto;padding:18px 16px 24px}
+.rpanel.on{display:block}
+.rpanel h3{margin:0 0 12px;font-size:19px}
+.ritem{border:var(--line);padding:12px;margin-bottom:12px}
+.ritem b{display:block;font-size:16px;margin-bottom:8px}
+.ritem ol{margin:0 0 12px;padding-left:20px;line-height:1.6;font-size:15px}
+.plinks{display:flex;gap:8px;flex-wrap:wrap}
+.plink{display:inline-grid;place-items:center;height:38px;padding:0 12px;font-size:13px;font-weight:700;text-decoration:none}
 .pager{display:none;align-items:center;gap:18px;justify-content:center;padding-bottom:6px}
 #home.browse .pager{display:flex}
 .pager span{min-width:70px;text-align:center;font-weight:700}
@@ -124,6 +143,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .booth span{display:inline-block;transform:scaleX(1.1);letter-spacing:-.04em;font-weight:500}
 .booth.r span{transform:rotate(90deg) scaleX(1.1)}
 .booth{transition:transform .3s,box-shadow .3s}
+.zn{position:absolute;pointer-events:none;z-index:2;transition:background-color .4s}
+.zn.dim{background:rgba(0,0,0,.3);mix-blend-mode:multiply}
 .booth.near{background:#000;z-index:3;transform:scale(1.18);box-shadow:inset 0 0 0 1.5px #fff,0 4px 12px rgba(0,0,0,.35);animation:nearb 1.6s ease-in-out infinite}
 @keyframes nearb{0%,100%{transform:scale(1.14)}50%{transform:scale(1.24)}}
 .soon{position:absolute;inset:0;z-index:8;display:none;place-items:center;background:var(--card);font-weight:700;font-size:17px;color:var(--sub)}
@@ -137,7 +158,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .entmark b{position:absolute;left:0;top:-26px;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap;color:#111;background:#fff;border:1px solid #111;border-radius:99px;padding:1px 7px;letter-spacing:0}
 .medot{position:absolute;width:0;height:0;z-index:5;pointer-events:none}
 .medot .in{position:absolute;left:0;top:0;transform:scale(var(--inv,1)) rotate(var(--mr,0deg));transform-origin:0 0}
-.medot .hd{position:absolute;left:-9px;top:-9px;width:18px;height:18px;transform-origin:9px 9px}
+.medot .hd{position:absolute;left:-9px;top:-9px;width:18px;height:18px;transform-origin:9px 9px;scale:1.26}
 .medot .hd::before{content:"";position:absolute;left:4px;top:-9px;border:5px solid transparent;border-bottom:11px solid rgba(47,123,246,.55);border-top:0}
 .simpad{position:absolute;right:12px;bottom:12px;z-index:7;display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px);gap:4px}
 body.sim #map .simpad{display:grid}
@@ -148,11 +169,11 @@ body.sim #map .simpad{display:grid}
 body.test #map .testbar{display:flex}
 .testbar button{height:36px;padding:0 12px;border-radius:99px;background:#fff;color:var(--testink);border:1.5px solid var(--testd);font-size:13px;font-weight:700}
 .testbar button.on{background:var(--test);border-color:var(--testd);box-shadow:none;color:var(--testink)}
-.medot i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--me);box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(47,123,246,.18)}
+.medot i{position:absolute;left:-6.5px;top:-6.5px;width:13px;height:13px;border-radius:50%;background:var(--me);box-shadow:0 0 0 2px #fff,0 0 0 6px rgba(47,123,246,.18)}
 .medot.blink i{animation:blink .55s ease-in-out 3}
 @keyframes blink{50%{opacity:.1}}
-.medot b{position:absolute;top:9px;left:0;transform:translateX(-50%);font-size:9px;font-weight:400;white-space:nowrap;color:var(--me);text-shadow:0 0 3px #fff,0 0 3px #fff}
-.medot em{position:absolute;top:22px;left:0;transform:translateX(-50%);font-size:10px;font-style:normal;font-weight:700;white-space:nowrap;background:var(--me);color:#fff;border-radius:99px;padding:1px 7px}
+.medot b{position:absolute;top:11px;left:0;transform:translateX(-50%);font-size:9px;font-weight:400;white-space:nowrap;color:var(--me);text-shadow:0 0 3px #fff,0 0 3px #fff}
+.medot em{position:absolute;top:25px;left:0;transform:translateX(-50%);font-size:10px;font-style:normal;font-weight:700;white-space:nowrap;background:var(--me);color:#fff;border-radius:99px;padding:1px 7px}
 
 #post{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;padding:calc(12px + var(--safe-t)) 16px calc(16px + var(--safe-b))}
 #post.on{display:flex}
@@ -227,6 +248,29 @@ body.test #map .testbar{display:flex}
 
 #pc{position:fixed;inset:0;z-index:99;background:var(--bg);display:none;place-items:center;text-align:center;font-size:20px;font-weight:700;padding:24px}
 #pc.on{display:grid}
+:root{--bg:#fff;--card:#fff;--ink:#000;--sub:#000;--line:1.5px solid #000}
+body,#home,#pc,#post{background:#fff}
+.icon,.ghost,.badge,#globe,#locBtn,.fontrow button,.langs button,.tabs button,.langlist button,.tags button,.plink{border-radius:0;background:#fff;color:#000;border:var(--line);box-shadow:2px 2px 0 #000;opacity:1}
+.go{border-radius:0;background:#000;color:#fff;border:var(--line);box-shadow:2px 2px 0 #000}
+.fontrow button.on,.langs button.on,.tabs button.on,.langlist button.on,.tags button.on,#locBtn.on{background:#000;color:#fff;box-shadow:2px 2px 0 #000}
+#locBtn.on svg circle{fill:#fff}
+.badge{height:40px}
+.stage{border-radius:0;border:var(--line);background:#fff}
+#memo .stage{background:#fff}
+#mini{border-radius:0;border:var(--line);box-shadow:none;background:#fff}
+#dlg .box{border-radius:0;background:#fff;border:var(--line);box-shadow:4px 4px 0 #000}
+#dlg p,.note,.stats>span,.count,.gate{color:#000}
+#dlg input{border:var(--line);border-radius:0}
+.sheet .in{border-radius:0;background:#fff;border-top:var(--line)}
+.sheet textarea{border:var(--line)}
+.fab{border-radius:0;box-shadow:3px 3px 0 #fff,3px 3px 0 1.5px #000}
+.swatches button{border-radius:0;border:var(--line)}
+.swatches button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #000}
+.testin,.testbar button,.simpad button{border-radius:0;border:1.5px solid var(--testd)}
+.entmark b,.medot em{border-radius:0}
+#post iframe{border-radius:0;border:var(--line)}
+.soon{background:#fff;color:#000}
+.booth.near{box-shadow:inset 0 0 0 1.5px #fff,3px 3px 0 #000}
 @media (prefers-reduced-motion:reduce){.nb,.cover{transition-duration:.01s}}
 </style>
 </head>
@@ -259,6 +303,10 @@ body.test #map .testbar{display:flex}
   <div class="fontrow" id="fonts"></div>
   <button class="gate" id="gate"></button><button class="testin" id="testIn">테스트 입장</button>
   <div class="okrow"><button class="go" id="okBtn" disabled></button></div>
+  <div class="circles2">
+    <button class="circle" data-to="write" data-t="write"></button>
+    <button class="circle dark" data-to="route" data-t="find"></button>
+  </div>
   <div class="circles">
     <button class="circle" data-to="guest" data-t="guest"></button>
     <button class="circle dark" data-to="map" data-t="map"></button>
@@ -277,7 +325,8 @@ body.test #map .testbar{display:flex}
     <button class="icon" data-back aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="tabs" id="floorTabs"></div>
   </div>
-  <div class="stage" id="mapStage"><div class="zonetoast" id="zoneToast"></div><div class="soon" id="soon"></div><div class="rotwrap" id="mapRot"><div class="layer" id="mapLayer"></div></div><canvas id="mini"></canvas><div class="testbar"><button data-tl="real">실제 위치</button><button data-tl="sim">입구로 지정</button></div><div class="simpad"><span></span><button data-m="f">▲</button><span></span><button data-m="l">⟲</button><span></span><button data-m="r">⟳</button><span></span><button data-m="b">▼</button><span></span></div></div>
+  <div class="tags" id="tags"></div>
+  <div class="stage" id="mapStage"><div class="rpanel" id="rpanel"></div><div class="zonetoast" id="zoneToast"></div><div class="soon" id="soon"></div><div class="rotwrap" id="mapRot"><div class="layer" id="mapLayer"></div></div><canvas id="mini"></canvas><div class="testbar"><button data-tl="real">실제 위치</button><button data-tl="sim">입구로 지정</button></div><div class="simpad"><span></span><button data-m="f">▲</button><span></span><button data-m="l">⟲</button><span></span><button data-m="r">⟳</button><span></span><button data-m="b">▼</button><span></span></div></div>
 </section>
 
 <div id="post">
@@ -337,25 +386,25 @@ const LANGS = {
 };
 const T = {
   ko:{ok:'확인',total:'누적 방문',today:'오늘 방문',day:n=>n>0?`${n}일차`:`전시 ${1-n}일 전`,ppl:n=>`${n}명`,
-      map:'전시장<br>둘러보기',memo:'후기<br>남기기',guest:'방명록<br>둘러보기',route:'오가는<br>길',
+      map:'전시장<br>둘러보기',memo:'후기<br>남기기',guest:'방명록<br>둘러보기',route:'통행로/<br>주차장',write:'방명록',find:'찾아오기',park:'근처 주차장',way:n=>`오시는 길<br>(${n})`,nmap:'네이버 지도',kmap:'카카오맵',gmap:'구글 지도',
       anon:'익명으로 남기기',editBtn:'수정',move:'옮기기',stick:'붙이기',cancel:'취소',next:'다음',save:'수정',yes:'네',no:'아니요',
       confirm:'이 이름이 맞나요?',welcome:n=>`환영합니다<br>${n}님`,revisit:'날짜가 지났어요.<br>새로 이름을 쓸까요?',
       locT:'내 위치를 켤까요?',locB:'허용하면 도면에 내 위치가 표시되고, 허용하지 않으면 표시되지 않아요.',locY:'위치 켜기',locN:'안 할게요',locDenied:'이 사이트의 위치 권한이 거부되어 있어요. 브라우저의 사이트 설정에서 위치를 허용으로 바꾼 뒤 다시 눌러주세요.',
       outside:'전시장 밖이에요',soon:'지도 넣는 중',badName:'부적절한 이름입니다. 이름을 다시 입력해주세요.',gateAsk:'방명록은 전시장 근처에서만 쓸 수 있어요. 위치를 켜주세요.',gateOff:'위치를 켜야 방명록을 쓸 수 있어요',gateFar:'전시장 근처(20m 이내)에서만 방명록을 쓸 수 있어요',zone:n=>`${n} 구역`,entrance:'전시장 입구',locOff:'위치 꺼짐',locWait:'위치 확인 중',inOther:n=>`${n}에 있어요`,warn:'선택한 언어에 따라 폰트가 깨질 수 있어요',pc:'모바일 환경에서 이용해주세요'},
   en:{ok:'OK',total:'Visitors',today:'Today',day:n=>n>0?`Day ${n}`:`${1-n} day${1-n>1?'s':''} to go`,ppl:n=>`${n}`,
-      map:'Explore<br>the floor',memo:'Leave a<br>note',guest:'View<br>guestbook',route:'Walk-<br>way',
+      map:'Explore<br>the floor',memo:'Leave a<br>note',guest:'View<br>guestbook',route:'Walkway/<br>Parking',write:'Guest-<br>book',find:'Getting<br>here',park:'Parking nearby',way:n=>`Getting here<br>(${n})`,nmap:'Naver Map',kmap:'KakaoMap',gmap:'Google Maps',
       anon:'Post anonymously',editBtn:'Edit',move:'Move',stick:'Stick',cancel:'Cancel',next:'Next',save:'Save',yes:'Yes',no:'No',
       confirm:'Is this your name?',welcome:n=>`Welcome,<br>${n}`,revisit:"It's a new day.<br>Sign the guestbook again?",
       locT:'Turn on location?',locB:"If you allow it, your position appears on the map. If not, it won't be shown.",locY:'Turn on',locN:'Not now',locDenied:'Location access is blocked for this site. Allow it in your browser’s site settings, then tap again.',
       outside:"You're outside the venue",soon:'Map in progress',badName:"This name isn't allowed. Please enter your name again.",gateAsk:'The guestbook can only be signed near the venue. Please turn on location.',gateOff:'Turn on location to sign the guestbook',gateFar:'You can sign only within 20m of the venue',zone:n=>`${n} zone`,entrance:'Entrance',locOff:'Location off',locWait:'Locating…',inOther:n=>`You're in ${n}`,warn:'Some fonts may not display every character',pc:'Please open this page on a mobile device'},
   ja:{ok:'OK',total:'累計来場',today:'本日来場',day:n=>n>0?`${n}日目`:`開幕まで${1-n}日`,ppl:n=>`${n}人`,
-      map:'会場を<br>見る',memo:'感想を<br>書く',guest:'芳名録を<br>見る',route:'通路',
+      map:'会場を<br>見る',memo:'感想を<br>書く',guest:'芳名録を<br>見る',route:'通路/<br>駐車場',write:'芳名録',find:'アクセス',park:'近くの駐車場',way:n=>`アクセス<br>(${n})`,nmap:'NAVERマップ',kmap:'カカオマップ',gmap:'Googleマップ',
       anon:'匿名で残す',editBtn:'編集',move:'移動',stick:'貼る',cancel:'キャンセル',next:'次へ',save:'保存',yes:'はい',no:'いいえ',
       confirm:'このお名前でよろしいですか？',welcome:n=>`ようこそ<br>${n}さん`,revisit:'日付が変わりました。<br>もう一度お名前を書きますか？',
       locT:'位置情報をオンにしますか？',locB:'許可すると地図に現在地が表示されます。許可しない場合は表示されません。',locY:'オンにする',locN:'しない',locDenied:'このサイトの位置情報がブロックされています。ブラウザのサイト設定で許可してから、もう一度押してください。',
       outside:'会場の外にいます',soon:'地図を準備中',badName:'不適切な名前です。名前をもう一度入力してください。',gateAsk:'芳名録は会場の近くでのみ記入できます。位置情報をオンにしてください。',gateOff:'記入するには位置情報をオンにしてください',gateFar:'会場から20m以内でのみ記入できます',zone:n=>`${n}エリア`,entrance:'入口',locOff:'位置情報オフ',locWait:'位置を確認中',inOther:n=>`${n}にいます`,warn:'言語によってはフォントが正しく表示されない場合があります',pc:'モバイル端末でご覧ください'},
   zh:{ok:'确定',total:'累计参观',today:'今日参观',day:n=>n>0?`第${n}天`:`距开幕${1-n}天`,ppl:n=>`${n}人`,
-      map:'参观<br>展厅',memo:'留下<br>感想',guest:'浏览<br>留言簿',route:'通道',
+      map:'参观<br>展厅',memo:'留下<br>感想',guest:'浏览<br>留言簿',route:'通道/<br>停车场',write:'留言簿',find:'交通指南',park:'附近停车场',way:n=>`交通<br>(${n})`,nmap:'Naver地图',kmap:'Kakao地图',gmap:'谷歌地图',
       anon:'匿名留言',editBtn:'编辑',move:'移动',stick:'贴上',cancel:'取消',next:'下一步',save:'保存',yes:'是',no:'否',
       confirm:'这个名字对吗？',welcome:n=>`欢迎光临<br>${n}`,revisit:'日期已变更。<br>要重新签名吗？',
       locT:'要开启定位吗？',locB:'允许后会在地图上显示你的位置，不允许则不显示。',locY:'开启定位',locN:'暂不',locDenied:'此网站的定位权限已被拒绝。请在浏览器的网站设置中允许定位后再试。',
@@ -498,8 +547,8 @@ const go = h => { location.hash = h; };
 let cur = null;
 function route() {
   const h = location.hash.slice(1);
-  const v = !me ? 'entry' : ({ guest:'guest', map:'map', route:'route', post:'post', memo:'memo' }[h] || 'home');
-  const homeLike = v === 'entry' || v === 'home' || v === 'guest';
+  const v = !me ? ({ route:'route', write:'entry' }[h] || 'start') : ({ guest:'guest', map:'map', route:'route', post:'post', memo:'memo' }[h] || 'home');
+  const homeLike = v === 'entry' || v === 'home' || v === 'guest' || v === 'start';
   const mapLike = v === 'map' || v === 'post' || v === 'route';
   $('#home').classList.toggle('on', homeLike);
   $('#map').classList.toggle('on', mapLike);
@@ -633,8 +682,8 @@ async function submitName(name) {
   writePage = entryPage(); writing = true; $('#okBtn').disabled = true;
   await store.ready;
   const now = Date.now(), vi = AT >= 0 ? AT : venueIdx(myPos), loc = ls.get('gb_loc') === 'on' && myPos ? 'on' : 'off';
-  const seen = vi >= 0 ? { [vi]: { t: now, by: AT >= 0 ? 'qr' : 'gps' } } : {};
-  const row = { name, font, lang, uid: store.uid, t: now, venue: vi >= 0 ? FLOORS[vi].name : '불명', vi, seen, loc, test: testPass || undefined };
+  const seen = vi >= 0 ? { [vi]: { t: now, by: AT >= 0 ? 'qr' : myPos && myPos.sim ? 'sim' : 'gps', ...(TEST ? { test: true } : {}) } } : {};
+  const row = { name, font, lang, uid: store.uid, t: now, venue: vi >= 0 ? FLOORS[vi].name : '불명', vi, seen, loc, test: TEST || testPass || undefined };
   let id = null;
   const fx = ls.get('gb_fix');
   if (fx && fx.docId) {
@@ -702,13 +751,13 @@ $('#badge').onclick = async () => {
 function setHome(v) {
   if (writing) return;
   const h = $('#home');
-  const state = v === 'entry' ? 'entry' : v === 'guest' ? 'browse' : 'closed';
+  const state = v === 'entry' ? 'entry' : v === 'guest' ? 'browse' : v === 'start' ? 'start' : 'closed';
   const wasEntry = h.classList.contains('entry');
-  h.classList.remove('entry', 'browse', 'closed'); h.classList.add(state);
+  h.classList.remove('entry', 'browse', 'closed', 'start'); h.classList.add(state);
   if (state === 'entry' && !wasEntry) {
     $('#nb').classList.remove('open');
     clearTimeout(setHome.tm); setHome.tm = setTimeout(() => { if (h.classList.contains('entry')) $('#nb').classList.add('open'); }, 700);
-  } else $('#nb').classList.toggle('open', state !== 'closed');
+  } else $('#nb').classList.toggle('open', state !== 'closed' && state !== 'start');
   $('#badge').classList.toggle('ready', state === 'closed');
   if (state === 'browse') pg = pageCount() - 1;
   setBadge(); drawFonts(); drawPage(); drawStats();
@@ -806,7 +855,7 @@ let rawNames = [], demoOn = !!C.DEMO_NAMES;
 function startFix(row) {
   ls.set('gb_fix', { docId: row.id, t: me.t, seen: me.seen, loc: me.loc });
   me = null; ls.set('gb_me', null); testPass = true; venueOK = true;
-  history.replaceState(null, '', location.pathname + location.search); route(); setBadge();
+  history.replaceState(null, '', location.pathname + location.search + '#write'); route(); setBadge();
   dialog(`<h3>${sx(esc(t('badName')))}</h3>`, [{ label: t('ok'), primary: true }]);
 }
 function applyNames() {
@@ -950,9 +999,10 @@ function drawFloor() {
     : `<svg class="bg" style="${box}" viewBox="0 0 ${f.w} ${f.h}"><rect x="${o[0]+4}" y="${o[1]+4}" width="${o[2]-o[0]-8}" height="${o[3]-o[1]-8}" fill="#fff" stroke="#222" stroke-width="8"/></svg>`;
   mapLayer.innerHTML = bg + (f.booths || []).map((b, i) =>
     boothHTML(b, i, O, f.label || 12)).join('') +
+    (f.zones || []).map(z => `<div class="zn" data-z="${esc(z.name || '')}" style="left:${O.ox + z.rect[0]}px;top:${O.oy + z.rect[1]}px;width:${z.rect[2] - z.rect[0]}px;height:${z.rect[3] - z.rect[1]}px"></div>`).join('') +
     (f.entrance ? `<div class="entmark" style="left:${O.ox + f.entrance[0]}px;top:${O.oy + f.entrance[1]}px"><div class="in"><i></i><b>${sx(esc(t('entrance')))}</b></div></div>` : '');
-  dotEl = null;
-  mapPZ.reset(); drawDot(); drawMini();
+  dotEl = null; wallsOf(f);
+  mapPZ.reset(); curZone = undefined; drawDot(); drawMini();
 }
 $('#floorTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; floor = +b.dataset.i; dotShown = false; drawFloor(); if (SIM && geoWatch === 'sim') simStart(); };
 function drawMini() {
@@ -962,12 +1012,24 @@ function drawMini() {
   const c = mini.getContext('2d'), s = cw / W, u = 1 / s;
   c.setTransform(dpr * s, 0, 0, dpr * s, 0, 0); c.clearRect(0, 0, W, H);
   const o = outline(f);
-  c.fillStyle = '#fff'; c.fillRect(O.ox + o[0], O.oy + o[1], o[2] - o[0], o[3] - o[1]);
-  (f.zones || []).forEach(z => { c.fillStyle = !curZone ? (z.color || '#ddd') : z.name === curZone ? '#ffffff' : '#a8a8a8'; c.fillRect(O.ox + z.rect[0], O.oy + z.rect[1], z.rect[2] - z.rect[0], z.rect[3] - z.rect[1]); });
-  if (curZone) (f.booths || []).forEach(b => { c.fillStyle = b.cat === curZone ? '#111' : '#6e6e6e'; c.fillRect(O.ox + b.x, O.oy + b.y, b.w, b.h); });
-  c.lineWidth = u; c.strokeStyle = '#888'; c.strokeRect(O.ox + o[0], O.oy + o[1], o[2] - o[0], o[3] - o[1]);
+  c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#000'; (f.booths || []).forEach(b => c.fillRect(O.ox + b.x, O.oy + b.y, b.w, b.h));
+  c.lineWidth = .8 * u; c.strokeStyle = '#000';
+  (f.zones || []).forEach(z => c.strokeRect(O.ox + z.rect[0], O.oy + z.rect[1], z.rect[2] - z.rect[0], z.rect[3] - z.rect[1]));
+  c.lineWidth = 1.2 * u; c.strokeRect(O.ox + o[0], O.oy + o[1], o[2] - o[0], o[3] - o[1]);
+  const big = {};
+  (f.zones || []).forEach(z => { const a = (z.rect[2] - z.rect[0]) * (z.rect[3] - z.rect[1]); if (z.name && (!big[z.name] || a > big[z.name].a)) big[z.name] = { a, z }; });
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  Object.entries(big).forEach(([n, { z }]) => {
+    const w = z.rect[2] - z.rect[0], h = z.rect[3] - z.rect[1];
+    let fs = 15 * u; c.font = `800 ${fs}px Pretendard,sans-serif`;
+    const tw = c.measureText(n).width; if (tw > w * .92) fs *= w * .92 / tw; fs = Math.min(fs, h * .8);
+    c.font = `800 ${fs}px Pretendard,sans-serif`;
+    const cx = O.ox + (z.rect[0] + z.rect[2]) / 2, cy = O.oy + (z.rect[1] + z.rect[3]) / 2;
+    c.lineWidth = 3 * u; c.strokeStyle = '#fff'; c.strokeText(n, cx, cy); c.fillStyle = '#000'; c.fillText(n, cx, cy);
+  });
   const { k, tx, ty, vw, vh } = view;
-  if (k) { c.lineWidth = 1.5 * u; c.strokeStyle = '#222'; c.strokeRect(-tx / k, -ty / k, vw / k, vh / k); }
+  if (k) { c.lineWidth = 1.5 * u; c.strokeStyle = '#000'; c.strokeRect(-tx / k, -ty / k, vw / k, vh / k); }
   if (dotXY) { c.fillStyle = '#2f7bf6'; c.beginPath(); c.arc(dotXY[0], dotXY[1], 3.2 * u, 0, 7); c.fill(); }
 }
 function instaEmbed(url) {
@@ -1078,7 +1140,7 @@ function track(pos, by) {
   if (i < 0) return;
   me.seen = me.seen || {};
   if (me.seen[i]) return;
-  me.seen[i] = { t: Date.now(), by }; ls.set('gb_me', me);
+  me.seen[i] = { t: Date.now(), by: pos && pos.sim ? 'sim' : by, ...(TEST ? { test: true } : {}) }; ls.set('gb_me', me);
   store.update('names', me.docId, { seen: me.seen }).catch(() => {});
 }
 function trackLoc() {
@@ -1103,14 +1165,41 @@ function zoneAt(f, x, y) {
 function setZone(z) {
   if (z === curZone) return;
   curZone = z; drawMini();
+  mapLayer.querySelectorAll('.zn').forEach(e => e.classList.toggle('dim', !!z && e.dataset.z !== z));
   if (!z) return;
-  const el = $('#zoneToast'); el.innerHTML = sx(esc(t('zone')(z))); el.classList.add('on');
+  const zi = (plan().zoneInfo || {})[z] || {};
+  const el = $('#zoneToast'); el.innerHTML = `<b>${sx(esc(zi.title || t('zone')(z)))}</b>${zi.prof ? `<small>${sx(esc(zi.prof))}</small>` : ''}`; el.classList.add('on');
   clearTimeout(zoneTm); zoneTm = setTimeout(() => el.classList.remove('on'), 1800);
 }
+let panelKey = null;
+function drawTags() {
+  const W = C.WAYS || [];
+  $('#tags').innerHTML = [['park', t('park')], ...W.map((w, i) => ['way' + i, t('way')(w.name)])]
+    .map(([k, l]) => `<button class="${k === panelKey ? 'on' : ''}" data-k="${k}">${l.split('<br>').map(x => sx(esc(x))).join('<br>')}</button>`).join('');
+}
+const mapLinks = (q, lat, lng, dir) => [
+  ['nmap', `https://map.naver.com/p/search/${encodeURIComponent(q)}`],
+  ['kmap', dir ? `https://map.kakao.com/link/to/${encodeURIComponent(q)},${lat},${lng}` : `https://map.kakao.com/link/search/${encodeURIComponent(q)}`],
+  ['gmap', dir ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=transit` : `https://www.google.com/maps/search/${encodeURIComponent(q)}/@${lat},${lng},17z`],
+].map(([k, u]) => `<a class="plink" href="${esc(u)}" target="_blank" rel="noopener">${sx(esc(t(k)))}</a>`).join('');
+function showPanel(k) {
+  panelKey = k; drawTags();
+  const p = $('#rpanel'); p.classList.toggle('on', !!k);
+  if (!k) { p.innerHTML = ''; return; }
+  if (k === 'park') {
+    p.innerHTML = `<h3>${sx(esc(t('park')))}</h3>` + (C.PARKING || []).map(x => `<div class="ritem"><b>${sx(esc(x.name))}</b>${x.note ? `<p>${esc(x.note)}</p>` : ''}<div class="plinks">${mapLinks(x.q || x.name, x.lat, x.lng)}</div></div>`).join('');
+  } else {
+    const w = (C.WAYS || [])[+k.slice(3)]; if (!w) return;
+    p.innerHTML = `<h3>${sx(esc(t('way')(w.name).replace('<br>', ' ')))}</h3><div class="ritem"><ol>${(w.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol><div class="plinks">${mapLinks(w.q || ('서울대학교 ' + w.name), w.lat, w.lng, true)}</div></div>`;
+  }
+  p.scrollTop = 0;
+}
+$('#tags').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; showPanel(b.dataset.k === panelKey ? null : b.dataset.k); };
 function openMap(mode) {
   if (mode !== mapMode) { mapMode = mode; floor = 0; }
   const soon = mode === 'route' && !ROUTE.image;
   $('#map').classList.toggle('soonon', soon); $('#soon').innerHTML = sx(esc(t('soon')));
+  $('#map').classList.toggle('routing', mode === 'route'); drawTags(); showPanel(null);
   dotShown = false; autoFloor = false;
   requestAnimationFrame(drawFloor);
   if (ls.get('gb_loc') === 'on') return startGeo();
@@ -1133,6 +1222,48 @@ const LAT0 = 37.46, LNG0 = 126.95, CS0 = Math.cos(LAT0 * Math.PI / 180);
 let sim = null, setTestUI = null;
 function setTest(on) { if (on === TEST) return; TEST = on; if (setTestUI) setTestUI(on); }
 const simLL = (f, x, y) => ({ lat: LAT0 - (y - f.entrance[1]) / f.ppm / 110540, lng: LNG0 + (x - f.entrance[0]) / f.ppm / (111320 * CS0), sim: true, f });
+const wallCache = new Map();
+function wallsOf(f) {
+  if (!wallCache.has(f)) {
+    const W = (f.walls || []).map(w => w.slice());
+    wallCache.set(f, W);
+    if (f.image && /\.svg($|\?)/.test(f.image)) fetch(f.image).then(r => r.text()).then(t => {
+      const d = new DOMParser().parseFromString(t, 'image/svg+xml'), g = d.querySelector('#wall,#walls,[id^="wall"]'); if (!g) return;
+      const add = (a, b) => W.push([a[0], a[1], b[0], b[1]]);
+      g.querySelectorAll('line').forEach(e => add([+e.getAttribute('x1'), +e.getAttribute('y1')], [+e.getAttribute('x2'), +e.getAttribute('y2')]));
+      g.querySelectorAll('rect').forEach(e => { const x = +e.getAttribute('x') || 0, y = +e.getAttribute('y') || 0, w = +e.getAttribute('width'), h = +e.getAttribute('height'); add([x, y], [x + w, y]); add([x + w, y], [x + w, y + h]); add([x + w, y + h], [x, y + h]); add([x, y + h], [x, y]); });
+      g.querySelectorAll('polyline,polygon').forEach(e => { const n = (e.getAttribute('points') || '').trim().split(/[\s,]+/).map(Number), P = []; for (let i = 0; i + 1 < n.length; i += 2) P.push([n[i], n[i + 1]]); for (let i = 1; i < P.length; i++) add(P[i - 1], P[i]); if (e.tagName === 'polygon' && P.length > 2) add(P[P.length - 1], P[0]); });
+      g.querySelectorAll('path').forEach(e => {
+        const tk = (e.getAttribute('d') || '').match(/[MLHVZmlhvz]|-?[\d.]+(?:e-?\d+)?/g) || []; let i = 0, c = 'M', p = [0, 0], s0 = [0, 0];
+        const num = () => +tk[i++];
+        while (i < tk.length) {
+          if (/[A-Za-z]/.test(tk[i])) c = tk[i++];
+          const rel = c === c.toLowerCase(), C = c.toUpperCase(); let q;
+          if (C === 'Z') { add(p, s0); p = s0; continue; }
+          if (C === 'M') { q = [num(), num()]; if (rel) q = [p[0] + q[0], p[1] + q[1]]; p = s0 = q; c = rel ? 'l' : 'L'; continue; }
+          if (C === 'L') { q = [num(), num()]; if (rel) q = [p[0] + q[0], p[1] + q[1]]; }
+          else if (C === 'H') { const v = num(); q = [rel ? p[0] + v : v, p[1]]; }
+          else if (C === 'V') { const v = num(); q = [p[0], rel ? p[1] + v : v]; }
+          else { i++; continue; }
+          add(p, q); p = q;
+        }
+      });
+    }).catch(() => {});
+  }
+  return wallCache.get(f);
+}
+function blocked(f, x0, y0, x1, y1) {
+  const O = world(f);
+  if (x1 < -O.ox || y1 < -O.oy || x1 > O.w - O.ox || y1 > O.h - O.oy) return true;
+  const W = wallsOf(f), r = .25 * (f.ppm || 40);
+  const cr = (ax, ay, bx, by, cx, cy) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+  const seg = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L)) : 0; return Math.hypot(px - ax - t * dx, py - ay - t * dy); };
+  return W.some(([ax, ay, bx, by]) => {
+    const d1 = cr(ax, ay, bx, by, x0, y0), d2 = cr(ax, ay, bx, by, x1, y1), d3 = cr(x0, y0, x1, y1, ax, ay), d4 = cr(x0, y0, x1, y1, bx, by);
+    if (((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0))) return true;
+    return seg(x1, y1, ax, ay, bx, by) < r && seg(x1, y1, ax, ay, bx, by) < seg(x0, y0, ax, ay, bx, by);
+  });
+}
 function simStart() {
   const f = plan(); if (!f || !f.entrance) return;
   sim = { f, x: f.entrance[0], y: f.entrance[1], h: 0 };
@@ -1370,8 +1501,10 @@ addEventListener('resize', () => { if (cur === 'map' || cur === 'route') { mapPZ
     if (ls.get('gb_loc') !== 'on') { ls.set('gb_loc', 'on'); ls.set('gb_loc_asked', true); paintLoc(); startGeo(); }
     if (hold === 'l') sim.h -= 9; else if (hold === 'r') sim.h += 9;
     else {
-      const st = 1.4 * .1 * sim.f.ppm * (hold === 'f' ? 1 : -1), a = sim.h * Math.PI / 180;
-      sim.x += Math.sin(a) * st; sim.y -= Math.cos(a) * st;
+      const st = 1.82 * .1 * sim.f.ppm * (hold === 'f' ? 1 : -1), a = sim.h * Math.PI / 180;
+      const nx = sim.x + Math.sin(a) * st, ny = sim.y - Math.cos(a) * st;
+      const ok = (x, y) => !blocked(sim.f, sim.x, sim.y, x, y);
+      if (ok(nx, ny)) { sim.x = nx; sim.y = ny; } else if (ok(nx, sim.y)) sim.x = nx; else if (ok(sim.x, ny)) sim.y = ny;
       onFix(simLL(sim.f, sim.x, sim.y)); return;
     }
     drawDot();
@@ -1410,7 +1543,7 @@ route();
 track(null, 'qr');
 if (me && me.day !== today()) {
   dialog(`<h3>${sx(t('revisit'))}</h3>`, [{ label: t('no') }, { label: t('yes'), primary: true }]).then(i => {
-    if (i === 1) { me = null; ls.set('gb_me', null); font = LANGS[lang].fonts[0]; history.replaceState(null, '', location.pathname + location.search); route(); }
+    if (i === 1) { me = null; ls.set('gb_me', null); font = LANGS[lang].fonts[0]; history.replaceState(null, '', location.pathname + location.search + '#write'); route(); }
     else { me.day = today(); ls.set('gb_me', me); }
   });
 }
