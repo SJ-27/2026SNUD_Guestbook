@@ -642,10 +642,9 @@ function drawPage() {
   showPage(list);
 }
 const pageCache = new Map();
-const freeCv = cv => { if (cv && !cv.isConnected) { cv.width = 0; cv.height = 0; } };
 function cachePage(key, cv) {
-  pageCache.set(key, cv);
-  while (pageCache.size > 8) { const [k0, c0] = pageCache.entries().next().value; pageCache.delete(k0); freeCv(c0); }
+  pageCache.delete(key); pageCache.set(key, cv);
+  while (pageCache.size > 8) pageCache.delete(pageCache.keys().next().value);
 }
 let showSeq = 0;
 async function showPage(list) {
@@ -658,14 +657,14 @@ async function pageCanvas(list) {
   const pe = $('#page'), W = pe.clientWidth, H = pe.clientHeight;
   if (!W || !H) return null;
   const key = [W, H, ...list.map(n => n.font + '\u0001' + n.name)].join('\u0002');
-  if (pageCache.has(key)) return pageCache.get(key);
+  if (pageCache.has(key)) { const hit = pageCache.get(key); cachePage(key, hit); return hit; }
   if (document.fonts && list.length) await Promise.race([
     Promise.all(list.map(n => document.fonts.load(`20px '${String(n.font || '').replace(/'/g, '')}'`, n.name).catch(() => {}))),
     new Promise(res => setTimeout(res, 2500))]);
   const dpr = Math.min(2, window.devicePixelRatio || 1), cv = document.createElement('canvas');
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.className = 'pgimg';
   let c = cv.getContext('2d');
-  if (!c) { pageCache.forEach(freeCv); pageCache.clear(); c = cv.getContext('2d'); if (!c) return null; }
+  if (!c) { pageCache.clear(); return null; }
   c.scale(dpr, dpr);
   c.fillStyle = '#fffdf8'; c.fillRect(0, 0, W, H);
   holes(W).forEach(x => { const g = c.createLinearGradient(0, 0, 0, 13); g.addColorStop(0, '#d9d4c8'); g.addColorStop(1, '#eee9de'); c.fillStyle = g; slot(c, x); c.fill(); });
@@ -1566,7 +1565,7 @@ const wbPZ = PanZoom($('#wbStage'), wbLayer, {
   max: () => 2.5,
   grab: el => !!(placing && el.closest && el.closest('.memo.placing')),
   onDrag: (dx, dy) => {
-    if (placing) { placing.x = cl(placing.x + dx, WB.w - MW); placing.y = cl(placing.y + dy, WB.h - MW); posEl($('#placingMemo'), placing); }
+    if (placing) { placing.x = cl(placing.x + dx, WB.w - MW); placing.y = cl(placing.y + dy, WB.h - MW); keepOut(placing); posEl($('#placingMemo'), placing); }
   },
   onTap: (el, p) => {
     if (wbPZ.overview()) { wbPZ.zoomTo(1, p[0], p[1]); return true; }
@@ -1591,13 +1590,14 @@ const mags = i => [['left', 'top'], ['right', 'top'], ['left', 'bottom'], ['righ
   return magHTML(m, i === 0 ? 'red' : 'black', `${x}:${o}px;${y}:${o}px`);
 }).join('');
 const LOOSE = [[18, 22, 'black'], [92, 8, 'blue'], [168, 30, 'white'], [236, 12, 'red'], [52, 70, 'white'], [130, 82, 'green'], [205, 64, 'blue'], [262, 92, 'black']];
-let posterBox = [WB.w / 2 - 320, WB.h / 2 - 300, 640, 424], fixedBox = [0, 0, 0, 0];
+let posterBox = [WB.w / 2 - 320, WB.h / 2 - 300, 640, 424], fixedBox = [0, 0, 0, 0], coreBox = [0, 0, 0, 0];
 (function drawFixed() {
   const PS = POSTERS.slice(0, 2), GAP = 40; let extra = '';
   const tw = PS.reduce((a, p) => a + (p.w || 300), 0) + GAP * (PS.length - 1), th = Math.max(...PS.map(p => p.h || 424), 0);
   let px = (WB.w - tw) / 2; const py = WB.h / 2 - th / 2 - 90; posterBox = [px, py, tw, th];
   const padX = (WB.w - (6 * 76 + 5 * 28)) / 2, padY = py + th + 60;
   fixedBox = [Math.min(px, padX) - 30, py - 30, Math.max(px + tw, padX + 5 * 104 + 76) + 30, padY + 76 + 70];
+  coreBox = [Math.min(px, padX) - 14, py - 14, Math.max(px + tw, padX + 5 * 104 + 76) + 14, padY + 76 + 12];
   const html = PS.map((p, i) => {
     const h = `<div class="poster" data-p="${i}" style="left:${px}px;top:${py}px;width:${p.w || 300}px;height:${p.h || 424}px">${p.src ? `<img src="${esc(p.src)}" alt="">` : ''}${mags(i)}</div>`;
     if (i === 1) extra = LOOSE.map(([lx, ly, c], j) => magHTML(MAGS[(j * 5 + 2) % MAGS.length], c, `left:${px + lx}px;top:${py + (p.h || 424) + 14 + ly}px`)).join('');
@@ -1648,8 +1648,9 @@ function memoIntro() {
     el.animate([{ opacity: 0, transform: `translateY(-14px) rotate(${a - 6}deg) scale(1.25)` }, { opacity: 1, transform: `rotate(${a}deg)` }],
       { duration: 280, delay: 350 + i * gap, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); });
   introTm = setTimeout(() => { if (cur !== 'memo' || placing) return;
-    const st = $('#wbStage'), [bx, by, bw, bh] = posterBox, k = Math.min(st.clientWidth / (bw + 70), st.clientHeight / (bh + 140));
-    wbPZ.fly(1, k, bx + bw / 2, by + bh / 2, 1100); }, 350 + n * gap + 450);
+    const st = $('#wbStage'), vw = st.clientWidth, vh = st.clientHeight, [x0, y0, x1, y1] = coreBox;
+    const k = Math.min(vw / (x1 - x0 + 40), vh * .66 / (y1 - y0));
+    wbPZ.fly(1, k, (x0 + x1) / 2, y0 + (vh * .5 - vh * .29) / k, 1100); }, 350 + n * gap + 450);
 }
 const DEMO_MEMOS = (() => {
   let q = 7; const rnd = () => (q = (q * 16807) % 2147483647) / 2147483647;
@@ -1707,6 +1708,15 @@ $('#memoOk').onclick = async () => {
   if (!wbPZ.onScreen(sx0 + MW / 2, sy0 + MW / 2)) wbPZ.centerOn(sx0 + MW / 2, sy0 + MW / 2);
   $('#memo').classList.add('placing'); drawMemos();
 };
+function keepOut(p) {
+  const [x0, y0, x1, y1] = coreBox, h = MW / 2;
+  const ov = (x, y) => Math.max(0, Math.min(x + MW, x1) - Math.max(x, x0)) * Math.max(0, Math.min(y + MW, y1) - Math.max(y, y0));
+  if (ov(p.x, p.y) <= MW * MW / 2) return;
+  const c = [[Math.min(p.x, x0 - h), p.y], [Math.max(p.x, x1 - h), p.y], [p.x, Math.min(p.y, y0 - h)], [p.x, Math.max(p.y, y1 - h)]]
+    .filter(([x, y]) => x >= 0 && y >= 0 && x <= WB.w - MW && y <= WB.h - MW)
+    .sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.y) - Math.hypot(b[0] - p.x, b[1] - p.y));
+  if (c[0]) { p.x = Math.round(c[0][0]); p.y = Math.round(c[0][1]); }
+}
 function freeSpot(cx, cy) {
   const F = fixedBox, R = memos.map(m => [(+m.x || 0) - 8, (+m.y || 0) - 8, (+m.x || 0) + MW + 8, (+m.y || 0) + MW + 8]);
   const ov = (x, y, b) => Math.max(0, Math.min(x + MW, b[2]) - Math.max(x, b[0])) * Math.max(0, Math.min(y + MW, b[3]) - Math.max(y, b[1]));
@@ -1727,17 +1737,30 @@ $('#placeOk').onclick = async () => {
   const now = Date.now();
   if (p.moving) {
     const m = memos.find(x => x.id === p.id); if (m) { m.x = p.x; m.y = p.y; m.z = now; }
-    drawMemos();
+    drawMemos(); stickAnim(p.id);
     store.update('memos', p.id, { x: p.x, y: p.y, z: now }).catch(() => {});
     return;
   }
   const row = { text: p.text, color: p.color, anon: p.anon, name: p.name, font: p.font, x: p.x, y: p.y, uid: store.uid, t: now, z: now };
+  let id = null;
   try {
-    const id = await store.add('memos', row);
+    id = await store.add('memos', row);
     if (id) await store.set('memo_authors', id, { name: me.name, uid: store.uid });
   } catch (e) {}
-  drawMemos();
+  drawMemos(); if (id) stickAnim(id);
 };
+function stickAnim(id) {
+  requestAnimationFrame(() => {
+    const el = $('#wbMemos').querySelector(`.memo[data-id="${CSS.escape(String(id))}"]`); if (!el) return;
+    const a = tilt(id);
+    el.animate([
+      { transform: `translateY(-16px) rotate(${a - 5}deg) scale(1.16)`, opacity: .85 },
+      { transform: `translateY(2px) rotate(${a + 1}deg) scale(.95)`, opacity: 1, offset: .55 },
+      { transform: `rotate(${a}deg) scale(1.02)`, offset: .8 },
+      { transform: `rotate(${a}deg)` }
+    ], { duration: 460, easing: 'cubic-bezier(.3,.7,.3,1)' });
+  });
+}
 
 addEventListener('resize', () => { if (cur === 'map' || cur === 'route') { mapPZ.reset(); drawDot(); } if (cur === 'memo') wbPZ.refit(); });
 
