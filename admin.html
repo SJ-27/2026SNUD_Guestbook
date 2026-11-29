@@ -117,7 +117,7 @@ if (S && S.url && S.anonKey) {
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
   const sb = createClient(S.url, S.anonKey, { auth: { persistSession: true, storageKey: 'gb_sb_admin' } });
   const flat = r => ({ ...(r.data || {}), id: r.id, uid: r.uid, t: r.t });
-  let tab = 'memos', memos = [], authors = {}, names = [], chans = [];
+  let tab = 'memos', memos = [], authors = {}, names = [], clicks = [], chans = [];
   saveSets = async v => { const { error } = await sb.from('settings').upsert({ id: 'site', t: Date.now(), data: v }); if (error) throw error; };
   $('#wipeOpen').onclick = () => { $('#wipe').classList.add('on'); $('#wipeIn').value = ''; $('#wipeGo').disabled = true; $('#wipeIn').focus(); };
   $('#wipeNo').onclick = () => $('#wipe').classList.remove('on');
@@ -126,7 +126,7 @@ if (S && S.url && S.anonKey) {
     if ($('#wipeIn').value !== 'DELETE ALL') return;
     $('#wipeGo').disabled = true;
     const cut = Date.now(); const errs = [];
-    for (const col of ['memo_authors', 'memos', 'names']) { const { error } = await sb.from(col).delete().lt('t', cut); if (error) errs.push(col + ': ' + error.message); }
+    for (const col of ['memo_authors', 'memos', 'names', 'clicks']) { const { error } = await sb.from(col).delete().lt('t', cut); if (error) errs.push(col + ': ' + error.message); }
     $('#wipe').classList.remove('on');
     alert(errs.length ? '일부 실패\n' + errs.join('\n') : '정리 완료');
     loadAll();
@@ -144,12 +144,14 @@ if (S && S.url && S.anonKey) {
   });
 
   const loadAll = async () => {
-    const [m, a, n, st] = await Promise.all([
+    const [m, a, n, st, ck] = await Promise.all([
       sb.from('memos').select('*').order('t', { ascending: false }).limit(5000),
       sb.from('memo_authors').select('*').limit(5000),
       sb.from('names').select('*').order('t', { ascending: false }).limit(5000),
-      sb.from('settings').select('data').eq('id', 'site').maybeSingle()
+      sb.from('settings').select('data').eq('id', 'site').maybeSingle(),
+      sb.from('clicks').select('*').order('t', { ascending: false }).limit(20000)
     ]);
+    clicks = (ck.data || []).map(flat);
     if (m.error || n.error) { $('#list').innerHTML = `<div class="msg">권한이 없어요.</div>`; return; }
     memos = (m.data || []).map(flat); names = (n.data || []).map(flat);
     authors = {}; (a.data || []).forEach(r => authors[r.id] = flat(r));
@@ -250,7 +252,11 @@ if (S && S.url && S.anonKey) {
       return `<tr><td>${esc(v)} → ${esc(VEN[1 - i] || '')}</td><td class="n">${from.length}</td><td class="n">${went} (${pct(went, from.length)})</td><td class="n">${off}</td><td class="n">${from.length - went - off}</td></tr>`;
     }).join('');
     const fixes = names.filter(n => n.fix || n.fixFrom).length;
-    return `<div class="exp"><button class="btn" id="csvN">이름 기록 CSV</button><button class="btn" id="csvM">후기 CSV</button><button class="btn" id="csvF">위치 기록 CSV</button><label><input type="checkbox" id="withTest"${withTest ? ' checked' : ''}>테스트 기록 포함</label></div>
+    const K = withTest ? clicks : clicks.filter(c => !c.test && !testUids.has(c.uid)), seats = new Map();
+    (C.FLOORS || []).forEach(f => (f.booths || []).forEach(b => { const k = f.name + '|' + (b.cat || '') + '|' + b.name; if (!seats.has(k)) seats.set(k, { f: f.name, s: b.cat ? `${b.cat} ${b.name}` : b.name, n: 0, u: new Set() }); }));
+    K.forEach(c => { const k = c.plan + '|' + (c.cat || '') + '|' + c.name; if (!seats.has(k)) seats.set(k, { f: c.plan, s: c.cat ? `${c.cat} ${c.name}` : c.name, n: 0, u: new Set() }); const r = seats.get(k); r.n++; r.u.add(c.uid); });
+    const clickRows = [...seats.values()].sort((a, b) => b.n - a.n || b.u.size - a.u.size).map(r => `<tr><td>${esc(r.f)}</td><td>${esc(r.s)}</td><td class="n">${r.n}</td><td class="n">${r.u.size}</td></tr>`).join('') || '<tr><td colspan="4">기록 없음</td></tr>';
+    return `<div class="exp"><button class="btn" id="csvN">이름 기록 CSV</button><button class="btn" id="csvM">후기 CSV</button><button class="btn" id="csvF">위치 기록 CSV</button><button class="btn" id="csvC">인스타 클릭 CSV</button><label><input type="checkbox" id="withTest"${withTest ? ' checked' : ''}>테스트 기록 포함</label></div>
       <div class="stat"><h3>요약</h3><div class="cards">
         <div class="card"><b>${uids.size}</b><span>방문자 (기기 기준)</span></div>
         <div class="card"><b>${N.length}</b><span>이름 기록</span></div>
@@ -264,6 +270,7 @@ if (S && S.url && S.anonKey) {
       <div class="stat"><h3>시간대별 입장</h3>${bars(hourRows, N.length)}</div>
       <div class="stat"><h3>진입 전시장</h3>${bars(ven, N.length)}</div>
       <div class="stat"><h3>다른 전시장 방문</h3><table class="tbl"><tr><th>경로</th><th class="n">진입</th><th class="n">방문</th><th class="n">위치 꺼짐</th><th class="n">미확인</th></tr>${cross}</table></div>
+      <div class="stat"><h3>인스타그램 클릭</h3><table class="tbl"><tr><th>전시장</th><th>자리</th><th class="n">클릭</th><th class="n">클릭한 방문자</th></tr>${clickRows}</table></div>
       <div class="stat"><h3>언어</h3>${bars(count(N, n => LN[n.lang] || n.lang || '-'), N.length)}</div>
       <div class="stat"><h3>글꼴</h3>${bars(count(N, n => n.font || '-'), N.length)}</div>
       <div class="stat"><h3>후기 색</h3>${bars(count(M, m => CN[m.color] || m.color || '-'), M.length)}</div>`;
@@ -297,11 +304,18 @@ if (S && S.url && S.anonKey) {
     data.forEach(({ t, uid, data: d }) => rows.push([when(t), d.lat, d.lng, d.acc && Math.round(d.acc), d.sim, d.plan, d.x, d.y, d.note, d.ua, vid(uid)]));
     download(`muzuso_fieldlog_${stamp()}.csv`, rows);
   }
+  function csvClicks() {
+    if (!clicks.length) { alert('기록 없음'); return; }
+    const rows = [['시각', '전시장', '분류', '성함', '테스트', '방문자ID']];
+    [...clicks].sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(c => rows.push([when(c.t), c.plan, c.cat, c.name, c.test ? 'Y' : '', vid(c.uid)]));
+    download(`muzuso_clicks_${stamp()}.csv`, rows);
+  }
   $('#q').oninput = () => draw();
   $('#list').onclick = async e => {
     if (e.target.id === 'csvN') return csvNames();
     if (e.target.id === 'csvM') return csvMemos();
     if (e.target.id === 'csvF') return csvField();
+    if (e.target.id === 'csvC') return csvClicks();
     if (e.target.id === 'withTest') { withTest = e.target.checked; draw(); return; }
     const o = e.target.closest('[data-open]');
     if (o) { const id = o.dataset.open; opened.has(id) ? opened.delete(id) : opened.add(id); draw(); return; }

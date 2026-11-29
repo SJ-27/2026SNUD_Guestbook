@@ -110,7 +110,7 @@
     </g>
     <rect x="1418.28" y="136.4" width="211.24" height="326.08" fill="url(#f2PT4)"/>
     <path d="M1001.87,136.21v326.28h416.41V136.4S1001.87,140.09,1001.87,136.21Z" fill="url(#f2PL3)"/>
-    <rect x="1627.55" y="556.59" width="205.75" height="276.82" fill="url(#f2LN)" stroke="#121212" stroke-miterlimit="10" stroke-width="1.1"/></g>
+    <rect x="1627.55" y="556.59" width="205.75" height="276.82" fill="url(#f2LN)"/></g>
 <g id="territory-spatial" transform="matrix(0 -1 1 0 -97 1914)">
     <rect x="1628.76" y="136.33" width="213.96" height="326.08" fill="#fff"/>
     <rect x="1417.53" y="136.33" width="211.24" height="326.08" fill="#fff"/>

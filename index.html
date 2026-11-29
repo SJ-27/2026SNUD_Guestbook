@@ -214,6 +214,8 @@ body.sim #map .simpad{display:grid}
 #vtoast b{font-size:24px;font-weight:700;letter-spacing:0;white-space:nowrap}
 #vtoast small{font-size:14px;font-weight:500;white-space:nowrap}
 #vtoast.act.on{pointer-events:auto}
+#vtoast .yn{display:flex;gap:8px}
+#vtoast .yn button[data-no]{background:transparent;color:#fff}
 #vtoast button{margin-top:8px;height:38px;padding:0 16px;border:1.5px solid #fff;border-radius:0;background:#fff;color:#121212;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
 .fieldinfo{position:absolute;right:10px;top:10px;z-index:7;display:none;background:var(--test);color:var(--testink);border:1.5px solid var(--testd);font-size:11px;font-weight:700;padding:3px 7px;white-space:nowrap}
 body.test #map .fieldinfo{display:block}
@@ -444,25 +446,25 @@ const LANGS = {
   etc:{label:'Other', fonts:['Noto Sans','Noto Serif'], sample:'Name'},
 };
 const T = {
-  ko:{ok:'확인',hello:'환영합니다',bye:'안녕히 가십시오',cont:n=>`전시는 ${n}에서 계속됩니다`,routeTab:'통행로',askName:'성함을 입력해주세요',total:'누적 방문',today:'오늘 방문',day:n=>n>0?`${n}일차`:`전시 ${1-n}일 전`,ppl:n=>`${n}명`,
+  ko:{ok:'확인',nearQ:'전시장 안내로 이동할까요?',ynY:'예',ynN:'아니오',hello:'환영합니다',bye:'안녕히 가십시오',cont:n=>`전시는 ${n}에서 계속됩니다`,routeTab:'통행로',askName:'성함을 입력해주세요',total:'누적 방문',today:'오늘 방문',day:n=>n>0?`${n}일차`:`전시 ${1-n}일 전`,ppl:n=>`${n}명`,
       map:'전시장<br>둘러보기',memo:'후기<br>남기기',guest:'방명록<br>둘러보기',route:'통행로/<br>주차장',write:'방명록',preview:'배치 미리보기',look:'살펴보기',goTo:n=>{const c=n.charCodeAt(n.length-1)-44032,j=c>=0&&c<11172?c%28:0;return `${n}${j&&j!==8?'으로':'로'} 가기`;},drawing:'지도 그리는 중',find:'찾아오기',park:'근처 주차장',way:n=>`오시는 길<br>(${n})`,nmap:'네이버 지도',kmap:'카카오맵',gmap:'구글 지도',
       anon:'익명으로 남기기',editBtn:'수정',move:'옮기기',stick:'붙이기',cancel:'취소',next:'다음',save:'수정',yes:'네',no:'아니요',
       confirm:'이 성함이 맞나요?',welcome:n=>`환영합니다<br>${n}님`,revisit:'날짜가 지났습니다.<br>새 이름을 적을까요?',
       locT:'내 위치를 켤까요?',locB:'허용하면 도면에 내 위치가 표시되고, 허용하지 않으면 표시되지 않아요.',locY:'위치 켜기',locN:'안 할게요',locDenied:'이 사이트의 위치 권한이 거부되어 있어요. 브라우저의 사이트 설정에서 위치를 허용으로 바꾼 뒤 다시 눌러주세요.',
       outside:'전시장 밖이에요',soon:'지도 넣는 중',badName:'부적절한 성함입니다. 성함을 다시 입력해주세요.',gateAsk:'방명록은 전시장 근처에서만 쓸 수 있어요. 위치를 켜주세요.',gateOff:'위치를 켜야 방명록을 쓸 수 있어요',gateFar:'전시장 근처(20m 이내)에서만 방명록을 쓸 수 있어요',zone:n=>`${n} 구역`,entrance:'전시장 입구',locOff:'위치 꺼짐',locWait:'위치 확인 중',inOther:n=>`${n}에 있어요`,warn:'선택한 언어에 따라 폰트가 깨질 수 있어요',pc:'모바일 환경에서 이용해주세요'},
-  en:{ok:'OK',hello:'Welcome',bye:'Goodbye',cont:n=>`The exhibition continues at ${n}`,routeTab:'Walkway',askName:'Enter your name',total:'Visitors',today:'Today',day:n=>n>0?`Day ${n}`:`${1-n} day${1-n>1?'s':''} to go`,ppl:n=>`${n}`,
+  en:{ok:'OK',nearQ:'Open the exhibition guide?',ynY:'Yes',ynN:'No',hello:'Welcome',bye:'Goodbye',cont:n=>`The exhibition continues at ${n}`,routeTab:'Walkway',askName:'Enter your name',total:'Visitors',today:'Today',day:n=>n>0?`Day ${n}`:`${1-n} day${1-n>1?'s':''} to go`,ppl:n=>`${n}`,
       map:'Explore<br>the floor',memo:'Leave a<br>note',guest:'View<br>guestbook',route:'Walkway/<br>Parking',write:'Guest-<br>book',preview:'Preview layout',look:'View',goTo:n=>`Go to ${n}`,drawing:'Map in progress',find:'Getting<br>here',park:'Parking nearby',way:n=>`Getting here<br>(${n})`,nmap:'Naver Map',kmap:'KakaoMap',gmap:'Google Maps',
       anon:'Post anonymously',editBtn:'Edit',move:'Move',stick:'Stick',cancel:'Cancel',next:'Next',save:'Save',yes:'Yes',no:'No',
       confirm:'Is this your name?',welcome:n=>`Welcome,<br>${n}`,revisit:"It's a new day.<br>Sign the guestbook again?",
       locT:'Turn on location?',locB:"If you allow it, your position appears on the map. If not, it won't be shown.",locY:'Turn on',locN:'Not now',locDenied:'Location access is blocked for this site. Allow it in your browser’s site settings, then tap again.',
       outside:"You're outside the venue",soon:'Map in progress',badName:"This name isn't allowed. Please enter your name again.",gateAsk:'The guestbook can only be signed near the venue. Please turn on location.',gateOff:'Turn on location to sign the guestbook',gateFar:'You can sign only within 20m of the venue',zone:n=>`${n} zone`,entrance:'Entrance',locOff:'Location off',locWait:'Locating…',inOther:n=>`You're in ${n}`,warn:'Some fonts may not display every character',pc:'Please open this page on a mobile device'},
-  ja:{ok:'OK',hello:'ようこそ',bye:'ありがとうございました',cont:n=>`展示は${n}に続きます`,routeTab:'通路',askName:'お名前を入力してください',total:'累計来場',today:'本日来場',day:n=>n>0?`${n}日目`:`開幕まで${1-n}日`,ppl:n=>`${n}人`,
+  ja:{ok:'OK',nearQ:'展示ガイドに移動しますか？',ynY:'はい',ynN:'いいえ',hello:'ようこそ',bye:'ありがとうございました',cont:n=>`展示は${n}に続きます`,routeTab:'通路',askName:'お名前を入力してください',total:'累計来場',today:'本日来場',day:n=>n>0?`${n}日目`:`開幕まで${1-n}日`,ppl:n=>`${n}人`,
       map:'会場を<br>見る',memo:'感想を<br>書く',guest:'芳名録を<br>見る',route:'通路/<br>駐車場',write:'芳名録',preview:'配置プレビュー',look:'見る',goTo:n=>`${n}へ行く`,drawing:'地図作成中',find:'アクセス',park:'近くの駐車場',way:n=>`アクセス<br>(${n})`,nmap:'NAVERマップ',kmap:'カカオマップ',gmap:'Googleマップ',
       anon:'匿名で残す',editBtn:'編集',move:'移動',stick:'貼る',cancel:'キャンセル',next:'次へ',save:'保存',yes:'はい',no:'いいえ',
       confirm:'このお名前でよろしいですか？',welcome:n=>`ようこそ<br>${n}さん`,revisit:'日付が変わりました。<br>もう一度お名前を書きますか？',
       locT:'位置情報をオンにしますか？',locB:'許可すると地図に現在地が表示されます。許可しない場合は表示されません。',locY:'オンにする',locN:'しない',locDenied:'このサイトの位置情報がブロックされています。ブラウザのサイト設定で許可してから、もう一度押してください。',
       outside:'会場の外にいます',soon:'地図を準備中',badName:'不適切な名前です。名前をもう一度入力してください。',gateAsk:'芳名録は会場の近くでのみ記入できます。位置情報をオンにしてください。',gateOff:'記入するには位置情報をオンにしてください',gateFar:'会場から20m以内でのみ記入できます',zone:n=>`${n}エリア`,entrance:'入口',locOff:'位置情報オフ',locWait:'位置を確認中',inOther:n=>`${n}にいます`,warn:'言語によってはフォントが正しく表示されない場合があります',pc:'モバイル端末でご覧ください'},
-  zh:{ok:'确定',hello:'欢迎光临',bye:'再见',cont:n=>`展览在${n}继续`,routeTab:'通道',askName:'请输入你的名字',total:'累计参观',today:'今日参观',day:n=>n>0?`第${n}天`:`距开幕${1-n}天`,ppl:n=>`${n}人`,
+  zh:{ok:'确定',nearQ:'前往展览导览吗？',ynY:'是',ynN:'否',hello:'欢迎光临',bye:'再见',cont:n=>`展览在${n}继续`,routeTab:'通道',askName:'请输入你的名字',total:'累计参观',today:'今日参观',day:n=>n>0?`第${n}天`:`距开幕${1-n}天`,ppl:n=>`${n}人`,
       map:'参观<br>展厅',memo:'留下<br>感想',guest:'浏览<br>留言簿',route:'通道/<br>停车场',write:'留言簿',preview:'布局预览',look:'查看',goTo:n=>`前往${n}`,drawing:'地图绘制中',find:'交通指南',park:'附近停车场',way:n=>`交通<br>(${n})`,nmap:'Naver地图',kmap:'Kakao地图',gmap:'谷歌地图',
       anon:'匿名留言',editBtn:'编辑',move:'移动',stick:'贴上',cancel:'取消',next:'下一步',save:'保存',yes:'是',no:'否',
       confirm:'这个名字对吗？',welcome:n=>`欢迎光临<br>${n}`,revisit:'日期已变更。<br>要重新签名吗？',
@@ -1216,6 +1218,7 @@ function setFrame(src) {
 function openPost(i) {
   const b = (plan().booths || [])[i]; if (!b) return;
   const src = instaEmbed(b.insta); if (!src) return;
+  store.put('clicks', { plan: plan().name, cat: b.cat || '', name: b.name, ...(TEST ? { test: true } : {}) }).catch(() => {});
   $('#postWho').innerHTML = sx(esc(b.cat ? `${b.cat} ${b.name}` : b.name)); setFrame(src); go('post');
 }
 
@@ -1318,6 +1321,15 @@ function rawProject(f, pos) {
   if (!den) return null;
   const a = [(dw[0] * dz[0] + dw[1] * dz[1]) / den, (dw[1] * dz[0] - dw[0] * dz[1]) / den], q = [Q[0] - A[0], Q[1] - A[1]];
   return { x: x1 + a[0] * q[0] - a[1] * q[1], y: y1 + a[0] * q[1] + a[1] * q[0], mpp: Math.sqrt(den / (dw[0] ** 2 + dw[1] ** 2)) };
+}
+function geoLL(f, x, y) {
+  const g = f.geo; if (!g || !g.p1 || !g.p2) return null;
+  const [x1, y1, la1, ln1] = g.p1, [x2, y2, la2, ln2] = g.p2, cs = Math.cos(la1 * Math.PI / 180);
+  const L = (la, ln) => [ln * cs * 111320, -la * 110540], A = L(la1, ln1), B = L(la2, ln2);
+  const dz = [B[0] - A[0], B[1] - A[1]], dw = [x2 - x1, y2 - y1], den = dz[0] ** 2 + dz[1] ** 2;
+  const a = [(dw[0] * dz[0] + dw[1] * dz[1]) / den, (dw[1] * dz[0] - dw[0] * dz[1]) / den], n = a[0] ** 2 + a[1] ** 2, dx = x - x1, dy = y - y1;
+  const q = [(a[0] * dx + a[1] * dy) / n, (a[0] * dy - a[1] * dx) / n];
+  return { lat: -(A[1] + q[1]) / 110540, lng: (A[0] + q[0]) / (cs * 111320) };
 }
 function venueDist(pos) {
   let best = Infinity, any = false;
@@ -1435,10 +1447,28 @@ function venueState(pos) {
   return edge && st < 0 ? null : st;
 }
 $('#vtoast').addEventListener('click', e => {
-  const b = e.target.closest('[data-way]'); if (!b) return;
+  const b = e.target.closest('[data-way],[data-yes],[data-no]'); if (!b) return;
   $('#vtoast').classList.remove('on'); clearTimeout(vtTm);
+  if (b.dataset.no != null) return;
+  if (b.dataset.yes != null) { if (me) { mapMode = 'map'; floor = +b.dataset.yes; go('map'); } else go('write'); return; }
   if (cur === 'route') showPanel(null); else go('route');
 });
+const nearArm = {};
+function nearAsk(np) {
+  if (cur !== 'route') return;
+  if (np.sim) { if (!sim || !np.f || !np.f.geo) return; np = geoLL(np.f, sim.x, sim.y); if (!np) return; }
+  FLOORS.forEach((f, i) => {
+    const r = rawProject(f, np); if (!r) return;
+    const o = outline(f), d = Math.hypot(Math.max(o[0] - r.x, 0, r.x - o[2]), Math.max(o[1] - r.y, 0, r.y - o[3])) * r.mpp;
+    if (d > 60) nearArm[i] = true;
+    else if (d <= 30 && nearArm[i]) {
+      nearArm[i] = false;
+      const el = $('#vtoast');
+      el.innerHTML = `<b>${sx(esc(t('nearQ')))}</b><div class="yn"><button type="button" data-yes="${i}">${sx(esc(t('ynY')))}</button><button type="button" data-no>${sx(esc(t('ynN')))}</button></div>`;
+      el.classList.add('act', 'on'); clearTimeout(vtTm); vtTm = setTimeout(() => el.classList.remove('on'), 10000);
+    }
+  });
+}
 function venueToast(big, small, way) {
   const el = $('#vtoast'), wi = way ? 0 : -1;
   el.innerHTML = `<b>${sx(esc(big))}</b>${small ? `<small>${sx(esc(small))}</small>` : ''}${wi >= 0 ? `<button type="button" data-way="${wi}">${sx(esc(t('goTo')(way)))}</button>` : ''}`;
@@ -1448,6 +1478,7 @@ function venueToast(big, small, way) {
 function onFix(np) {
   if (!SIM) { const near = venueDist(np) <= 20; if (near) ls.set('gb_vpass', { t: Date.now() }); venueOK = near || passOK(); gateUI(); }
   track(np, 'gps');
+  nearAsk(np);
   const vs = venueState(np);
   if (vs !== null) {
     if (venueIn !== null && vs !== venueIn) {
