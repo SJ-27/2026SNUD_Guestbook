@@ -8,16 +8,16 @@
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:#e6e6e4;color:#121212;font:15px/1.5 system-ui,"Noto Sans KR",sans-serif}
+body{margin:0;background:#e6e6e4;color:#141414;font:15px/1.5 system-ui,"Noto Sans KR",sans-serif}
 main{max-width:900px;margin:0 auto;padding:20px 16px 60px}
 h1{font-size:22px;margin:0 0 16px}
 input,button{font:inherit}
 .login{display:grid;gap:10px;max-width:340px}
 .login input{height:46px;border:0;border-radius:10px;padding:0 14px}
-.btn{height:44px;border:0;border-radius:99px;background:#121212;color:#fff;font-weight:700;padding:0 18px;cursor:pointer}
-.btn.ghost{background:#fff;color:#121212}
+.btn{height:44px;border:0;border-radius:99px;background:#141414;color:#fff;font-weight:700;padding:0 18px;cursor:pointer}
+.btn.ghost{background:#fff;color:#141414}
 .tabs{display:flex;gap:8px;margin-bottom:14px;align-items:center}
-.tabs .btn.on{background:#121212;color:#fff}.tabs .btn:not(.on){background:#fff;color:#121212}
+.tabs .btn.on{background:#141414;color:#fff}.tabs .btn:not(.on){background:#fff;color:#141414}
 .tabs .sp{flex:1}
 .list{display:grid;gap:8px}
 .item{background:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start}
@@ -45,9 +45,9 @@ input,button{font:inherit}
 .set .tx small{display:block;color:#777;font-size:13px}
 .sw2{width:52px;height:30px;border-radius:99px;border:0;background:#ccc;position:relative;cursor:pointer;flex:none;transition:.2s}
 .sw2::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
-.sw2.on{background:#121212}.sw2.on::after{left:25px}
+.sw2.on{background:#141414}.sw2.on::after{left:25px}
 .sw2.t.on{background:#7cc8f5}
-.danger{height:36px;border:0;border-radius:99px;background:#121212;color:#fff;font-weight:700;padding:0 14px;cursor:pointer;flex:none}
+.danger{height:36px;border:0;border-radius:99px;background:#141414;color:#fff;font-weight:700;padding:0 14px;cursor:pointer;flex:none}
 .wipe{display:none;gap:8px;padding:0 0 12px;flex-wrap:wrap;align-items:center}
 .wipe.on{display:flex}
 .wipe input{height:40px;border:1px solid #ccc;border-radius:8px;padding:0 10px;font:inherit;flex:1;min-width:140px}
@@ -60,7 +60,7 @@ input,button{font:inherit}
 .card span{font-size:12px;color:#777}
 .bars{display:grid;gap:5px;font-size:13px}
 .bar{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center}
-.bar i{display:block;height:12px;background:#121212;border-radius:2px;min-width:1px}
+.bar i{display:block;height:12px;background:#141414;border-radius:2px;min-width:1px}
 .bar em{font-style:normal;text-align:right;color:#555}
 .tbl{width:100%;border-collapse:collapse;font-size:13px}
 .tbl th,.tbl td{text-align:left;padding:5px 6px;border-bottom:1px solid #eee}
@@ -111,7 +111,7 @@ $('#swDemo').onclick = () => flipSet('demoNames');
 $('#swTest').onclick = () => flipSet('testMode');
 $('#swMemo').onclick = () => flipSet('demoMemos');
 const VEN = (C.FLOORS || []).map(f => f.name);
-const COLORS = { pink:'#f9d9df', blue:'#d6e6f7', green:'#d8eedb', yellow:'#fbf1c4', white:'#ffffff', black:'#1c1c1c' };
+const COLORS = { pink:'#f9d9df', blue:'#d6e6f7', green:'#d8eedb', yellow:'#fbf1c4', white:'#ffffff', black:'#141414' };
 const S = C.SUPABASE;
 if (S && S.url && S.anonKey) {
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');

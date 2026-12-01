@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Nanum+Pen+Script&family=Gaegu:wght@700&family=Jua&family=Gowun+Batang:wght@700&family=Caveat:wght@600&family=Playfair+Display:ital,wght@1,600&family=Pacifico&family=Zen+Maru+Gothic:wght@700&family=Yomogi&family=Kaisei+Decol:wght@700&family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&family=Liu+Jian+Mao+Cao&family=Noto+Sans:wght@500&family=Noto+Serif:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#e6e6e4; --card:#f4f4f2; --ink:#121212; --sub:#8a8a86; --me:#2f7bf6;
+  --bg:#e6e6e4; --card:#f4f4f2; --ink:#141414; --sub:#8a8a86; --me:#2f7bf6;
   --pink:#f9d9df; --blue:#d6e6f7; --green:#d8eedb; --yellow:#fbf1c4;
   --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
   --nbw:min(92vw,380px,max(230px,calc((var(--H,100svh) - 390px) * .82)));
@@ -40,6 +40,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #globe svg{width:26px;height:26px}
 #locBtn{position:fixed;top:calc(12px + var(--safe-t));right:62px;z-index:15;width:44px;height:44px;border-radius:50%;display:none;place-items:center;opacity:.45;color:var(--ink)}
 #locBtn.show{display:grid}
+#exitBtn{position:fixed;top:calc(12px + var(--safe-t));right:110px;z-index:15;width:44px;height:44px;display:none;place-items:center;border-radius:0;background:#fff;color:#141414;border:1.5px solid #141414}
+#exitBtn svg{width:22px;height:22px}
+body.exit #exitBtn{display:grid}
+body.exit:not(.locshow) #exitBtn{right:62px}
 #locBtn.on{opacity:1;color:var(--me)}
 #locBtn svg{width:24px;height:24px}
 
@@ -61,7 +65,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .nb{position:relative;width:var(--nbw);aspect-ratio:.82;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.7,.2,1)}
 #home.entry .nb{transform:rotateX(24deg) translateY(-10px)}
 .page,.cover{position:absolute;inset:0;border-radius:6px 6px 10px 10px}
-.page{background:#fffdf8;box-shadow:0 18px 30px rgba(18,18,18,.16),0 2px 0 #ddd8cc,0 4px 0 #f6f3ec,0 6px 0 #ddd8cc;overflow:hidden}
+.page{background:#fffdf8;box-shadow:0 18px 30px rgba(20,20,20,.16),0 2px 0 #ddd8cc,0 4px 0 #f6f3ec,0 6px 0 #ddd8cc;overflow:hidden}
 .page::after{content:"";position:absolute;top:0;bottom:0;left:16px;border-left:1.5px solid #f0b8b8}
 .rings{position:absolute;top:-10px;left:6%;right:6%;height:26px;display:flex;justify-content:space-between;z-index:3;pointer-events:none}
 .rings.ringtop{z-index:10;transform:translateZ(2px)}
@@ -77,9 +81,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .face{position:absolute;inset:0;border-radius:6px 6px 10px 10px;overflow:hidden}
 .face canvas{display:block;width:100%;height:100%}
 .face.back{transform:rotateX(180deg)}
-.face b{position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,18,18,.02),rgba(18,18,18,.22));opacity:0}
-.undershade{position:absolute;inset:0;border-radius:6px 6px 10px 10px;background:linear-gradient(180deg,rgba(18,18,18,0) 0,rgba(18,18,18,.06) 14%,rgba(18,18,18,0) 50%);opacity:0}
-.cover{background:#121212;color:#f3f3f1;display:grid;place-items:center;padding:24px;text-align:center;font-size:24px;font-weight:700;line-height:1.25;transform-origin:50% 0;backface-visibility:hidden;transition:transform .9s cubic-bezier(.5,0,.2,1);box-shadow:0 18px 30px rgba(18,18,18,.2);z-index:2}
+.face b{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,20,20,.02),rgba(20,20,20,.22));opacity:0}
+.undershade{position:absolute;inset:0;border-radius:6px 6px 10px 10px;background:linear-gradient(180deg,rgba(20,20,20,0) 0,rgba(20,20,20,.06) 14%,rgba(20,20,20,0) 50%);opacity:0}
+.cover{background:#141414;color:#f3f3f1;display:grid;place-items:center;padding:24px;text-align:center;font-size:24px;font-weight:700;line-height:1.25;transform-origin:50% 0;backface-visibility:hidden;transition:transform .9s cubic-bezier(.5,0,.2,1);box-shadow:0 18px 30px rgba(20,20,20,.2);z-index:2}
 .nb.open .cover{transform:rotateX(176deg)}
 .cover .sym{width:56%;height:auto;max-height:86%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
 .welcome{position:absolute;inset:18% 16px 10%;display:grid;place-items:center;text-align:center;background:rgba(255,253,248,.94);font-size:20px;font-weight:700;line-height:1.5;opacity:0;transition:opacity .45s;pointer-events:none;z-index:4}
@@ -103,19 +107,25 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #home.entry .gate.show{display:block}
 .testin{display:none;margin:0 auto 10px;flex:none;font-size:13px;font-weight:700;padding:6px 14px;border-radius:99px;border:1.5px solid var(--testd);color:var(--testink);background:var(--test)}
 #home.entry .testin.show{display:block}
-.zonetoast{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);z-index:8;background:rgba(255,255,255,.6);color:#121212;padding:8px 16px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px}
+.zonetoast{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);z-index:8;background:rgba(255,255,255,.6);color:#141414;padding:8px 16px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px}
 .zonetoast b{font-size:16px;font-weight:700;letter-spacing:0}
 .zonetoast small{font-size:12px;font-weight:500}
 .zonetoast.on{opacity:1;transform:translate(-50%,0)}.okrow .go{width:100%}
 
 .circles{display:none;gap:8px;justify-content:center;width:100%;padding:0 14px 6px}
 #home.closed .circles{display:flex;animation:up .5s both}
+#home.closed .nb{cursor:pointer}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
-.circle{width:min(calc((100vw - 84px) / 4),86px);aspect-ratio:1;border-radius:50%;background:#fff;font-size:13px;font-weight:700;line-height:1.3;box-shadow:0 6px 16px rgba(18,18,18,.12)}
+.circle{flex:1;max-width:180px;height:60px;border-radius:0;background:#fff;color:#141414;border:1.5px solid #141414;font-size:14px;font-weight:700;line-height:1.3;box-shadow:none}
 .circle.dark{background:var(--ink);color:#fff}
-.circles2{display:none;gap:14px;justify-content:center;width:100%;padding:0 14px 6px}
+.circles2{display:none;gap:8px;justify-content:center;width:100%;padding:0 14px 6px}
 #home.start .circles2{display:flex;animation:up .5s both}
-.circles2 .circle{width:min(calc((100vw - 84px) / 3),104px);font-size:15px}
+.nb.noanim,.nb.noanim *{transition:none!important}
+#home.start .circles2{position:fixed;inset:0;z-index:5;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:0 24px}
+#home.start .circles2 .circle{flex:none;width:min(100%,340px);max-width:none;height:104px;font-size:22px;line-height:1.35}
+.stage3d,#home .stats{transition:opacity .4s}
+#home.start .stage3d,#home.start .stats{opacity:0;pointer-events:none}
+.circles2 .circle{font-size:15px}
 .tags{display:none;justify-content:flex-start;align-items:flex-end;gap:6px;padding:0 10px;margin-bottom:-8px;position:relative;z-index:0;flex:none}
 .tags button{padding-bottom:10px!important}
 #map #mapStage{z-index:1}
@@ -145,6 +155,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .tabs{flex:1;display:flex;gap:6px;justify-content:flex-end}
 .tabs button{height:44px;padding:0 14px;border-radius:99px;background:var(--card);font-weight:700;white-space:nowrap;font-size:15px}
 .tabs button.on{background:var(--ink);color:#fff}
+#map .top{flex-wrap:wrap;row-gap:10px}
+#ways .waytabs{display:flex;padding:0 16px 12px;gap:6px;flex:none}
+#ways .waytabs button{flex:1;padding:0 4px;font-size:12px;line-height:1.25;min-height:44px}
+#ways .waybody{flex:1;min-height:0;overflow:auto;padding:4px 16px 16px;display:flex;flex-direction:column}
+#ways .waybody.fit{overflow:hidden}
+#ways .waybody.fit .ritem{flex:none;display:flex;flex-direction:column;margin:0}
+#ways .waybody.fit .wayimg{flex:none;align-self:center}
+#ways .waybody.fit ol{font-size:14px;line-height:1.5;margin-bottom:10px}
+#ways .waybody h3{margin:0 0 12px;font-size:19px}
+#map .tabs{flex:0 0 calc(100% + 104px);order:3;margin-right:-104px;justify-content:stretch}
+#map .tabs:empty{display:none}
+#map .tabs button{flex:1;padding:0 6px}
 
 .stage{position:relative;flex:1;overflow:hidden;border-radius:18px;background:var(--card);touch-action:none}
 .layer{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -157,48 +179,64 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #mapLayer[data-zl="all"]:not(.pv) .svgbg #part{opacity:0}
 .svgbg #vwall *{stroke-width:calc(.843px * var(--k0,1))}
 .svgbg #vwall .f1s5{stroke-width:calc(.39px * var(--k0,1))}
+.svgbg #vwall[data-f="2"] *{stroke-width:calc(1.5px * var(--k0,1))}
+.icon svg,#locBtn svg,#globe svg,#zoneBar svg{stroke-width:1.7}
+.fab svg{stroke-width:2}
 .svgtop [id^="pillar-"] *,.svgtop #pillar path{stroke-width:calc(.843px * var(--k0,1))}
 .svgzone{z-index:2;mix-blend-mode:multiply}
 #mapLayer .desk[data-b],#mapLayer .bm[data-b],#mapLayer .ln{transition:opacity .6s}
-.ln{position:absolute;z-index:1;height:calc(.843px * var(--k0,1));margin-top:calc(-.4215px * var(--k0,1));background:#121212;transform-origin:0 50%;pointer-events:none}
+.ln{position:absolute;z-index:1;height:calc(1.5px * var(--k0,1));margin-top:calc(-.75px * var(--k0,1));background:#141414;transform-origin:0 50%;pointer-events:none}
 #mapLayer[data-zl="all"]:not(.pv) .ln{opacity:0}
 #mapLayer[data-zl="all"]:not(.pv) .desk[data-b],#mapLayer[data-zl="all"]:not(.pv) .bm[data-b]{opacity:0;pointer-events:none}
 #mapLayer.pv[data-zl="all"] #territory-all{opacity:0}
-#pvBtn{display:none;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:6;height:36px;padding:0 14px;border:1.5px solid #121212;border-radius:0;background:#fff;color:#121212;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
-#pvBtn.on{background:#121212;color:#fff}
+#pvBtn{display:none;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:6;height:32px;padding:0 10px;border:1.5px solid #141414;border-radius:0;background:#fff;color:#141414;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+#pvBtn.on{background:#141414;color:#fff}
 #map.pvok:not(.routing) #pvBtn{display:block}
+#zoneBar{display:none;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:6;gap:6px}
+#map.zbar:not(.routing) #zoneBar{display:flex}
+#map.zbar #pvBtn{bottom:52px}
+#zoneBar button{height:32px;min-width:32px;padding:0 10px;border:1.5px solid #141414;border-radius:0;background:#fff;color:#141414;font-size:12px;font-weight:700;white-space:nowrap;display:grid;place-items:center}
+#zoneBar button svg{width:18px;height:18px}
+#zoneBar button[hidden]{display:none}
+#evt{position:fixed;inset:0;z-index:45;display:none;background:#fff;padding:calc(16px + var(--safe-t)) 16px 16px;flex-direction:column;gap:12px}
+#evt.on{display:flex}
+#evt h3{margin:0;font-size:18px;flex:none}
+#evt .ev{flex:1 1 0;min-height:0;border:1.5px solid #141414;padding:12px 14px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+#evt .ev b{font-size:clamp(14px,4.2vw,17px);flex:none}
+#evt .ev p{margin:0;font-size:clamp(12px,3.6vw,14px);line-height:1.5;white-space:pre-line;overflow:hidden}
+#evt .go{flex:none;height:48px}
 .svgzone [id^="territory-"],.svgtop [id^="pillar-"]{opacity:0;transition:opacity 1s ease}
 [data-zl="all"] #territory-all,[data-zl="branding"] #territory-branding,[data-zl="branding"] #pillar-branding,[data-zl="graphic"] #territory-graphic,[data-zl="graphic"] #pillar-graphic,[data-zl="uiux"] #territory-uiux,[data-zl="uiux"] #pillar-uiux,[data-zl="product"] #territory-product,[data-zl="living"] #territory-living,[data-zl="mobility"] #territory-mobility,[data-zl="spatial"] #territory-spatial,[data-zl="media"] #territory-media{opacity:1}
 .layer .bg{position:absolute;pointer-events:none;-webkit-user-drag:none}
-.desk{position:absolute;z-index:1;background:#fff;box-shadow:inset 0 0 0 calc(1px * var(--k0,1)) #121212}
+.desk{position:absolute;z-index:1;background:#fff;box-shadow:inset 0 0 0 calc(1px * var(--inv,1)) #141414}
 .bm{position:absolute;width:0;height:0;z-index:3}
 .bm.near{z-index:5}
 .bm.mk{pointer-events:none}
 .bm .in{position:absolute;left:0;top:0;transform:scale(var(--inv,1)) rotate(var(--mr,0deg));transform-origin:0 0}
 .bm .in>span{position:absolute;left:0;top:0;transition:transform .3s;transform-origin:0 0}
 .bm.near .in>span{transform:scale(1.35)}
-.bub{position:absolute;left:0;bottom:40px;transform:translate(-50%,6px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;background:#fff;border:1px solid #121212;border-radius:10px;padding:10px 14px 8px;min-width:150px;max-width:220px;display:flex;flex-direction:column;gap:8px;color:#121212}
+.bub{position:absolute;left:0;bottom:40px;transform:translate(-50%,6px);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;background:#fff;border:1.2px solid #141414;border-radius:10px;padding:10px 14px 8px;min-width:150px;max-width:220px;display:flex;flex-direction:column;gap:8px;color:#141414}
 .bub b{font-size:15px;font-weight:600;line-height:1.3;white-space:normal;word-break:keep-all}
 .bub small{align-self:flex-end;font-size:11px;font-weight:500;text-decoration:underline;text-underline-offset:2px}
 .bub small .sx{text-decoration:underline;text-underline-offset:2px}
 .bm.near .bub,.bm.sel .bub{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .bm.sel{z-index:6}
 .bm.sel .in>span{transform:scale(1.35)}
-.bm.sel span>b{background:#121212;color:#fff}
+.bm.sel span>b{background:#141414;color:#fff}
 .bm.near{z-index:6}
-.bm i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#121212;box-shadow:0 0 0 1.5px #fff}
-.bm span>b{position:absolute;left:0;top:-22px;transform:translateX(-50%);font-size:10px;font-weight:500;white-space:nowrap;color:#121212;background:#fff;border:1px solid #121212;padding:1px 6px;letter-spacing:0}
-.bm.near span>b{background:#121212;color:#fff}
+.bm i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#141414;box-shadow:0 0 0 1.5px #fff}
+.bm span>b{position:absolute;left:0;top:-22px;transform:translateX(-50%);font-size:10px;font-weight:500;white-space:nowrap;color:#141414;background:#fff;border:1px solid #141414;padding:1px 6px;letter-spacing:0}
+.bm.near span>b{background:#141414;color:#fff}
 .zn{position:absolute;pointer-events:none;z-index:2;transition:background-color .4s}
 .soon{position:absolute;inset:0;z-index:8;display:none;place-items:center;background:var(--card);font-weight:700;font-size:17px;color:var(--sub)}
 #map.soonon .soon{display:grid}
-#mini{position:absolute;top:10px;left:10px;width:130px;z-index:6;background:rgba(255,255,255,.92);border-radius:8px;box-shadow:0 2px 8px rgba(18,18,18,.15);opacity:0;transition:opacity .4s;pointer-events:none}
+#mini{position:absolute;top:10px;left:10px;width:130px;z-index:6;background:rgba(255,255,255,.92);border-radius:8px;box-shadow:0 2px 8px rgba(20,20,20,.15);opacity:0;transition:opacity .4s;pointer-events:none}
 #mini.show{opacity:1}
 .entmark{position:absolute;width:0;height:0;z-index:4;pointer-events:none}
 .rotwrap{position:absolute;inset:0;transform-origin:50% 78%;transition:transform .3s linear}
 .entmark .in{position:absolute;left:0;top:0;transform:scale(var(--inv,1)) rotate(var(--mr,0deg));transform-origin:0 0}
-.entmark i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#121212;box-shadow:0 0 0 2px #fff}
-.entmark b{position:absolute;left:0;top:-26px;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap;color:#121212;background:#fff;border:1px solid #121212;border-radius:99px;padding:1px 7px;letter-spacing:0}
+.entmark i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#141414;box-shadow:0 0 0 2px #fff}
+.entmark b{position:absolute;left:0;top:-26px;transform:translateX(-50%);font-size:11px;font-weight:700;white-space:nowrap;color:#141414;background:#fff;border:1px solid #141414;border-radius:99px;padding:1px 7px;letter-spacing:0}
 .medot{position:absolute;width:0;height:0;z-index:5;pointer-events:none}
 .medot .in{position:absolute;left:0;top:0;transform:scale(var(--inv,1)) rotate(var(--mr,0deg));transform-origin:0 0}
 .medot .hd{position:absolute;left:-9px;top:-9px;width:18px;height:18px;transform-origin:9px 9px;scale:1.26}
@@ -209,14 +247,16 @@ body.sim #map .simpad{display:grid}
 .simpad button:active{background:var(--testd)}
 :root{--test:#a9dcfb;--testd:#7cc8f5;--testink:#0b3a5c}
 .testbar{position:absolute;left:12px;bottom:12px;z-index:7;display:none;gap:6px;flex-wrap:wrap;max-width:calc(100% - 190px)}
-#vtoast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.96);z-index:45;background:#121212;color:#fff;padding:18px 26px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;width:max-content;max-width:92vw}
+#vtoast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.96);z-index:45;background:#141414;color:#fff;padding:18px 26px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;width:max-content;max-width:92vw}
 #vtoast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #vtoast b{font-size:24px;font-weight:700;letter-spacing:0;white-space:nowrap}
 #vtoast small{font-size:14px;font-weight:500;white-space:nowrap}
 #vtoast.act.on{pointer-events:auto}
+#vtoast.ask{width:min(86vw,340px)}
+#vtoast.ask b{white-space:normal;font-size:19px;line-height:1.4;word-break:keep-all}
 #vtoast .yn{display:flex;gap:8px}
 #vtoast .yn button[data-no]{background:transparent;color:#fff}
-#vtoast button{margin-top:8px;height:38px;padding:0 16px;border:1.5px solid #fff;border-radius:0;background:#fff;color:#121212;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+#vtoast button{margin-top:8px;height:38px;padding:0 16px;border:1.5px solid #fff;border-radius:0;background:#fff;color:#141414;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
 .fieldinfo{position:absolute;right:10px;top:10px;z-index:7;display:none;background:var(--test);color:var(--testink);border:1.5px solid var(--testd);font-size:11px;font-weight:700;padding:3px 7px;white-space:nowrap}
 body.test #map .fieldinfo{display:block}
 body.test #map .testbar{display:flex}
@@ -236,52 +276,52 @@ body.test #map .testbar{display:flex}
 #memo .stage{background:#d4d4d1}
 #map .stage{background:#fff}
 .wb{background:#fcfcfb;border:12px solid #bfc1c3;border-radius:8px;box-shadow:inset 0 0 0 1px #e3e3e3}
-.poster{position:absolute;z-index:0;background:#ccc;box-shadow:0 6px 14px rgba(18,18,18,.18)}
+.poster{position:absolute;z-index:0;background:#ccc;box-shadow:0 6px 14px rgba(20,20,20,.18)}
 .poster img{position:absolute;inset:0}
-.mag{position:absolute;border-radius:50%;z-index:2;pointer-events:none;box-shadow:1.5px 2.5px 3px rgba(18,18,18,.28),0 0 1px rgba(18,18,18,.3),inset -1px -1.5px 2px rgba(18,18,18,.18)}
+.mag{position:absolute;border-radius:50%;z-index:2;pointer-events:none;box-shadow:1.5px 2.5px 3px rgba(20,20,20,.28),0 0 1px rgba(20,20,20,.3),inset -1px -1.5px 2px rgba(20,20,20,.18)}
 .mag.black{background:radial-gradient(circle at 46% 44%,#3a3a3a 0,#262626 62%,#0e0e0e 100%)}
 .mag.white{background:radial-gradient(circle at 46% 44%,#fdfdfd 0,#f1f1f1 62%,#cfcfcf 100%)}
 .mag.red{background:radial-gradient(circle at 46% 44%,#ec4529 0,#e03a22 62%,#b52a16 100%)}
 .mag.blue{background:radial-gradient(circle at 46% 44%,#3b7be0 0,#2e6cd3 62%,#1f4b9e 100%)}
 .mag.green{background:radial-gradient(circle at 46% 44%,#35a85c 0,#2b9550 62%,#1d6d39 100%)}
-.mag.white i{background:#fff;box-shadow:0 0 1px rgba(18,18,18,.08)}
+.mag.white i{background:#fff;box-shadow:0 0 1px rgba(20,20,20,.08)}
 .mag i{position:absolute;border-radius:50%;background:rgba(255,255,255,.75);filter:blur(.3px)}
 .poster img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
-.memo{position:absolute;width:76px;height:76px;padding:10px 6px 4px;display:flex;flex-direction:column;box-shadow:0 3px 7px rgba(18,18,18,.14);font-size:calc(7.5px * var(--s,1));line-height:1.3;white-space:pre-wrap;word-break:break-word;overflow:hidden}
-.memo::before{content:"";position:absolute;top:0;left:50%;width:26px;height:8px;margin-left:-13px;background:rgba(255,255,255,.6);box-shadow:0 1px 2px rgba(18,18,18,.08)}
+.memo{position:absolute;width:76px;height:76px;padding:10px 6px 4px;display:flex;flex-direction:column;box-shadow:0 3px 7px rgba(20,20,20,.14);font-size:calc(7.5px * var(--s,1));line-height:1.3;white-space:pre-wrap;word-break:break-word;overflow:hidden}
+.memo::before{content:"";position:absolute;top:0;left:50%;width:26px;height:8px;margin-left:-13px;background:rgba(255,255,255,.6);box-shadow:0 1px 2px rgba(20,20,20,.08)}
 .memo p{margin:0;flex:1;overflow:hidden}
 .memo small{font-size:calc(6.5px * var(--s,1));opacity:.6;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .memo.placing{outline:2px dashed var(--ink);outline-offset:4px}
-.pad{position:absolute;width:76px;height:76px;box-shadow:2px 2px 0 rgba(18,18,18,.06),4px 4px 0 rgba(18,18,18,.05),0 3px 6px rgba(18,18,18,.14)}
+.pad{position:absolute;width:76px;height:76px;box-shadow:2px 2px 0 rgba(20,20,20,.06),4px 4px 0 rgba(20,20,20,.05),0 3px 6px rgba(20,20,20,.14)}
 .c-pink{background:var(--pink)}.c-blue{background:var(--blue)}.c-green{background:var(--green)}.c-yellow{background:var(--yellow)}
 .c-white{background:#fff repeating-linear-gradient(transparent 0 19px,#e2e2e2 19px 20px);background-position:0 14px;border:1px solid #ddd}
 .memo.c-white{background-image:repeating-linear-gradient(transparent 0 9px,#e2e2e2 9px 10px);background-position:0 9px}
 #memoView .memo.c-white{background-image:repeating-linear-gradient(transparent 0 29px,#e2e2e2 29px 30px);background-position:0 30px}
-.c-black{background:#121212;color:#f3f3f3}
+.c-black{background:#141414;color:#f3f3f3}
 .c-black::before{background:#c9a75a;opacity:.85}
-.fab{position:absolute;right:26px;bottom:calc(28px + var(--safe-b));width:68px;height:68px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(18,18,18,.22)}
+.fab{position:absolute;right:26px;bottom:calc(28px + var(--safe-b));width:68px;height:68px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(20,20,20,.22)}
 .fab svg{width:30px;height:30px}
 .placebar{position:absolute;left:16px;right:16px;bottom:calc(24px + var(--safe-b));display:none;gap:10px}
 .placebar button{flex:1}
 #memo.placing .placebar{display:flex}
 #memo.placing .fab{display:none}
 
-#memoView{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:rgba(18,18,18,.45);padding:24px}
+#memoView{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:rgba(20,20,20,.45);padding:24px}
 #memoView.on{display:flex}
 #memoView .memo{position:relative;left:auto!important;top:auto!important;width:min(78vw,320px);height:min(78vw,320px);padding:34px 22px 16px;font-size:calc(24px * var(--s,1));transform:none!important}
 #memoView .memo::before{width:80px;height:22px;margin-left:-40px}
 #memoView .memo small{font-size:calc(18px * var(--s,1))}
 #memoView .row{width:min(78vw,320px)}
-#posterView{position:fixed;inset:0;z-index:36;display:none;place-items:center;background:rgba(18,18,18,.6);padding:20px}
+#posterView{position:fixed;inset:0;z-index:36;display:none;place-items:center;background:rgba(20,20,20,.6);padding:20px}
 #posterView.on{display:grid}
-#posterView img{display:block;max-width:100%;max-height:calc(100svh - 60px);box-shadow:0 10px 30px rgba(18,18,18,.35)}
-.sheet{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;background:rgba(18,18,18,.35)}
+#posterView img{display:block;max-width:100%;max-height:calc(100svh - 60px);box-shadow:0 10px 30px rgba(20,20,20,.35)}
+.sheet{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;background:rgba(20,20,20,.35)}
 .sheet.on{display:flex}
 .sheet .in{width:100%;background:var(--bg);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + var(--safe-b));display:flex;flex-direction:column;gap:14px}
 .count{font-size:13px;color:var(--sub);text-align:right;margin:-8px 2px 0}
 .sheet textarea{width:100%;height:140px;border:0;border-radius:4px;padding:14px;font-size:calc(18px * var(--s,1));line-height:1.3;resize:none;outline:none}
 .swatches{display:flex;gap:12px;justify-content:center}
-.swatches button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(18,18,18,.12)}
+.swatches button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(20,20,20,.12)}
 .swatches button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
 .check{display:flex;align-items:center;gap:10px;font-size:15px;justify-content:center}
 .check input{width:22px;height:22px;accent-color:var(--ink)}
@@ -291,7 +331,7 @@ body.test #map .testbar{display:flex}
 .langlist button{height:52px;border-radius:14px;background:var(--card);font-size:17px;font-weight:700}
 .langlist button.on{background:var(--ink);color:#fff}
 .note{font-size:13px;color:var(--sub);text-align:center;margin:0}
-#dlg{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(18,18,18,.4);padding:24px}
+#dlg{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(20,20,20,.4);padding:24px}
 #dlg.on{display:grid}
 #dlg .box{width:min(100%,360px);background:var(--bg);border-radius:22px;padding:22px 18px 18px;display:flex;flex-direction:column;gap:16px;text-align:center}
 #dlg h3{margin:0;font-size:19px;line-height:1.4}
@@ -301,31 +341,31 @@ body.test #map .testbar{display:flex}
 
 #pc{position:fixed;inset:0;z-index:99;background:var(--bg);display:none;place-items:center;text-align:center;font-size:20px;font-weight:700;padding:24px}
 #pc.on{display:grid}
-:root{--bg:#fff;--card:#fff;--ink:#121212;--sub:#121212;--line:1.5px solid #121212}
+:root{--bg:#fff;--card:#fff;--ink:#141414;--sub:#141414;--line:1.5px solid #141414}
 body,#home,#pc,#post{background:#fff}
-.icon,.ghost,.badge,#globe,#locBtn,.fontrow button,.langs button,.tabs button,.langlist button,.tags button,.plink{border-radius:0;background:#fff;color:#121212;border:var(--line);box-shadow:none;opacity:1}
-.go{border-radius:0;background:#121212;color:#fff;border:var(--line);box-shadow:none}
-.fontrow button.on,.langs button.on,.tabs button.on,.langlist button.on,.tags button.on,#locBtn.on{background:#121212;color:#fff;box-shadow:none}
+.icon,.ghost,.badge,#globe,#locBtn,.fontrow button,.langs button,.tabs button,.langlist button,.tags button,.plink{border-radius:0;background:#fff;color:#141414;border:var(--line);box-shadow:none;opacity:1}
+.go{border-radius:0;background:#141414;color:#fff;border:var(--line);box-shadow:none}
+.fontrow button.on,.langs button.on,.tabs button.on,.langlist button.on,.tags button.on,#locBtn.on{background:#141414;color:#fff;box-shadow:none}
 #locBtn.on svg circle{fill:#fff}
 .badge{height:40px}
 .stage{border-radius:0;border:var(--line);background:#fff}
 #memo .stage{background:#fff}
 #mini{border-radius:0;border:var(--line);box-shadow:none;background:#fff}
-#scalebar{position:absolute;right:10px;bottom:10px;z-index:5;height:4px;border:1px solid #121212;border-top:0;pointer-events:none}
-#scalebar b{position:absolute;right:0;bottom:5px;font-size:9px;font-weight:500;color:#121212;letter-spacing:0;white-space:nowrap}
+#scalebar{position:absolute;right:10px;bottom:10px;z-index:5;height:4px;border:1px solid #141414;border-top:0;pointer-events:none}
+#scalebar b{position:absolute;right:0;bottom:5px;font-size:9px;font-weight:500;color:#141414;letter-spacing:0;white-space:nowrap}
 #map.soonon #scalebar{display:none}
 #dlg .box{border-radius:0;background:#fff;border:var(--line);box-shadow:none}
-#dlg p,.note,.stats>span,.count,.gate{color:#121212}
+#dlg p,.note,.stats>span,.count,.gate{color:#141414}
 #dlg input{border:var(--line);border-radius:0}
 .sheet .in{border-radius:0;background:#fff;border-top:var(--line)}
 .sheet textarea{border:var(--line)}
 .fab{border-radius:0;box-shadow:none;border:1.5px solid #fff;outline:var(--line)}
 .swatches button{border-radius:0;border:var(--line)}
-.swatches button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #121212}
+.swatches button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #141414}
 .testin,.testbar button,.simpad button{border-radius:0;border:1.5px solid var(--testd)}
 .entmark b,.medot em{border-radius:0}
 #post iframe{border-radius:0;border:var(--line)}
-.soon{background:#fff;color:#121212}
+.soon{background:#fff;color:#141414}
 @media (prefers-reduced-motion:reduce){.nb,.cover{transition-duration:.01s}}
 </style>
 </head>
@@ -335,7 +375,7 @@ body,#home,#pc,#post{background:#fff}
 <div id="vtoast"></div>
 
 <button id="locBtn" aria-label="Location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4" fill="currentColor" stroke="none"/></svg></button>
-<button id="globe" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z"/></svg></button>
+<button id="exitBtn" aria-label="Exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/></svg></button><button id="globe" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 3.8 5.8 3.8 9s-1.2 6.2-3.8 9c-2.6-2.8-3.8-5.8-3.8-9S9.4 5.8 12 3z"/></svg></button>
 
 <section class="view" id="home">
   <div class="headrow">
@@ -360,13 +400,11 @@ body,#home,#pc,#post{background:#fff}
   <button class="gate" id="gate"></button><button class="testin" id="testIn">테스트 입장</button>
   <div class="okrow"><button class="go" id="okBtn" disabled></button></div>
   <div class="circles2">
-    <button class="circle" data-to="write" data-t="write"></button>
-    <button class="circle dark" data-to="route" data-panel="way0" data-t="find"></button>
+    <button class="circle" data-to="ways" data-t="route"></button>
+    <button class="circle dark" data-to="write" data-t="write"></button>
   </div>
   <div class="circles">
-    <button class="circle" data-to="guest" data-t="guest"></button>
     <button class="circle dark" data-to="map" data-t="map"></button>
-    <button class="circle dark" data-to="route" data-t="route"></button>
     <button class="circle" data-to="memo" data-t="memo"></button>
   </div>
   <div class="pager">
@@ -382,7 +420,7 @@ body,#home,#pc,#post{background:#fff}
     <div class="tabs" id="floorTabs"></div>
   </div>
   <div class="tags" id="tags"></div>
-  <div class="stage" id="mapStage"><div class="rpanel" id="rpanel"></div><div class="zonetoast" id="zoneToast"></div><button type="button" id="pvBtn" data-t="preview"></button><div class="soon" id="soon"></div><div class="rotwrap" id="mapRot"><div class="layer" id="mapLayer"></div></div><canvas id="mini"></canvas><div id="scalebar"><b></b></div><div class="fieldinfo" id="fieldinfo"></div><div class="testbar"><button data-tl="real">실제 위치</button><button data-tl="sim">여기서 시작</button><button data-fl="rec">위치 기록</button></div><div class="simpad"><span></span><button data-m="f">▲</button><span></span><button data-m="l">⟲</button><span></span><button data-m="r">⟳</button><span></span><button data-m="b">▼</button><span></span></div></div>
+  <div class="stage" id="mapStage"><div class="rpanel" id="rpanel"></div><div class="zonetoast" id="zoneToast"></div><button type="button" id="pvBtn" data-t="preview"></button><div id="zoneBar"><button type="button" id="zcyc" data-t="zcyc"></button><button type="button" id="zrot" aria-label="reset rotation"><svg viewBox="0 0 24 24"><path d="M12 3l4 9h-8z" fill="currentColor"/><path d="M12 21l-4-9h8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button><button type="button" id="zevt" data-t="evt"></button></div><div class="soon" id="soon"></div><div class="rotwrap" id="mapRot"><div class="layer" id="mapLayer"></div></div><canvas id="mini"></canvas><div id="scalebar"><b></b></div><div class="fieldinfo" id="fieldinfo"></div><div class="testbar"><button data-tl="real">실제 위치</button><button data-tl="sim">여기서 시작</button><button data-fl="rec">위치 기록</button></div><div class="simpad"><span></span><button data-m="f">▲</button><span></span><button data-m="l">⟲</button><span></span><button data-m="r">⟳</button><span></span><button data-m="b">▼</button><span></span></div></div>
 </section>
 
 <div id="post">
@@ -392,6 +430,14 @@ body,#home,#pc,#post{background:#fff}
   </div>
   <iframe id="postFrame" allow="encrypted-media"></iframe>
 </div>
+
+<section class="view" id="ways">
+  <div class="top">
+    <button class="icon" data-back aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  </div>
+  <div class="tabs waytabs" id="wayTabs"></div>
+  <div class="waybody" id="wayBody"></div>
+</section>
 
 <section class="view" id="memo">
   <div class="top">
@@ -424,6 +470,7 @@ body,#home,#pc,#post{background:#fff}
 <div id="posterView"></div>
 <div id="memoView"><div id="mvCard"></div><div class="row" id="mvBtns"><button class="ghost" id="mvMove" data-t="move"></button><button class="go" id="mvEdit" data-t="editBtn"></button></div></div>
 <div id="dlg"><div class="box" id="dlgBox"></div></div>
+<div id="evt"></div>
 
 <script src="config.js"></script>
 <script>
@@ -446,32 +493,32 @@ const LANGS = {
   etc:{label:'Other', fonts:['Noto Sans','Noto Serif'], sample:'Name'},
 };
 const T = {
-  ko:{ok:'확인',nearQ:'전시장 안내로 이동할까요?',ynY:'예',ynN:'아니오',hello:'환영합니다',bye:'안녕히 가십시오',cont:n=>`전시는 ${n}에서 계속됩니다`,routeTab:'통행로',askName:'성함을 입력해주세요',total:'누적 방문',today:'오늘 방문',day:n=>n>0?`${n}일차`:`전시 ${1-n}일 전`,ppl:n=>`${n}명`,
-      map:'전시장<br>둘러보기',memo:'후기<br>남기기',guest:'방명록<br>둘러보기',route:'통행로/<br>주차장',write:'방명록',preview:'배치 미리보기',look:'살펴보기',goTo:n=>{const c=n.charCodeAt(n.length-1)-44032,j=c>=0&&c<11172?c%28:0;return `${n}${j&&j!==8?'으로':'로'} 가기`;},drawing:'지도 그리는 중',find:'찾아오기',park:'근처 주차장',way:n=>`오시는 길<br>(${n})`,nmap:'네이버 지도',kmap:'카카오맵',gmap:'구글 지도',
+  ko:{ok:'확인',zcyc:'구역 이동',evt:'이벤트 소개',close:'닫기',wideQ:'전시장이 넓습니다. 위치 안내 기능을 켤까요?',narrow:'전시장이 좁아 위치가 정확하지 않을 수 있습니다.',nearQ:'전시장 안내로 이동할까요?',ynY:'예',ynN:'아니오',hello:'환영합니다',bye:'안녕히 가십시오',cont:n=>`전시는 ${n}에서 계속됩니다`,routeTab:'통행로',walkTab:'오가는 길',askName:'성함을 입력해주세요',total:'누적 방문',today:'오늘 방문',day:n=>n>0?`${n}일차`:`전시 ${1-n}일 전`,ppl:n=>`${n}명`,
+      map:'전시 지도/<br>도슨트',memo:'후기<br>남기기',guest:'방명록<br>둘러보기',route:'오시는 길/<br>주차장',write:'전시 입장',preview:'배치 미리보기',look:'살펴보기',goTo:n=>{const c=n.charCodeAt(n.length-1)-44032,j=c>=0&&c<11172?c%28:0;return `${n}${j&&j!==8?'으로':'로'} 가기`;},drawing:'지도 그리는 중',find:'찾아오기',park:'근처 주차장',way:n=>`오시는 길<br>(${n})`,nmap:'네이버 지도',kmap:'카카오맵',gmap:'구글 지도',
       anon:'익명으로 남기기',editBtn:'수정',move:'옮기기',stick:'붙이기',cancel:'취소',next:'다음',save:'수정',yes:'네',no:'아니요',
       confirm:'이 성함이 맞나요?',welcome:n=>`환영합니다<br>${n}님`,revisit:'날짜가 지났습니다.<br>새 이름을 적을까요?',
       locT:'내 위치를 켤까요?',locB:'허용하면 도면에 내 위치가 표시되고, 허용하지 않으면 표시되지 않아요.',locY:'위치 켜기',locN:'안 할게요',locDenied:'이 사이트의 위치 권한이 거부되어 있어요. 브라우저의 사이트 설정에서 위치를 허용으로 바꾼 뒤 다시 눌러주세요.',
-      outside:'전시장 밖이에요',soon:'지도 넣는 중',badName:'부적절한 성함입니다. 성함을 다시 입력해주세요.',gateAsk:'방명록은 전시장 근처에서만 쓸 수 있어요. 위치를 켜주세요.',gateOff:'위치를 켜야 방명록을 쓸 수 있어요',gateFar:'전시장 근처(20m 이내)에서만 방명록을 쓸 수 있어요',zone:n=>`${n} 구역`,entrance:'전시장 입구',locOff:'위치 꺼짐',locWait:'위치 확인 중',inOther:n=>`${n}에 있어요`,warn:'선택한 언어에 따라 폰트가 깨질 수 있어요',pc:'모바일 환경에서 이용해주세요'},
-  en:{ok:'OK',nearQ:'Open the exhibition guide?',ynY:'Yes',ynN:'No',hello:'Welcome',bye:'Goodbye',cont:n=>`The exhibition continues at ${n}`,routeTab:'Walkway',askName:'Enter your name',total:'Visitors',today:'Today',day:n=>n>0?`Day ${n}`:`${1-n} day${1-n>1?'s':''} to go`,ppl:n=>`${n}`,
-      map:'Explore<br>the floor',memo:'Leave a<br>note',guest:'View<br>guestbook',route:'Walkway/<br>Parking',write:'Guest-<br>book',preview:'Preview layout',look:'View',goTo:n=>`Go to ${n}`,drawing:'Map in progress',find:'Getting<br>here',park:'Parking nearby',way:n=>`Getting here<br>(${n})`,nmap:'Naver Map',kmap:'KakaoMap',gmap:'Google Maps',
+      outside:'전시장 밖이에요',soon:'지도 넣는 중',badName:'부적절한 성함입니다. 성함을 다시 입력해주세요.',gateAsk:'전시장 근처에서만 입장할 수 있어요. 위치를 켜주세요.',gateOff:'위치를 켜야 입장할 수 있어요',gateFar:'전시장 근처(50m 이내)에서만 입장할 수 있어요',zone:n=>`${n} 구역`,entrance:'전시장 입구',locOff:'위치 꺼짐',locWait:'위치 확인 중',inOther:n=>`${n}에 있어요`,warn:'선택한 언어에 따라 폰트가 깨질 수 있어요',pc:'모바일 환경에서 이용해주세요'},
+  en:{ok:'OK',zcyc:'Next zone',evt:'Events',close:'Close',wideQ:'The venue is large. Turn on location guide?',narrow:'The venue is small, so your location may be inaccurate.',nearQ:'Open the exhibition guide?',ynY:'Yes',ynN:'No',hello:'Welcome',bye:'Goodbye',cont:n=>`The exhibition continues at ${n}`,routeTab:'Walkway',walkTab:'Between venues',askName:'Enter your name',total:'Visitors',today:'Today',day:n=>n>0?`Day ${n}`:`${1-n} day${1-n>1?'s':''} to go`,ppl:n=>`${n}`,
+      map:'Map/<br>Docent',memo:'Leave a<br>note',guest:'View<br>guestbook',route:'Getting here/<br>Parking',write:'Enter',preview:'Preview layout',look:'View',goTo:n=>`Go to ${n}`,drawing:'Map in progress',find:'Getting<br>here',park:'Parking nearby',way:n=>`Getting here<br>(${n})`,nmap:'Naver Map',kmap:'KakaoMap',gmap:'Google Maps',
       anon:'Post anonymously',editBtn:'Edit',move:'Move',stick:'Stick',cancel:'Cancel',next:'Next',save:'Save',yes:'Yes',no:'No',
       confirm:'Is this your name?',welcome:n=>`Welcome,<br>${n}`,revisit:"It's a new day.<br>Sign the guestbook again?",
       locT:'Turn on location?',locB:"If you allow it, your position appears on the map. If not, it won't be shown.",locY:'Turn on',locN:'Not now',locDenied:'Location access is blocked for this site. Allow it in your browser’s site settings, then tap again.',
-      outside:"You're outside the venue",soon:'Map in progress',badName:"This name isn't allowed. Please enter your name again.",gateAsk:'The guestbook can only be signed near the venue. Please turn on location.',gateOff:'Turn on location to sign the guestbook',gateFar:'You can sign only within 20m of the venue',zone:n=>`${n} zone`,entrance:'Entrance',locOff:'Location off',locWait:'Locating…',inOther:n=>`You're in ${n}`,warn:'Some fonts may not display every character',pc:'Please open this page on a mobile device'},
-  ja:{ok:'OK',nearQ:'展示ガイドに移動しますか？',ynY:'はい',ynN:'いいえ',hello:'ようこそ',bye:'ありがとうございました',cont:n=>`展示は${n}に続きます`,routeTab:'通路',askName:'お名前を入力してください',total:'累計来場',today:'本日来場',day:n=>n>0?`${n}日目`:`開幕まで${1-n}日`,ppl:n=>`${n}人`,
-      map:'会場を<br>見る',memo:'感想を<br>書く',guest:'芳名録を<br>見る',route:'通路/<br>駐車場',write:'芳名録',preview:'配置プレビュー',look:'見る',goTo:n=>`${n}へ行く`,drawing:'地図作成中',find:'アクセス',park:'近くの駐車場',way:n=>`アクセス<br>(${n})`,nmap:'NAVERマップ',kmap:'カカオマップ',gmap:'Googleマップ',
+      outside:"You're outside the venue",soon:'Map in progress',badName:"This name isn't allowed. Please enter your name again.",gateAsk:'You can enter only near the venue. Please turn on location.',gateOff:'Turn on location to enter',gateFar:'You can enter only within 50m of the venue',zone:n=>`${n} zone`,entrance:'Entrance',locOff:'Location off',locWait:'Locating…',inOther:n=>`You're in ${n}`,warn:'Some fonts may not display every character',pc:'Please open this page on a mobile device'},
+  ja:{ok:'OK',zcyc:'エリア移動',evt:'イベント紹介',close:'閉じる',wideQ:'会場は広いです。位置案内をオンにしますか？',narrow:'会場が狭いため、位置が正確でない場合があります。',nearQ:'展示ガイドに移動しますか？',ynY:'はい',ynN:'いいえ',hello:'ようこそ',bye:'ありがとうございました',cont:n=>`展示は${n}に続きます`,routeTab:'通路',walkTab:'会場間の道',askName:'お名前を入力してください',total:'累計来場',today:'本日来場',day:n=>n>0?`${n}日目`:`開幕まで${1-n}日`,ppl:n=>`${n}人`,
+      map:'展示マップ/<br>ドーセント',memo:'感想を<br>書く',guest:'芳名録を<br>見る',route:'アクセス/<br>駐車場',write:'入場',preview:'配置プレビュー',look:'見る',goTo:n=>`${n}へ行く`,drawing:'地図作成中',find:'アクセス',park:'近くの駐車場',way:n=>`アクセス<br>(${n})`,nmap:'NAVERマップ',kmap:'カカオマップ',gmap:'Googleマップ',
       anon:'匿名で残す',editBtn:'編集',move:'移動',stick:'貼る',cancel:'キャンセル',next:'次へ',save:'保存',yes:'はい',no:'いいえ',
       confirm:'このお名前でよろしいですか？',welcome:n=>`ようこそ<br>${n}さん`,revisit:'日付が変わりました。<br>もう一度お名前を書きますか？',
       locT:'位置情報をオンにしますか？',locB:'許可すると地図に現在地が表示されます。許可しない場合は表示されません。',locY:'オンにする',locN:'しない',locDenied:'このサイトの位置情報がブロックされています。ブラウザのサイト設定で許可してから、もう一度押してください。',
-      outside:'会場の外にいます',soon:'地図を準備中',badName:'不適切な名前です。名前をもう一度入力してください。',gateAsk:'芳名録は会場の近くでのみ記入できます。位置情報をオンにしてください。',gateOff:'記入するには位置情報をオンにしてください',gateFar:'会場から20m以内でのみ記入できます',zone:n=>`${n}エリア`,entrance:'入口',locOff:'位置情報オフ',locWait:'位置を確認中',inOther:n=>`${n}にいます`,warn:'言語によってはフォントが正しく表示されない場合があります',pc:'モバイル端末でご覧ください'},
-  zh:{ok:'确定',nearQ:'前往展览导览吗？',ynY:'是',ynN:'否',hello:'欢迎光临',bye:'再见',cont:n=>`展览在${n}继续`,routeTab:'通道',askName:'请输入你的名字',total:'累计参观',today:'今日参观',day:n=>n>0?`第${n}天`:`距开幕${1-n}天`,ppl:n=>`${n}人`,
-      map:'参观<br>展厅',memo:'留下<br>感想',guest:'浏览<br>留言簿',route:'通道/<br>停车场',write:'留言簿',preview:'布局预览',look:'查看',goTo:n=>`前往${n}`,drawing:'地图绘制中',find:'交通指南',park:'附近停车场',way:n=>`交通<br>(${n})`,nmap:'Naver地图',kmap:'Kakao地图',gmap:'谷歌地图',
+      outside:'会場の外にいます',soon:'地図を準備中',badName:'不適切な名前です。名前をもう一度入力してください。',gateAsk:'会場の近くでのみ入場できます。位置情報をオンにしてください。',gateOff:'入場するには位置情報をオンにしてください',gateFar:'会場から50m以内でのみ入場できます',zone:n=>`${n}エリア`,entrance:'入口',locOff:'位置情報オフ',locWait:'位置を確認中',inOther:n=>`${n}にいます`,warn:'言語によってはフォントが正しく表示されない場合があります',pc:'モバイル端末でご覧ください'},
+  zh:{ok:'确定',zcyc:'切换区域',evt:'活动介绍',close:'关闭',wideQ:'展厅较大，要开启位置导览吗？',narrow:'展厅较小，位置可能不准确。',nearQ:'前往展览导览吗？',ynY:'是',ynN:'否',hello:'欢迎光临',bye:'再见',cont:n=>`展览在${n}继续`,routeTab:'通道',walkTab:'场馆间路线',askName:'请输入你的名字',total:'累计参观',today:'今日参观',day:n=>n>0?`第${n}天`:`距开幕${1-n}天`,ppl:n=>`${n}人`,
+      map:'展览地图/<br>导览',memo:'留下<br>感想',guest:'浏览<br>留言簿',route:'交通/<br>停车场',write:'入场',preview:'布局预览',look:'查看',goTo:n=>`前往${n}`,drawing:'地图绘制中',find:'交通指南',park:'附近停车场',way:n=>`交通<br>(${n})`,nmap:'Naver地图',kmap:'Kakao地图',gmap:'谷歌地图',
       anon:'匿名留言',editBtn:'编辑',move:'移动',stick:'贴上',cancel:'取消',next:'下一步',save:'保存',yes:'是',no:'否',
       confirm:'这个名字对吗？',welcome:n=>`欢迎光临<br>${n}`,revisit:'日期已变更。<br>要重新签名吗？',
       locT:'要开启定位吗？',locB:'允许后会在地图上显示你的位置，不允许则不显示。',locY:'开启定位',locN:'暂不',locDenied:'此网站的定位权限已被拒绝。请在浏览器的网站设置中允许定位后再试。',
-      outside:'你在展厅外',soon:'地图准备中',badName:'名称不当，请重新输入。',gateAsk:'留言簿仅可在展厅附近签名，请开启定位。',gateOff:'请开启定位后签名',gateFar:'仅可在展厅20米范围内签名',zone:n=>`${n}区`,entrance:'入口',locOff:'定位已关闭',locWait:'正在定位',inOther:n=>`你在${n}`,warn:'根据所选语言，字体可能无法正常显示',pc:'请在手机上浏览'},
+      outside:'你在展厅外',soon:'地图准备中',badName:'名称不当，请重新输入。',gateAsk:'仅可在展厅附近入场，请开启定位。',gateOff:'请开启定位后入场',gateFar:'仅可在展厅50米范围内入场',zone:n=>`${n}区`,entrance:'入口',locOff:'定位已关闭',locWait:'正在定位',inOther:n=>`你在${n}`,warn:'根据所选语言，字体可能无法正常显示',pc:'请在手机上浏览'},
 };
-const COLORS = { pink:'#f9d9df', blue:'#d6e6f7', green:'#d8eedb', yellow:'#fbf1c4', white:'#ffffff', black:'#121212' };
+const COLORS = { pink:'#f9d9df', blue:'#d6e6f7', green:'#d8eedb', yellow:'#fbf1c4', white:'#ffffff', black:'#141414' };
 
 const $ = s => document.querySelector(s);
 const sx = h => `<span class="sx">${h}</span>`;
@@ -610,24 +657,29 @@ const store = (() => {
 })();
 
 const go = h => { location.hash = h; };
-let pendingPanel = null;
+let pendingPanel = null, entryTried = false;
 let cur = null;
 function route() {
   const h = location.hash.slice(1);
-  const v = !me ? ({ route:'route', write:'entry' }[h] || 'start') : ({ guest:'guest', map:'map', route:'route', post:'post', memo:'memo' }[h] || 'home');
+  const v = !me ? ({ ways:'ways', write:'entry' }[h] || 'start') : ({ guest:'guest', map:'map', ways:'ways', post:'post', memo:'memo', start:'start' }[h] || 'home');
   const homeLike = v === 'entry' || v === 'home' || v === 'guest' || v === 'start';
   const mapLike = v === 'map' || v === 'post' || v === 'route';
   $('#home').classList.toggle('on', homeLike);
   $('#map').classList.toggle('on', mapLike);
   $('#memo').classList.toggle('on', v === 'memo');
+  $('#ways').classList.toggle('on', v === 'ways');
+  document.body.classList.toggle('exit', v === 'home' || v === 'ways');
+  if (v === 'ways' && cur !== 'ways') { if (pendingPanel) wayKey = pendingPanel; drawWays(); }
   $('#post').classList.toggle('on', v === 'post');
   if (v !== 'post' && $('#postFrame').getAttribute('src')) setFrame('');
+  const fromStart = cur === 'start' && v === 'home';
   if (homeLike) setHome(v);
+  if (fromStart) { const nb = $('#nb'); clearTimeout(setHome.ft); nb.classList.add('noanim', 'open'); nb.getBoundingClientRect(); requestAnimationFrame(() => nb.classList.remove('noanim')); setHome.ft = setTimeout(() => { if ($('#home').classList.contains('closed')) nb.classList.remove('open'); }, 700); }
   if (mapLike && cur !== 'post' && v !== 'post') openMap(v === 'route' ? 'route' : 'map');
   if (!mapLike && v !== 'entry') { if (tracking()) startGeo(); else stopGeo(); }
-  if (v === 'entry' && cur !== 'entry') Promise.resolve(askLocOnce()).then(() => setTimeout(() => {
+  if (v === 'entry' && cur !== 'entry') { entryTried = false; gateUI(); setTimeout(() => {
     const n = $('#nameIn'); if (cur === 'entry' && n && !n.value.trim() && !$('#dlg').classList.contains('on')) promptName();
-  }, 900));
+  }, 900); }
   if (v === 'memo' && cur !== 'memo') requestAnimationFrame(() => memoIntro());
   if (v !== 'memo') cancelPlace();
   cur = v;
@@ -694,7 +746,7 @@ async function pageCanvas(list) {
   const L = 24, R = W - 18, top = H * .2, rh = (H * .72) / PER_PAGE;
   c.strokeStyle = '#c9d6e3'; c.lineWidth = 1;
   for (let i = 1; i <= PER_PAGE; i++) { const y = Math.round(top + rh * i) - .5; c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); }
-  c.fillStyle = '#121212'; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#141414'; c.textBaseline = 'alphabetic';
   list.forEach((n, i) => {
     const fam = ff(n.font), fs = fitSize(n.name, fam, R - L);
     c.font = `${fs}px ${fam}`;
@@ -727,10 +779,10 @@ function bindInput(inp) {
     const v = clip(inp.value); if (v !== inp.value) inp.value = v;
     const d = detectLang(v);
     if (d && !langPicked && d !== lang) { lang = d; font = LANGS[d].fonts[0]; paintStatic(); inp.placeholder = LANGS[lang].sample; }
-    $('#okBtn').disabled = !inp.value.trim() || !venueOK; gateUI();
+    $('#okBtn').disabled = !inp.value.trim(); gateUI();
     drawFonts(); styleInput();
   };
-  inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) askName(); };
+  inp.onkeydown = e => { if (e.key === 'Enter' && inp.value.trim()) $('#okBtn').click(); };
   inp.onclick = () => promptName();
 }
 function drawFonts() {
@@ -742,7 +794,19 @@ function drawFonts() {
 $('#langs').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; setLang(b.dataset.l); font = LANGS[lang].fonts[0]; drawFonts(); styleInput(); };
 const fontChips = (txt, sel, l = lang) => LANGS[l].fonts.map(f => `<button class="${f===sel?'on':''}" data-f="${esc(f)}" style="font-family:${esc(ff(f))}">${esc(txt)}</button>`).join('');
 $('#fonts').onclick = e => { const b = e.target.closest('button'); if (!b) return; font = b.dataset.f; drawFonts(); styleInput(); };
-$('#okBtn').onclick = () => askName();
+$('#okBtn').onclick = async () => {
+  if (venueOK) return askName();
+  entryTried = true; gateUI();
+  if (ls.get('gb_loc') !== 'on') {
+    if (await geoDenied()) { dialog(`<h3>${sx(esc(t('locT')))}</h3><p>${esc(t('locDenied'))}</p>`, [{ label: t('ok'), primary: true }]); return; }
+    const i = await dialog(`<h3>${sx(esc(t('locT')))}</h3><p>${esc(t('gateAsk'))}</p>`, [{ label: t('locN') }, { label: t('locY'), primary: true }]);
+    ls.set('gb_loc_asked', true);
+    if (i !== 1) { ls.set('gb_loc', 'off'); paintLoc(); gateUI(); return; }
+    ls.set('gb_loc', 'on'); paintLoc();
+  }
+  startGeo(); gateUI();
+};
+const enterIfReady = () => { if (venueOK && entryTried && cur === 'entry' && !writing) { entryTried = false; askName(); } };
 
 const enterTo = (inp, box) => { inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); const b = box.querySelector('.row .go'); b && b.click(); } }); };
 function promptName() {
@@ -848,7 +912,7 @@ function setHome(v) {
   $('#badge').classList.toggle('ready', state === 'closed');
   if (state === 'browse') pg = pageCount() - 1;
   setBadge(); drawFonts(); drawPage(); drawStats();
-  $('#okBtn').disabled = !($('#nameIn') && $('#nameIn').value.trim()) || !venueOK; gateUI();
+  $('#okBtn').disabled = !($('#nameIn') && $('#nameIn').value.trim()); gateUI();
 }
 let flipping = false;
 function holes(W) {
@@ -914,6 +978,8 @@ async function flip(d) {
 }
 $('#prevPg').onclick = () => flip(-1);
 $('#nextPg').onclick = () => flip(1);
+$('#exitBtn').onclick = () => go('start');
+$('#nb').addEventListener('click', () => { const h = $('#home'); if (h.classList.contains('closed') && h.classList.contains('on') && me && !writing) go('guest'); });
 addEventListener('keydown', e => {
   if (!$('#home').classList.contains('browse') || !$('#home').classList.contains('on')) return;
   if (e.key === 'ArrowLeft') flip(-1); if (e.key === 'ArrowRight') flip(1);
@@ -962,7 +1028,7 @@ store.watchDoc('settings', 'site', d => {
 
 function PanZoom(stage, layer, o) {
   let k = 1, tx = 0, ty = 0, minK = 1, vw = 0, vh = 0;
-  const pts = new Map(); let moved = 0, downT = null, pinch = null, lastTap = 0, drag = false;
+  const pts = new Map(), raw = new Map(); let moved = 0, downT = null, pinch = null, lastTap = 0, drag = false;
   const maxK = () => o.max(minK);
   function measure() {
     vw = stage.clientWidth; vh = stage.clientHeight;
@@ -1008,6 +1074,12 @@ function PanZoom(stage, layer, o) {
       k = Math.max(minK, nk); tx = vw / 2 - X * k; ty = vh / 2 - Y * k; clamp(); apply();
       clearTimeout(api.tt); api.tt = setTimeout(() => { layer.style.transition = ''; }, ms + 20);
     },
+    place(X, Y, sx, sy) { layer.style.transition = ''; tx = sx - X * k; ty = sy - Y * k; apply(); },
+    show(nk, X, Y, sx, sy, ms = 450) {
+      layer.style.transition = `transform ${ms}ms cubic-bezier(.45,0,.2,1)`;
+      k = Math.min(maxK(), Math.max(minK, nk)); tx = sx - X * k; ty = sy - Y * k; clamp(); apply();
+      clearTimeout(api.tt); api.tt = setTimeout(() => { layer.style.transition = ''; }, ms + 20);
+    },
     zoomTo(nk, cx, cy) {
       layer.style.transition = 'transform .45s cubic-bezier(.2,.8,.2,1)';
       zoomAt(Math.max(nk, minK * 2), cx, cy);
@@ -1015,23 +1087,28 @@ function PanZoom(stage, layer, o) {
     },
   };
   const loc0 = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  const loc = e => { const p = loc0(e), R = (o.rot ? o.rot() : 0) * Math.PI / 180; if (!R) return p;
+  const pre = p => { const R = (o.rot ? o.rot() : 0) * Math.PI / 180; if (!R) return p;
     const cx = vw * .5, cy = vh * .78, dx = p[0] - cx, dy = p[1] - cy;
     return [cx + dx * Math.cos(R) - dy * Math.sin(R), cy + dx * Math.sin(R) + dy * Math.cos(R)]; };
+  const loc = e => pre(loc0(e));
   stage.addEventListener('pointerdown', e => {
     if (e.target.closest('button.fab,.placebar,#mini,.simpad,.testbar')) return;
-    pts.set(e.pointerId, loc(e));
+    pts.set(e.pointerId, loc(e)); raw.set(e.pointerId, loc0(e));
     if (pts.size === 1) {
       moved = 0; drag = false; downT = e.target;
       if (o.grab && o.grab(downT)) drag = true;
     } else {
       if (drag) { drag = false; o.onDrop && o.onDrop(); }
-      if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0]-b[0], a[1]-b[1]) || 1, k }; moved = 99; o.onUser && o.onUser(); }
+      if (pts.size === 2) {
+        const [a, b] = [...raw.values()], c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q = pre(c);
+        pinch = { d: Math.hypot(a[0]-b[0], a[1]-b[1]) || 1, k, ang: Math.atan2(b[1]-a[1], b[0]-a[0]), r0: o.rot ? o.rot() : 0, on: false, X: (q[0] - tx) / k, Y: (q[1] - ty) / k };
+        moved = 99; o.onUser && o.onUser();
+      }
     }
   });
   stage.addEventListener('pointermove', e => {
     if (!pts.has(e.pointerId)) return;
-    const p = pts.get(e.pointerId), c = loc(e); pts.set(e.pointerId, c);
+    const p = pts.get(e.pointerId), c = loc(e); pts.set(e.pointerId, c); raw.set(e.pointerId, loc0(e));
     const dx = c[0] - p[0], dy = c[1] - p[1];
     if (pts.size === 1) {
       moved += Math.abs(dx) + Math.abs(dy);
@@ -1039,14 +1116,21 @@ function PanZoom(stage, layer, o) {
       if (drag) o.onDrag(dx / k, dy / k);
       else { tx += dx; ty += dy; clamp(); apply(); }
     } else if (pts.size === 2 && pinch) {
-      const [a, b] = [...pts.values()];
-      zoomAt(pinch.k * Math.hypot(a[0]-b[0], a[1]-b[1]) / pinch.d, (a[0]+b[0]) / 2, (a[1]+b[1]) / 2);
+      const [a, b] = [...raw.values()], cc = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (o.canRot && o.canRot()) {
+        let da = (Math.atan2(b[1]-a[1], b[0]-a[0]) - pinch.ang) * 180 / Math.PI; da = ((da % 360) + 540) % 360 - 180;
+        if (!pinch.on && Math.abs(da) > 12) { pinch.on = true; pinch.ang = Math.atan2(b[1]-a[1], b[0]-a[0]); pinch.r0 = o.rot(); da = 0; }
+        if (pinch.on) o.setRot(pinch.r0 - da);
+      }
+      k = Math.min(maxK(), Math.max(minK, pinch.k * Math.hypot(a[0]-b[0], a[1]-b[1]) / pinch.d));
+      const q = pre(cc); tx = q[0] - pinch.X * k; ty = q[1] - pinch.Y * k; clamp(); apply();
     }
   });
   const up = e => {
     if (!pts.has(e.pointerId)) return;
     const p = pts.get(e.pointerId); pts.delete(e.pointerId);
-    if (pts.size < 2) pinch = null;
+    raw.delete(e.pointerId);
+    if (pts.size < 2) { if (pinch && pinch.on && o.rotEnd) o.rotEnd(); pinch = null; }
     if (pts.size) return;
     if (drag) { drag = false; o.onDrop && o.onDrop(); return; }
     if (moved < 8) {
@@ -1062,7 +1146,8 @@ function PanZoom(stage, layer, o) {
 }
 
 let mapMode = 'map', floor = 0;
-const plans = () => mapMode === 'route' ? [ROUTE] : FLOORS;
+const plans = () => mapMode === 'route' ? [ROUTE] : ROUTE.image ? [...FLOORS, ROUTE] : FLOORS;
+const tabName = f => f === ROUTE ? t('walkTab') : f.name;
 const plan = () => plans()[floor] || plans()[0];
 const outline = f => f.outline || [0, 0, f.w, f.h];
 const inWorld = (f, x, y) => { const O = world(f); return x >= -O.ox && x <= O.w - O.ox && y >= -O.oy && y <= O.h - O.oy; };
@@ -1072,24 +1157,41 @@ const mapLayer = $('#mapLayer'), mini = $('#mini');
 let view = { k: 1, tx: 0, ty: 0, vw: 0, vh: 0 };
 const mapPZ = PanZoom($('#mapStage'), mapLayer, {
   w: () => world(plan()).w, h: () => world(plan()).h,
+  fit: () => { const f = plan(), O = world(f), side = Math.abs(Math.round((dotHid(f) ? rotOf(f) : f.rot || 0) / 90)) % 2 === 1; return side ? [O.h, O.w] : [O.w, O.h]; },
   max: m => Math.max(m, plan().maxK || m * 4),
   init: (m, vw, vh) => {
     const f = plan(), O = world(f), st = f.start || { x: f.w / 2, y: f.h / 2, k: m * 3 };
+    if (f.starts) return { k: m, x: (vw - O.w * m) / 2, y: (vh - O.h * m) / 2 };
+    if (f.focus) {
+      const [x0, y0, x1, y1] = f.focus, r = dotHid(f) ? rotOf(f) : f.rot || 0, side = Math.abs(Math.round(r / 90)) % 2 === 1;
+      const bw = side ? y1 - y0 : x1 - x0, bh = side ? x1 - x0 : y1 - y0, kk = Math.max(m, Math.min(vw / (bw * 1.06), vh / (bh * 1.06)));
+      const q = r * Math.PI / 180, ox = vw * .5, oy = vh * .78, dx = vw * .5 - ox, dy = vh * .5 - oy;
+      const px = ox + dx * Math.cos(q) - dy * Math.sin(q), py = oy + dx * Math.sin(q) + dy * Math.cos(q);
+      return { k: kk, x: px - (O.ox + (x0 + x1) / 2) * kk, y: py - (O.oy + (y0 + y1) / 2) * kk };
+    }
     const k = Math.max(m, st.k || m);
     const e = f.entrance;
-    const q = (f.rot || 0) * Math.PI / 180, ox = vw * .5, oy = vh * .78;
+    const q = (dotHid(f) ? rotOf(f) : f.rot || 0) * Math.PI / 180, ox = vw * .5, oy = vh * .78;
     const scr = ([px, py]) => { const dx = px - ox, dy = py - oy; return [ox + dx * Math.cos(q) - dy * Math.sin(q), oy + dx * Math.sin(q) + dy * Math.cos(q)]; };
     const at = f.startAt || [.2, .8];
     if (e) { const [sx, sy] = scr([vw * at[0], vh * at[1]]); return { k, x: sx - (O.ox + e[0]) * k, y: sy - (O.oy + e[1]) * k }; }
     const [sx, sy] = scr([vw / 2, vh / 2]); return { k, x: sx - (O.ox + st.x) * k, y: sy - (O.oy + st.y) * k };
   },
-  onChange: (k, tx, ty, vw, vh) => { view = { k, tx, ty, vw, vh }; drawMini(); drawScale(); },
-  onUser: () => { guiding = false; },
+  onChange: (k, tx, ty, vw, vh) => { view = { k, tx, ty, vw, vh }; drawMini(); drawScale(); if (userView) { clearTimeout(viewTm); viewTm = setTimeout(checkView, 180); } },
+  onUser: () => { guiding = false; userView = true; if (tour) endTour(); },
   rot: () => curRot,
+  canRot: () => { const f = plan(); return !!(f && f.dotToggle && dotHid(f)); },
+  setRot: d => { $('#mapRot').style.transition = 'none'; rotGoal = null; curRot = d; const f = plan(); manRot[f.name] = ((d % 360) + 360) % 360; paintRot(); },
+  rotEnd: () => { requestAnimationFrame(() => { $('#mapRot').style.transition = ''; }); },
   slack: (vw, vh) => [vw * .5, vh * .8],
-  onTap: el => {
-    const b = el.closest && el.closest('[data-b]');
-    if (mapLayer.classList.contains('pv')) {
+  onTap: (el, p) => {
+    const b = el.closest && el.closest('[data-b]'), f = plan();
+    if (!b && f && f.tapZones && dotHid(f) && p) {
+      const O = world(f), z = zoneAt(f, (p[0] - view.tx) / view.k - O.ox, (p[1] - view.ty) / view.k - O.oy);
+      if (z !== manZone) { manZone = z; drawDot(); }
+      return !!z;
+    }
+    if (mapLayer.classList.contains('pv') || dotHid(f)) {
       const g = b ? +b.dataset.b : -1, cur = mapLayer.querySelector('.bm.sel');
       if (b && cur && +cur.dataset.b === g && cur.querySelector('.bub')) { openPost(g); return true; }
       selBooth(cur && +cur.dataset.b === g ? -1 : g);
@@ -1108,15 +1210,16 @@ function boothHTML(b, i, O, desks) {
 }
 function drawFloor() {
   const P = plans();
-  $('#floorTabs').innerHTML = P.length > 1 ? P.map((f, i) => `<button class="${i===floor?'on':''}" data-i="${i}">${sx(esc(f.name))}</button>`).join('') : '';
+  $('#floorTabs').innerHTML = P.length > 1 ? P.map((f, i) => `<button class="${i===floor?'on':''}" data-i="${i}">${sx(esc(tabName(f)))}</button>`).join('') : '';
   const f = plan(); if (!f) return;
+  drawZoneBar(f);
   mapLayer.style.setProperty('--k0', 1 / ((f.start && f.start.k) || 1));
   const O = world(f);
   const box = `left:${O.ox}px;top:${O.oy}px;width:${f.w}px;height:${f.h}px`;
   const o = outline(f);
   const isSvg = f.image && /\.svg($|\?)/.test(f.image);
   const bg = isSvg ? `<div class="bg svgbg" style="${box}"></div>` : f.image ? `<img class="bg" src="${esc(f.image)}" alt="" style="${box}">`
-    : `<svg class="bg" style="${box}" viewBox="0 0 ${f.w} ${f.h}"><rect x="${o[0]+4}" y="${o[1]+4}" width="${o[2]-o[0]-8}" height="${o[3]-o[1]-8}" fill="#fff" stroke="#121212" stroke-width="8"/></svg>`;
+    : `<svg class="bg" style="${box}" viewBox="0 0 ${f.w} ${f.h}"><rect x="${o[0]+4}" y="${o[1]+4}" width="${o[2]-o[0]-8}" height="${o[3]-o[1]-8}" fill="#fff" stroke="#141414" stroke-width="8"/></svg>`;
   mapLayer.innerHTML = bg + (f.booths || []).map((b, i) =>
     boothHTML(b, i, O, !!f.desks)).join('') + (f.lines || []).map(([x1, y1, x2, y2]) => `<div class="ln" style="left:${O.ox + x1}px;top:${O.oy + y1}px;width:${Math.hypot(x2 - x1, y2 - y1)}px;transform:rotate(${Math.atan2(y2 - y1, x2 - x1)}rad)"></div>`).join('') + (isSvg ? `<div class="bg svgzone" style="${box}"></div>` : '') + (f.marks || []).map(m => `<div class="desk" style="left:${O.ox + m.x}px;top:${O.oy + m.y}px;width:${m.w}px;height:${m.h}px"></div><div class="bm mk" style="left:${O.ox + m.x + m.w / 2}px;top:${O.oy + m.y + m.h / 2}px"><div class="in"><span><i></i><b>${sx(esc(m.name))}</b></span></div></div>`).join('') + (isSvg ? `<div class="bg svgtop" style="${box}"></div>` : '') +
     (f.zones || []).map(z => `<div class="zn" data-z="${esc(z.name || '')}" style="left:${O.ox + z.rect[0]}px;top:${O.oy + z.rect[1]}px;width:${z.rect[2] - z.rect[0]}px;height:${z.rect[3] - z.rect[1]}px"></div>`).join('') +
@@ -1131,20 +1234,109 @@ function drawFloor() {
     const sv = b.querySelector('svg'); if (sv) [...sv.children].forEach(e => { if (!/^pillar/.test(e.id) && !/^(defs|style)$/i.test(e.tagName)) e.remove(); });
   });
   dotEl = null; wallsOf(f);
-  mapPZ.reset(); curZone = undefined; layZone = null; drawDot(); drawMini();
+  rotSnap = true; setMapRot(dotHid(f) ? rotOf(f) : f.rot || 0, true);
+  mapPZ.reset();
+  if (f.focus && view.k) mapLayer.style.setProperty('--k0', 1 / view.k); curZone = undefined; layZone = null; userView = false; drawDot(); drawMini(); paintLoc();
+  if (f.dotAsk && dotHid(f)) setTimeout(() => { if (plan() === f && onMapView()) askDot(f); }, 600);
 }
-$('#floorTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; floor = +b.dataset.i; dotShown = false; drawFloor(); if (SIM && geoWatch === 'sim') simStart(); };
+$('#floorTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; floor = +b.dataset.i; dotShown = false; routeRot = null; routeMoved = false; manZone = null; clearTimeout(tour); tour = 0; drawFloor(); if (SIM && geoWatch === 'sim') simStart(); };
 const miniCache = new Map();
 function selBooth(g) { mapLayer.querySelectorAll('.bm').forEach(e => e.classList.toggle('sel', +e.dataset.b === g)); }
+const dotVis = f => !(f && f.dotToggle) || !!(ls.get('gb_dot') || {})[f.name];
+const setDot = (f, v) => { const d = ls.get('gb_dot') || {}; d[f.name] = !!v; ls.set('gb_dot', d); };
+const dotHid = f => !!(f && f.dotToggle && !dotVis(f));
+const zoneMan = f => dotHid(f) || !!tour;
+const manRot = {}, baseRot = f => dotHid(f) ? f.rotOff ?? (f.rot || 0) : f.rot || 0, rotOf = f => manRot[f.name] ?? baseRot(f);
+const zoneNames = f => f.zoneOrder || [...new Set((f.zones || []).map(z => z.name).filter(Boolean))];
+function drawZoneBar(f) {
+  const on = !!(f && f.dotToggle), hid = dotHid(f);
+  $('#map').classList.toggle('zbar', on);
+  $('#zcyc').hidden = !on || !hid; $('#zrot').hidden = !on || !hid; $('#zevt').hidden = !(f && f.events);
+}
+let viewTm = 0, userView = false, tour = 0;
+function viewZone(f) {
+  if (!view.vw) return null;
+  const O = world(f), q = curRot * Math.PI / 180, ox = view.vw * .5, oy = view.vh * .78, n = {}, N = 9 * 15;
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 15; j++) {
+    const sx = (i + .5) / 9 * view.vw - ox, sy = (j + .5) / 15 * view.vh - oy;
+    const px = ox + sx * Math.cos(q) - sy * Math.sin(q), py = oy + sx * Math.sin(q) + sy * Math.cos(q);
+    const z = zoneAt(f, (px - view.tx) / view.k - O.ox, (py - view.ty) / view.k - O.oy); if (z) n[z] = (n[z] || 0) + 1;
+  }
+  const best = Object.keys(n).sort((a, b) => n[b] - n[a])[0];
+  if (manZone && (n[manZone] || 0) / N >= .25 && (!best || n[best] - n[manZone] < N * .1)) return manZone;
+  return best && n[best] / N >= .35 ? best : null;
+}
+function checkView() {
+  const f = plan(); if (!f || !f.viewZones || !dotHid(f) || !onMapView()) return;
+  const z = viewZone(f); if (z !== manZone) { manZone = z; drawDot(); }
+}
+function showZone(f, z, ms) {
+  const r = f.zones.filter(q => q.name === z).map(q => q.rect); if (!r.length) return;
+  const O = world(f), x0 = Math.min(...r.map(q => q[0])), y0 = Math.min(...r.map(q => q[1])), x1 = Math.max(...r.map(q => q[2])), y1 = Math.max(...r.map(q => q[3]));
+  const side = Math.abs(Math.round(curRot / 90)) % 2 === 1, bw = side ? y1 - y0 : x1 - x0, bh = side ? x1 - x0 : y1 - y0;
+  const k = Math.min(view.vw / (bw * 1.2), (view.vh * .8) / (bh * 1.2));
+  const q = curRot * Math.PI / 180, ox = view.vw * .5, oy = view.vh * .78, sx = view.vw * .5 - ox, sy = view.vh * .55 - oy;
+  mapPZ.show(k, O.ox + (x0 + x1) / 2, O.oy + (y0 + y1) / 2, ox + sx * Math.cos(q) - sy * Math.sin(q), oy + sx * Math.sin(q) + sy * Math.cos(q), ms);
+}
+$('#zcyc').onclick = () => {
+  const f = plan(), L = zoneNames(f); if (!L.length) return;
+  const c = manZone || curZone, z = L[(L.indexOf(c) + 1) % L.length];
+  userView = false; manZone = z; showZone(f, z); drawDot();
+};
+let rotAnim = 0;
+$('#zrot').onclick = () => {
+  const f = plan(); if (rotAnim) return;
+  const base = baseRot(f), dd = ((base - curRot) % 360 + 540) % 360 - 180; if (Math.abs(dd) < .5) return;
+  const a0 = curRot, a1 = a0 + dd, ox = view.vw * .5, oy = view.vh * .78, cx = view.vw * .5, cy = view.vh * .5;
+  const pre = a => { const q = a * Math.PI / 180, dx = cx - ox, dy = cy - oy; return [ox + dx * Math.cos(q) - dy * Math.sin(q), oy + dx * Math.sin(q) + dy * Math.cos(q)]; };
+  const [p0x, p0y] = pre(a0), X = (p0x - view.tx) / view.k, Y = (p0y - view.ty) / view.k, t0 = performance.now();
+  userView = false; rotGoal = null; $('#mapRot').style.transition = 'none';
+  const step = now => {
+    const u = Math.min(1, (now - t0) / 420), e = u < .5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+    curRot = a0 + dd * e; const [qx, qy] = pre(curRot); mapPZ.place(X, Y, qx, qy); paintRot();
+    if (u < 1) { rotAnim = requestAnimationFrame(step); return; }
+    rotAnim = 0; curRot = a1; manRot[f.name] = ((a1 % 360) + 360) % 360; const [rx, ry] = pre(curRot); mapPZ.place(X, Y, rx, ry); paintRot();
+    requestAnimationFrame(() => { $('#mapRot').style.transition = ''; });
+    clearTimeout(viewTm); viewTm = setTimeout(checkView, 60);
+  };
+  rotAnim = requestAnimationFrame(step);
+};
+$('#zevt').onclick = () => {
+  const f = plan(), E = (f && f.events) || [];
+  $('#evt').innerHTML = `<h3>${sx(esc(t('evt')))}</h3>` + E.map(e => `<div class="ev"><b>${sx(esc(e.name))}</b><p>${esc(e.text || '')}</p></div>`).join('') + `<button class="go" type="button" id="evtX">${sx(esc(t('close')))}</button>`;
+  $('#evt').classList.add('on'); $('#evtX').onclick = () => $('#evt').classList.remove('on');
+};
+const askedDot = {};
+function askDot(f) {
+  if (!f || !f.dotAsk || askedDot[f.name] || dotVis(f)) return;
+  askedDot[f.name] = true;
+  const el = $('#vtoast');
+  el.innerHTML = `<b>${sx(esc(t('wideQ')))}</b><div class="yn"><button type="button" data-doty="${FLOORS.indexOf(f)}">${sx(esc(t('ynY')))}</button><button type="button" data-no>${sx(esc(t('ynN')))}</button></div>`;
+  el.classList.add('act', 'on', 'ask'); clearTimeout(vtTm); vtTm = setTimeout(() => el.classList.remove('on'), 10000);
+}
 function updPv() {
-  const f = plan(), ok = !!(f && f.zoneLayer) && zoneKey(f) === 'all';
+  const f = plan(), ok = !!(f && f.zoneLayer) && !tour && (zoneKey(f) === 'all' || (f.dotToggle && !dotHid(f) && !!myPos));
   $('#map').classList.toggle('pvok', ok);
   if (!ok) mapLayer.classList.remove('pv');
   if (!mapLayer.classList.contains('pv')) selBooth(-1);
   $('#pvBtn').classList.toggle('on', mapLayer.classList.contains('pv'));
 }
-$('#pvBtn').onclick = () => { mapLayer.classList.toggle('pv'); updPv(); };
-function zoneKey(f) { return f && f.zoneLayer ? (layZone && f.zoneLayer[layZone]) || 'all' : ''; }
+$('#pvBtn').onclick = () => {
+  const f = plan();
+  if (f && f.dotToggle && !dotHid(f) && myPos && f.zoneLayer) return runTour(f);
+  mapLayer.classList.toggle('pv'); updPv();
+};
+function endTour() { if (!tour) return; clearTimeout(tour); tour = 0; manZone = null; layZone = null; guiding = true; drawDot(); }
+function runTour(f) {
+  const L = zoneNames(f); let i = 0;
+  const next = () => {
+    if (plan() !== f || !onMapView()) { tour = 0; manZone = null; return; }
+    if (i >= L.length) { tour = 1; return endTour(); }
+    manZone = L[i++]; showZone(f, manZone, 900); drawDot(); tour = setTimeout(next, 2200);
+  };
+  tour = 1; guiding = false; next();
+}
+function zoneKey(f) { if (!f || !f.zoneLayer) return ''; if (zoneMan(f)) return (manZone && f.zoneLayer[manZone]) || 'open'; return (layZone && f.zoneLayer[layZone]) || 'all'; }
 function setLay(z) { if (z === layZone) return; layZone = z; mapLayer.dataset.zl = zoneKey(plan()); updPv(); drawMini(); }
 function miniImg(f) {
   if (!f.image) return null;
@@ -1172,7 +1364,7 @@ function drawMini() {
   if (f.starts) { drawMiniTop(c, u); return; }
   const big = {};
   (f.zones || []).forEach(z => { const a = (z.rect[2] - z.rect[0]) * (z.rect[3] - z.rect[1]); if (z.name && (!big[z.name] || a > big[z.name].a)) big[z.name] = { a, z }; });
-  c.fillStyle = 'rgba(18,18,18,.2)';
+  c.fillStyle = 'rgba(20,20,20,.2)';
   const Z = f.zones || [];
   if (curZone && Z.length && !f.zoneLayer) {
     const bx = [Math.min(...Z.map(z => z.rect[0])), Math.min(...Z.map(z => z.rect[1])), Math.max(...Z.map(z => z.rect[2])), Math.max(...Z.map(z => z.rect[3]))];
@@ -1187,11 +1379,11 @@ function drawMini() {
     if (f.zoneLayer) {
       const n = z.lab || k0, cx = O.ox + (z.rect[0] + z.rect[2]) / 2, cy = O.oy + (z.rect[1] + z.rect[3]) / 2, tw = c.measureText(n).width * 1.1, ph = 4 * u, th = 8 * u;
       c.fillStyle = '#fff'; c.fillRect(cx - tw / 2 - ph, cy - th / 2 - ph * .8, tw + ph * 2, th + ph * 1.6);
-      c.save(); c.translate(cx, cy); c.scale(1.1, 1); c.lineJoin = 'round'; c.lineWidth = 2 * u; c.strokeStyle = '#fff'; c.strokeText(n, 0, 0); c.fillStyle = '#121212'; c.fillText(n, 0, 0); c.restore();
+      c.save(); c.translate(cx, cy); c.scale(1.1, 1); c.lineJoin = 'round'; c.lineWidth = 2 * u; c.strokeStyle = '#fff'; c.strokeText(n, 0, 0); c.fillStyle = '#141414'; c.fillText(n, 0, 0); c.restore();
       return;
     }
     const n = z.en || k0, cx = O.ox + (z.rect[0] + z.rect[2]) / 2, cy = O.oy + (z.rect[1] + z.rect[3]) / 2;
-    c.fillStyle = curZone && k0 !== curZone ? '#fff' : 'rgba(18,18,18,.6)'; c.save(); c.translate(cx, cy); c.scale(1.1, 1); c.fillText(n, 0, 0); c.restore();
+    c.fillStyle = curZone && k0 !== curZone ? '#fff' : 'rgba(20,20,20,.6)'; c.save(); c.translate(cx, cy); c.scale(1.1, 1); c.fillText(n, 0, 0); c.restore();
   });
   drawMiniTop(c, u);
 }
@@ -1203,7 +1395,7 @@ function drawScale() {
 }
 function drawMiniTop(c, u) {
   const { k, tx, ty, vw, vh } = view;
-  if (k) { c.lineWidth = 1.5 * u; c.strokeStyle = '#121212'; c.strokeRect(-tx / k, -ty / k, vw / k, vh / k); }
+  if (k) { c.lineWidth = 1.5 * u; c.strokeStyle = '#141414'; c.strokeRect(-tx / k, -ty / k, vw / k, vh / k); }
   if (dotXY) { c.fillStyle = '#2f7bf6'; c.beginPath(); c.arc(dotXY[0], dotXY[1], 3.2 * u, 0, 7); c.fill(); }
 }
 function instaEmbed(url) {
@@ -1226,11 +1418,32 @@ let lastFix = null, guiding = false, stepped = false, first = false, miniTm = 0;
 const meters = (a, b) => { const R = 6371000, toR = Math.PI / 180, dy = (b.lat - a.lat) * toR, dx = (b.lng - a.lng) * toR * Math.cos(a.lat * toR); return R * Math.hypot(dx, dy); };
 function walking(on) { clearTimeout(miniTm); if (!on) return mini.classList.remove('show'); mini.classList.add('show'); miniTm = setTimeout(() => mini.classList.remove('show'), 1500); }
 let curRot = 0, compass = null;
-function setMapRot(deg) {
+let rotGoal = null, rotRAF = 0, hdNow = null, rotSnap = false;
+function paintNeedle() { const f = plan(), sv = $('#zrot svg'); if (sv && f) sv.style.transform = `rotate(${baseRot(f) - curRot}deg)`; }
+function paintRot() {
+  $('#mapRot').style.transform = `rotate(${-curRot}deg)`; mapLayer.style.setProperty('--mr', curRot + 'deg'); paintNeedle();
+  const h = dotEl && dotEl.querySelector('.hd'); if (h && hdNow != null) h.style.transform = `rotate(${hdNow - curRot}deg)`;
+  drawMini();
+}
+function easeRot(deg) {
+  rotGoal = curRot + ((deg - curRot) % 360 + 540) % 360 - 180;
+  if (rotRAF) return;
+  const step = () => {
+    if (rotGoal === null) { rotRAF = 0; return; }
+    const d = rotGoal - curRot;
+    if (Math.abs(d) < .2) { curRot = rotGoal; rotGoal = null; paintRot(); rotRAF = 0; return; }
+    curRot += d * .018; paintRot(); rotRAF = requestAnimationFrame(step);
+  };
+  rotRAF = requestAnimationFrame(step);
+}
+function setMapRot(deg, instant) {
+  rotGoal = null;
   const d = ((deg - curRot) % 360 + 540) % 360 - 180;
   if (Math.abs(d) < .5) return;
   curRot += d;
-  $('#mapRot').style.transform = `rotate(${-curRot}deg)`; mapLayer.style.setProperty('--mr', curRot + 'deg');
+  const w = $('#mapRot');
+  if (instant) { w.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { w.style.transition = ''; })); }
+  w.style.transform = `rotate(${-curRot}deg)`; mapLayer.style.setProperty('--mr', curRot + 'deg'); paintNeedle();
 }
 function theta(f) {
   const g = f.geo; if (!g || !g.p1 || !g.p2) return 0;
@@ -1272,20 +1485,35 @@ function motionOn() {
 }
 let geoWatch = null, myPos = null, dotEl = null, dotShown = false, autoFloor = false, dotXY = null;
 function paintLoc() {
-  $('#locBtn').classList.toggle('show', !!ls.get('gb_loc_asked'));
-  $('#locBtn').classList.toggle('on', ls.get('gb_loc') === 'on');
+  const f = onMapView() && plan();
+  $('#locBtn').classList.toggle('show', !!ls.get('gb_loc_asked') || !!(f && f.dotToggle));
+  document.body.classList.toggle('locshow', $('#locBtn').classList.contains('show'));
+  $('#locBtn').classList.toggle('on', ls.get('gb_loc') === 'on' && !(f && dotHid(f)));
   trackLoc();
 }
 const tracking = () => !!(me && me.docId && me.t && Date.now() - me.t <= TRACK_MS && ls.get('gb_loc') === 'on');
 const onMapView = () => $('#map').classList.contains('on');
 const geoDenied = async () => { try { return navigator.permissions && (await navigator.permissions.query({ name: 'geolocation' })).state === 'denied'; } catch (e) { return false; } };
 $('#locBtn').onclick = async () => {
+  const f = onMapView() && plan();
+  if (f && f.dotToggle) {
+    if (dotVis(f)) setDot(f, false);
+    else {
+      if (ls.get('gb_loc') !== 'on') {
+        if (await geoDenied()) { dialog(`<h3>${sx(esc(t('locT')))}</h3><p>${esc(t('locDenied'))}</p>`, [{ label: t('ok'), primary: true }]); return; }
+        ls.set('gb_loc', 'on'); ls.set('gb_loc_asked', true); startGeo();
+      }
+      if (f.dotWarn && !ls.get('gb_dotwarn')) { ls.set('gb_dotwarn', true); await dialog(`<p>${sx(esc(t('narrow')))}</p>`, [{ label: t('ok'), primary: true }]); }
+      setDot(f, true); guiding = true;
+    }
+    manZone = null; layZone = null; delete manRot[f.name]; rotSnap = true; drawZoneBar(f); paintLoc(); drawDot(); return;
+  }
   if (ls.get('gb_loc') === 'on') { ls.set('gb_loc', 'off'); stopGeo(); myPos = null; if (!SIM) venueOK = passOK(); }
   else if (await geoDenied()) { dialog(`<h3>${sx(esc(t('locT')))}</h3><p>${esc(t('locDenied'))}</p>`, [{ label: t('ok'), primary: true }]); }
   else { ls.set('gb_loc', 'on'); autoFloor = false; if (onMapView() || cur === 'entry') startGeo(); }
   paintLoc(); drawDot(); gateUI();
 };
-$('#testIn').onclick = () => { testPass = true; venueOK = true; gateUI(); };
+$('#testIn').onclick = () => { testPass = true; venueOK = true; gateUI(); enterIfReady(); };
 $('#gate').onclick = () => { if (ls.get('gb_loc') !== 'on') { ls.set('gb_loc_asked', true); $('#locBtn').onclick(); } };
 let testPass = !!ls.get('gb_fix'), venueOK = !!ls.get('gb_fix'), curZone = null, layZone = null, zoneTm = 0;
 FLOORS.forEach(f => {
@@ -1309,9 +1537,9 @@ function gateUI() {
   const g = $('#gate'); if (!g) return;
   const on = ls.get('gb_loc') === 'on';
   g.textContent = venueOK ? '' : !on ? t('gateOff') : !myPos ? t('locWait') : t('gateFar');
-  g.classList.toggle('show', !venueOK);
+  g.classList.toggle('show', !venueOK && entryTried);
   $('#testIn').classList.toggle('show', TEST && !venueOK);
-  const inp = $('#nameIn'); $('#okBtn').disabled = !(inp && inp.value.trim()) || !venueOK;
+  const inp = $('#nameIn'); $('#okBtn').disabled = !(inp && inp.value.trim());
 }
 function rawProject(f, pos) {
   const g = f.geo; if (!g || !g.p1 || !g.p2) return null;
@@ -1320,7 +1548,13 @@ function rawProject(f, pos) {
   const dz = [B[0] - A[0], B[1] - A[1]], dw = [x2 - x1, y2 - y1], den = dz[0] ** 2 + dz[1] ** 2;
   if (!den) return null;
   const a = [(dw[0] * dz[0] + dw[1] * dz[1]) / den, (dw[1] * dz[0] - dw[0] * dz[1]) / den], q = [Q[0] - A[0], Q[1] - A[1]];
-  return { x: x1 + a[0] * q[0] - a[1] * q[1], y: y1 + a[0] * q[1] + a[1] * q[0], mpp: Math.sqrt(den / (dw[0] ** 2 + dw[1] ** 2)) };
+  let x = x1 + a[0] * q[0] - a[1] * q[1], y = y1 + a[0] * q[1] + a[1] * q[0];
+  if (f.warp && f.warp.length) {
+    const s2 = (8 * (f.ppm || 4)) ** 2; let sx = 0, sy = 0, sw = 0;
+    for (const [wx, wy, dx, dy] of f.warp) { const w = 1 / ((x - wx) ** 2 + (y - wy) ** 2 + s2); sx += w * dx; sy += w * dy; sw += w; }
+    x += sx / sw; y += sy / sw;
+  }
+  return { x, y, mpp: Math.sqrt(den / (dw[0] ** 2 + dw[1] ** 2)) };
 }
 function geoLL(f, x, y) {
   const g = f.geo; if (!g || !g.p1 || !g.p2) return null;
@@ -1404,28 +1638,46 @@ const mapLinks = (q, lat, lng, dir) => [
   ['kmap', dir ? `https://map.kakao.com/link/to/${encodeURIComponent(q)},${lat},${lng}` : `https://map.kakao.com/link/search/${encodeURIComponent(q)}`],
   ['gmap', dir ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=transit` : `https://www.google.com/maps/search/${encodeURIComponent(q)}/@${lat},${lng},17z`],
 ].map(([k, u]) => `<a class="plink" href="${esc(u)}" target="_blank" rel="noopener">${sx(esc(t(k)))}</a>`).join('');
+function panelHTML(k) {
+  if (k === 'park') {
+    return `<h3>${sx(esc(t('park')))}</h3>` + (C.PARKING || []).map(x => `<div class="ritem"><b>${sx(esc(x.name))}</b>${x.note ? `<p>${esc(x.note)}</p>` : ''}<div class="plinks">${mapLinks(x.q || x.name, x.lat, x.lng)}</div></div>`).join('');
+  } else {
+    const w = (C.WAYS || [])[+k.slice(3)]; if (!w) return '';
+    return `<h3>${sx(esc(t('way')(w.name).replace('<br>', ' ')))}</h3><div class="ritem"><div class="wayimg">${w.image ? `<img src="${esc(w.image)}" alt="">` : `<span>${sx(esc(t('drawing')))}</span>`}</div><ol>${(w.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol><div class="plinks">${mapLinks(w.q || ('서울대학교 ' + w.name), w.lat, w.lng, true)}</div></div>`;
+  }
+}
 function showPanel(k) {
   panelKey = k; drawTags();
   const p = $('#rpanel'); p.classList.toggle('on', !!k);
   if (!k) { p.innerHTML = ''; return; }
-  if (k === 'park') {
-    p.innerHTML = `<h3>${sx(esc(t('park')))}</h3>` + (C.PARKING || []).map(x => `<div class="ritem"><b>${sx(esc(x.name))}</b>${x.note ? `<p>${esc(x.note)}</p>` : ''}<div class="plinks">${mapLinks(x.q || x.name, x.lat, x.lng)}</div></div>`).join('');
-  } else {
-    const w = (C.WAYS || [])[+k.slice(3)]; if (!w) return;
-    p.innerHTML = `<h3>${sx(esc(t('way')(w.name).replace('<br>', ' ')))}</h3><div class="ritem"><div class="wayimg">${w.image ? `<img src="${esc(w.image)}" alt="">` : `<span>${sx(esc(t('drawing')))}</span>`}</div><ol>${(w.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol><div class="plinks">${mapLinks(w.q || ('서울대학교 ' + w.name), w.lat, w.lng, true)}</div></div>`;
-  }
-  p.scrollTop = 0;
+  p.innerHTML = panelHTML(k); p.scrollTop = 0;
 }
+let wayKey = 'way0';
+function drawWays() {
+  const W = C.WAYS || [], K = [...W.map((w, i) => ['way' + i, t('way')(w.name)]), ['park', t('park')]];
+  if (!K.some(([k]) => k === wayKey)) wayKey = K[0][0];
+  $('#wayTabs').innerHTML = K.map(([k, l]) => `<button type="button" class="${k === wayKey ? 'on' : ''}" data-k="${k}">${sx(l)}</button>`).join('');
+  const B = $('#wayBody'); B.innerHTML = panelHTML(wayKey); B.scrollTop = 0;
+  B.classList.toggle('fit', wayKey !== 'park'); fitWay();
+}
+function fitWay() {
+  const B = $('#wayBody'), im = B.querySelector('.wayimg'); if (!im || !B.classList.contains('fit')) return;
+  im.style.width = im.style.height = '0px';
+  const last = B.lastElementChild, free = B.getBoundingClientRect().bottom - 16 - last.getBoundingClientRect().bottom, w = B.clientWidth - 2 * 12 - 35;
+  const side = Math.max(80, Math.min(w, free - 4)); im.style.width = im.style.height = side + 'px';
+}
+addEventListener('resize', () => { if ($('#ways').classList.contains('on')) fitWay(); });
+$('#wayTabs').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; wayKey = b.dataset.k; drawWays(); };
 $('#tags').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k; showPanel(k === 'route' || k === panelKey ? null : k); };
-let routeRot = null;
+let routeRot = null, routeMoved = false, manZone = null;
 function openMap(mode) {
   if (mode !== mapMode) { mapMode = mode; floor = 0; }
-  routeRot = null;
+  routeRot = null; routeMoved = false; manZone = null;
   const soon = mode === 'route' && !ROUTE.image;
   $('#map').classList.toggle('soonon', soon); $('#soon').innerHTML = sx(esc(t('soon')));
   $('#map').classList.toggle('routing', mode === 'route'); drawTags(); showPanel(mode === 'route' ? pendingPanel : null); pendingPanel = null;
   dotShown = false; autoFloor = false;
-  requestAnimationFrame(() => { drawFloor(); if (mode === 'route' && !soon) mapPZ.intro(700, 1100); });
+  requestAnimationFrame(() => drawFloor());
   if (ls.get('gb_loc') === 'on') return startGeo();
   if (ls.get('gb_loc_asked')) return;
   ls.set('gb_loc_asked', true);
@@ -1447,15 +1699,16 @@ function venueState(pos) {
   return edge && st < 0 ? null : st;
 }
 $('#vtoast').addEventListener('click', e => {
-  const b = e.target.closest('[data-way],[data-yes],[data-no]'); if (!b) return;
+  const b = e.target.closest('[data-way],[data-yes],[data-no],[data-doty]'); if (!b) return;
   $('#vtoast').classList.remove('on'); clearTimeout(vtTm);
   if (b.dataset.no != null) return;
-  if (b.dataset.yes != null) { if (me) { mapMode = 'map'; floor = +b.dataset.yes; go('map'); } else go('write'); return; }
-  if (cur === 'route') showPanel(null); else go('route');
+  if (b.dataset.doty != null) { const f = FLOORS[+b.dataset.doty]; setDot(f, true); if (ls.get('gb_loc') !== 'on') { ls.set('gb_loc', 'on'); startGeo(); } manZone = null; guiding = true; delete manRot[f.name]; rotSnap = true; drawZoneBar(plan()); paintLoc(); drawDot(); return; }
+  if (b.dataset.yes != null) { if (cur === 'map') { floor = +b.dataset.yes; dotShown = false; drawFloor(); if (SIM && geoWatch === 'sim') simStart(); } else if (me) { mapMode = 'map'; floor = +b.dataset.yes; go('map'); } else go('write'); return; }
+  const wi = ROUTE.image ? FLOORS.length : -1; if (me && wi >= 0) { mapMode = 'map'; floor = wi; if (cur === 'map') { dotShown = false; drawFloor(); } else go('map'); } else go('ways');
 });
 const nearArm = {};
 function nearAsk(np) {
-  if (cur !== 'route') return;
+  if (cur !== 'route' && !(cur === 'map' && plan() === ROUTE)) return;
   if (np.sim) { if (!sim || !np.f || !np.f.geo) return; np = geoLL(np.f, sim.x, sim.y); if (!np) return; }
   FLOORS.forEach((f, i) => {
     const r = rawProject(f, np); if (!r) return;
@@ -1465,24 +1718,25 @@ function nearAsk(np) {
       nearArm[i] = false;
       const el = $('#vtoast');
       el.innerHTML = `<b>${sx(esc(t('nearQ')))}</b><div class="yn"><button type="button" data-yes="${i}">${sx(esc(t('ynY')))}</button><button type="button" data-no>${sx(esc(t('ynN')))}</button></div>`;
-      el.classList.add('act', 'on'); clearTimeout(vtTm); vtTm = setTimeout(() => el.classList.remove('on'), 10000);
+      el.classList.add('act', 'on', 'ask'); clearTimeout(vtTm); vtTm = setTimeout(() => el.classList.remove('on'), 10000);
     }
   });
 }
 function venueToast(big, small, way) {
+  $('#vtoast').classList.remove('ask');
   const el = $('#vtoast'), wi = way ? 0 : -1;
   el.innerHTML = `<b>${sx(esc(big))}</b>${small ? `<small>${sx(esc(small))}</small>` : ''}${wi >= 0 ? `<button type="button" data-way="${wi}">${sx(esc(t('goTo')(way)))}</button>` : ''}`;
   el.classList.toggle('act', wi >= 0);
   el.classList.add('on'); clearTimeout(vtTm); vtTm = setTimeout(() => el.classList.remove('on'), wi >= 0 ? 7000 : 3000);
 }
 function onFix(np) {
-  if (!SIM) { const near = venueDist(np) <= 20; if (near) ls.set('gb_vpass', { t: Date.now() }); venueOK = near || passOK(); gateUI(); }
+  if (!SIM) { const near = venueDist(np) <= (C.GATE_M || 50); if (near) ls.set('gb_vpass', { t: Date.now() }); venueOK = near || passOK(); gateUI(); enterIfReady(); }
   track(np, 'gps');
   nearAsk(np);
-  const vs = venueState(np);
+  const vs = venueIn !== null && FLOORS[venueIn] && FLOORS[venueIn].weakAcc && !np.sim && np.acc > (FLOORS[venueIn].weakAcc || 15) ? null : venueState(np);
   if (vs !== null) {
     if (venueIn !== null && vs !== venueIn) {
-      if (vs >= 0) venueToast(t('hello'));
+      if (vs >= 0) { venueToast(t('hello')); const fv = FLOORS[vs]; if (fv && fv.dotAsk) setTimeout(() => askDot(fv), 2600); }
       else { const o = FLOORS[1 - venueIn]; venueToast(t('bye'), o ? t('cont')(o.name) : '', o && o.name); }
     }
     venueIn = vs;
@@ -1637,24 +1891,28 @@ function drawDot() {
       const i = P.findIndex(g => (project(g, myPos) || {}).inside);
       if (i >= 0 && i !== floor) { floor = i; drawFloor(); return; }
     }
-    const r = project(f, myPos);
-    if (r && r.inside) { const [sx0, sy0] = SIM ? [r.x, r.y] : snapFree(f, r.x, r.y); pos = [O.ox + sx0, O.oy + sy0]; }
-    else { const i = P.findIndex((g, j) => j !== floor && (project(g, myPos) || {}).inside); label = i >= 0 ? t('inOther')(P[i].name) : t('outside'); }
+    const r = dotHid(f) ? null : project(f, myPos);
+    if (dotHid(f)) label = '';
+    else if (r && r.inside) { const [sx0, sy0] = SIM ? [r.x, r.y] : snapFree(f, r.x, r.y); pos = [O.ox + sx0, O.oy + sy0]; }
+    else { const i = P.findIndex((g, j) => j !== floor && (project(g, myPos) || {}).inside); label = i >= 0 ? t('inOther')(tabName(P[i])) : t('outside'); }
   }
   const [x, y] = pos ? [Math.min(O.w, Math.max(0, pos[0])), Math.min(O.h, Math.max(0, pos[1]))] : org(f) ? [O.ox + org(f)[0], O.oy + org(f)[1]] : [O.pad * .5, O.h - O.pad * .5];
   dotXY = [x, y];
-  const zHere = pos ? zoneAt(f, x - O.ox, y - O.oy) : null;
+  const hid = dotHid(f), man = hid || !!tour, zHere = man ? manZone : pos ? zoneAt(f, x - O.ox, y - O.oy) : null;
   setZone(zHere);
-  if (f.zoneLayer) {
+  if (f.zoneLayer && man) { layZone = manZone; const zk = zoneKey(f); if (mapLayer.dataset.zl !== zk) { mapLayer.dataset.zl = zk; updPv(); drawMini(); } }
+  else if (f.zoneLayer) {
     const H = f.hall, px = x - O.ox, py = y - O.oy, inH = pos && H && px >= H[0] && px <= H[2] && py >= H[1] && py <= H[3];
     setLay(zHere && f.zoneLayer[zHere] ? zHere : inH ? (layZone && f.zoneLayer[layZone] ? layZone : f.hallHi && venueIn !== FLOORS.indexOf(f) ? null : f.hallZone || null) : null);
   }
-  nearBooths(f, pos ? [x - O.ox, y - O.oy] : null, pos ? (SIM && f.ppm ? f.ppm : (() => { const q = rawProject(f, myPos); return q ? 1 / q.mpp : 0; })()) : 0, zHere);
+  if (f.zoneLayer) { const zk = zoneKey(f); if (mapLayer.dataset.zl !== zk) { mapLayer.dataset.zl = zk; updPv(); drawMini(); } }
+  nearBooths(f, pos && !man ? [x - O.ox, y - O.oy] : null, pos ? (SIM && f.ppm ? f.ppm : (() => { const q = rawProject(f, myPos); return q ? 1 / q.mpp : 0; })()) : 0, zHere);
   if (!dotEl) {
     dotEl = document.createElement('div'); dotEl.className = 'medot' + (dotShown ? '' : ' blink');
     dotEl.innerHTML = '<div class="in"><s class="hd"></s><i></i><b></b><em></em></div>'; mapLayer.appendChild(dotEl); dotShown = true;
   }
   dotEl.style.left = x + 'px'; dotEl.style.top = y + 'px';
+  dotEl.style.display = hid ? 'none' : '';
   const hd = !pos ? null : SIM && sim ? sim.h : compass != null && f.geo ? compass + theta(f) : null;
   if (f.starts) {
     if (routeRot === null && pos) {
@@ -1663,12 +1921,15 @@ function drawDot() {
       f.starts.forEach(st => { const d = Math.hypot(st.x - px, st.y - py); if (d < bd) { bd = d; best = st; } });
       routeRot = best ? best.rot || 0 : 0;
     }
-    setMapRot(routeRot || 0);
-  } else setMapRot(hd == null ? f.rot || 0 : hd);
+    if (pos && stepped && !first && lastFix) routeMoved = true;
+    setMapRot(hd != null ? hd : routeRot || 0, rotSnap);
+  } else if (hid) { if (!rotAnim) setMapRot(rotOf(f), rotSnap); } else if (!tour) setMapRot(hd == null ? f.rot || 0 : hd, rotSnap);
+  if (hd != null || hid) rotSnap = false;
   dotEl.querySelector('.hd').style.display = hd == null ? 'none' : '';
+  hdNow = hd;
   if (hd != null) dotEl.querySelector('.hd').style.transform = `rotate(${hd - curRot}deg)`;
-  if (pos) {
-    if (stepped) guiding = true;
+  if (pos && !man) {
+    if (stepped && (!f.starts || routeMoved)) guiding = true;
     if (guiding) mapPZ.centerOn(x, y, .5, .78);
   } else guiding = false;
   stepped = false; first = false;
