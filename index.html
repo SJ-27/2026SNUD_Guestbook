@@ -1713,8 +1713,8 @@ function nearAsk(np) {
   FLOORS.forEach((f, i) => {
     const r = rawProject(f, np); if (!r) return;
     const o = outline(f), d = Math.hypot(Math.max(o[0] - r.x, 0, r.x - o[2]), Math.max(o[1] - r.y, 0, r.y - o[3])) * r.mpp;
-    if (d > 60) nearArm[i] = true;
-    else if (d <= 30 && nearArm[i]) {
+    if (d > 30) nearArm[i] = true;
+    else if (d <= 15 && nearArm[i]) {
       nearArm[i] = false;
       const el = $('#vtoast');
       el.innerHTML = `<b>${sx(esc(t('nearQ')))}</b><div class="yn"><button type="button" data-yes="${i}">${sx(esc(t('ynY')))}</button><button type="button" data-no>${sx(esc(t('ynN')))}</button></div>`;
