@@ -147,6 +147,11 @@ body.exit:not(.locshow) #exitBtn{right:62px}
 .ritem b{display:block;font-size:16px;margin-bottom:8px}
 .ritem ol{margin:0 0 12px;padding-left:20px;line-height:1.6;font-size:15px}
 .plinks{display:flex;gap:8px;flex-wrap:wrap}
+.addr{display:flex;align-items:stretch;gap:12px;margin-bottom:6px;font-size:13px;line-height:1.4}
+.addr>span{flex:none;display:grid;place-items:center;width:76px;padding:0;background:#141414;color:#fff;font-weight:700}
+.addr>p{margin:0;padding:2px 0}
+.ritem ol strong{font-weight:700}
+#ways .waybody.fit .addr:last-of-type{margin-bottom:10px}
 .plink{display:inline-grid;place-items:center;height:38px;padding:0 12px;font-size:13px;font-weight:700;text-decoration:none}
 .pager{display:none;align-items:center;gap:18px;justify-content:center;padding-bottom:6px}
 #home.browse .pager{display:flex}
@@ -1631,7 +1636,7 @@ function setZone(z) {
 let panelKey = null;
 function drawTags() {
   const W = C.WAYS || [];
-  $('#tags').innerHTML = [['route', t('routeTab')], ['park', t('park')], ...W.map((w, i) => ['way' + i, t('way')(w.name)])]
+  $('#tags').innerHTML = [['route', t('routeTab')], ['park', t('park')], ...W.map((w, i) => ['way' + i, wayLabel(w)])]
     .map(([k, l]) => `<button class="${(k === 'route' ? !panelKey : k === panelKey) ? 'on' : ''}${k === 'route' ? ' big' : ''}" data-k="${k}">${l.split('<br>').map(x => sx(esc(x))).join('<br>')}</button>`).join('');
 }
 const mapLinks = (q, lat, lng, dir) => [
@@ -1639,12 +1644,14 @@ const mapLinks = (q, lat, lng, dir) => [
   ['kmap', dir ? `https://map.kakao.com/link/to/${encodeURIComponent(q)},${lat},${lng}` : `https://map.kakao.com/link/search/${encodeURIComponent(q)}`],
   ['gmap', dir ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=transit` : `https://www.google.com/maps/search/${encodeURIComponent(q)}/@${lat},${lng},17z`],
 ].map(([k, u]) => `<a class="plink" href="${esc(u)}" target="_blank" rel="noopener">${sx(esc(t(k)))}</a>`).join('');
+const wayLabel = w => w.name ? t('way')(w.name) : t('way')('').split('<br>')[0];
+const linkBtns = L => Object.entries(L).map(([k, u]) => `<a class="plink" href="${esc(u)}" target="_blank" rel="noopener">${sx(esc(t(k)))}</a>`).join('');
 function panelHTML(k) {
   if (k === 'park') {
-    return `<h3>${sx(esc(t('park')))}</h3>` + (C.PARKING || []).map(x => `<div class="ritem"><b>${sx(esc(x.name))}</b>${x.note ? `<p>${esc(x.note)}</p>` : ''}<div class="plinks">${mapLinks(x.q || x.name, x.lat, x.lng)}</div></div>`).join('');
+    return `<h3>${sx(esc(t('park')))}</h3>` + (C.PARKING || []).map(x => `<div class="ritem"><b>${sx(esc(x.name))}</b>${x.note ? `<p>${esc(x.note)}</p>` : ''}<div class="plinks">${x.links ? linkBtns(x.links) : mapLinks(x.q || x.name, x.lat, x.lng)}</div></div>`).join('');
   } else {
     const w = (C.WAYS || [])[+k.slice(3)]; if (!w) return '';
-    return `<h3>${sx(esc(t('way')(w.name).replace('<br>', ' ')))}</h3><div class="ritem"><div class="wayimg${w.image ? ' pic' : ''}">${w.image ? `<img src="${esc(w.image)}" alt="">` : `<span>${sx(esc(t('drawing')))}</span>`}</div><ol>${(w.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol><div class="plinks">${mapLinks(w.q || ('서울대학교 ' + w.name), w.lat, w.lng, true)}</div></div>`;
+    return `<h3>${sx(esc(wayLabel(w).replace('<br>', ' ')))}</h3><div class="ritem"><div class="wayimg${w.image ? ' pic' : ''}">${w.image ? `<img src="${esc(w.image)}" alt="">` : `<span>${sx(esc(t('drawing')))}</span>`}</div>${(w.addrs || []).map(a => `<div class="addr"><span>${sx(esc(a.label))}</span><p>${sx(esc(a.text))}</p></div>`).join('')}<ol>${(w.steps || []).map(s => typeof s === 'string' ? `<li>${esc(s)}</li>` : `<li>${s.b ? `<strong>${esc(s.text)}</strong>` : esc(s.text)}</li>`).join('')}</ol><div class="plinks">${mapLinks(w.q || ('서울대학교 ' + w.name), w.lat, w.lng, true)}</div></div>`;
   }
 }
 function showPanel(k) {
@@ -1655,7 +1662,7 @@ function showPanel(k) {
 }
 let wayKey = 'way0';
 function drawWays() {
-  const W = C.WAYS || [], K = [...W.map((w, i) => ['way' + i, t('way')(w.name)]), ['park', t('park')]];
+  const W = C.WAYS || [], K = [...W.map((w, i) => ['way' + i, wayLabel(w)]), ['park', t('park')]];
   if (!K.some(([k]) => k === wayKey)) wayKey = K[0][0];
   $('#wayTabs').innerHTML = K.map(([k, l]) => `<button type="button" class="${k === wayKey ? 'on' : ''}" data-k="${k}">${sx(l)}</button>`).join('');
   const B = $('#wayBody'); B.innerHTML = panelHTML(wayKey); B.scrollTop = 0;
