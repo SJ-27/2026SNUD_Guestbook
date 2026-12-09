@@ -95,7 +95,7 @@ window.SITE = {
       outline: [30, 29, 749, 1782],
       bounds: [30, 29, 749, 1782],
       ppm: 20.67,
-      entrance: [435.6, 1774],
+      entrance: [473.5, 1774],
       entLabel: "IN / OUT",
       mini: [30, 29, 749, 930],
       miniWay: [30, 880, 749, 1782],
