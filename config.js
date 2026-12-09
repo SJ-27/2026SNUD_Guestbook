@@ -6,6 +6,8 @@ window.SITE = {
 
   GATE_M: 50,
 
+  GATE_OFF: true,
+
   DEMO_NAMES: true,
 
   SUPABASE: { url: "https://nmxooktyztwqqgaetvgf.supabase.co", anonKey: "sb_publishable_Dwzi0gTglewyXAYMNzG4rA_sghCmn9p" },
@@ -25,7 +27,7 @@ window.SITE = {
       simStart: [466, 2068],
       exit: [1124, 1581],
       exitLabel: "OUT",
-      marks: [{ x: 1174, y: 1240, w: 117.4, h: 60.6, name: "프론트" }],
+      marks: [{ x: 945, y: 1472, w: 100, h: 51, name: "프론트" }],
       start: { x: 784, y: 1180, k: 0.45 }, maxK: 5, label: 14,
       zones: [
         { rect: [811.8, 538.2, 1113.7, 1242.5], name: "브랜드", en: "BRAND", lab: "브랜딩" },

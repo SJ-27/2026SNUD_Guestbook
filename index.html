@@ -1595,7 +1595,7 @@ function venueIdx(pos) {
 const AT = (() => { const v = +new URLSearchParams(location.search).get('at'); return v >= 1 && v <= FLOORS.length ? v - 1 : -1; })();
 if (AT >= 0) { ls.set('gb_qrpass', { t: Date.now(), v: AT }); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
 const fresh = (k, h) => { const x = ls.get(k); return !!(x && x.t && Date.now() - x.t < h * 3600e3); };
-const passOK = () => testPass || fresh('gb_qrpass', C.QR_HOURS || 2) || fresh('gb_vpass', C.PASS_HOURS || 3);
+const passOK = () => !!C.GATE_OFF || testPass || fresh('gb_qrpass', C.QR_HOURS || 2) || fresh('gb_vpass', C.PASS_HOURS || 3);
 const TRACK_MS = (C.CROSS_HOURS || 3) * 3600e3;
 function track(pos, by) {
   if (!me || !me.docId || !me.t || Date.now() - me.t > TRACK_MS) return;
