@@ -849,7 +849,7 @@ async function submitName(name) {
   }
   if (id) me = { name, font, lang, day: today(), docId: id, t: fx.t, seen: fx.seen || {}, loc: fx.loc };
   else {
-    try { id = await store.add('names', row); } catch (e) {}
+    try { id = await store.add('names', row); } catch (e) { ls.set('gb_pend', row); }
     me = { name, font, lang, day: today(), docId: id, t: now, seen, loc };
   }
   ls.set('gb_me', me);
@@ -2215,6 +2215,24 @@ addEventListener('resize', () => { if (cur === 'map' || cur === 'route') { mapPZ
 paintStatic();
 paintLoc();
 venueOK = venueOK || passOK();
+let flushing = false;
+async function flushName() {
+  if (flushing || !me || me.docId) return;
+  flushing = true;
+  try {
+    await store.ready;
+    const vs = Object.keys(me.seen || {}).map(Number), v0 = vs.length ? vs[0] : -1;
+    const base = ls.get('gb_pend') || { name: me.name, font: me.font, lang: me.lang, t: me.t || Date.now(), venue: v0 >= 0 && FLOORS[v0] ? FLOORS[v0].name : '불명', vi: v0 };
+    const row = { ...base, uid: store.uid, seen: me.seen || base.seen || {}, loc: me.loc || base.loc };
+    const id = await store.add('names', row);
+    if (id && me && !me.docId) { me.docId = id; ls.set('gb_me', me); ls.set('gb_pend', null); }
+  } catch (e) {}
+  flushing = false;
+}
+flushName();
+setInterval(flushName, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) flushName(); });
+addEventListener('online', flushName);
 route();
 track(null, 'qr');
 if (me && me.day !== today()) {
