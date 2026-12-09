@@ -139,6 +139,7 @@ body.exit:not(.locshow) #exitBtn{right:62px}
 .wayimg{display:grid;place-items:center}
 .wayimg span{color:#8a8a86;font-size:14px}
 .wayimg img{width:100%;height:100%;object-fit:cover;display:block}
+.wayimg.pic{aspect-ratio:4/3}
 .rpanel{position:absolute;inset:0;z-index:9;display:none;background:#fff;overflow:auto;padding:18px 16px 24px}
 .rpanel.on{display:block}
 .rpanel h3{margin:0 0 12px;font-size:19px}
@@ -1643,7 +1644,7 @@ function panelHTML(k) {
     return `<h3>${sx(esc(t('park')))}</h3>` + (C.PARKING || []).map(x => `<div class="ritem"><b>${sx(esc(x.name))}</b>${x.note ? `<p>${esc(x.note)}</p>` : ''}<div class="plinks">${mapLinks(x.q || x.name, x.lat, x.lng)}</div></div>`).join('');
   } else {
     const w = (C.WAYS || [])[+k.slice(3)]; if (!w) return '';
-    return `<h3>${sx(esc(t('way')(w.name).replace('<br>', ' ')))}</h3><div class="ritem"><div class="wayimg">${w.image ? `<img src="${esc(w.image)}" alt="">` : `<span>${sx(esc(t('drawing')))}</span>`}</div><ol>${(w.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol><div class="plinks">${mapLinks(w.q || ('서울대학교 ' + w.name), w.lat, w.lng, true)}</div></div>`;
+    return `<h3>${sx(esc(t('way')(w.name).replace('<br>', ' ')))}</h3><div class="ritem"><div class="wayimg${w.image ? ' pic' : ''}">${w.image ? `<img src="${esc(w.image)}" alt="">` : `<span>${sx(esc(t('drawing')))}</span>`}</div><ol>${(w.steps || []).map(s => `<li>${esc(s)}</li>`).join('')}</ol><div class="plinks">${mapLinks(w.q || ('서울대학교 ' + w.name), w.lat, w.lng, true)}</div></div>`;
   }
 }
 function showPanel(k) {
@@ -1664,7 +1665,7 @@ function fitWay() {
   const B = $('#wayBody'), im = B.querySelector('.wayimg'); if (!im || !B.classList.contains('fit')) return;
   im.style.width = im.style.height = '0px';
   const last = B.lastElementChild, free = B.getBoundingClientRect().bottom - 16 - last.getBoundingClientRect().bottom, w = B.clientWidth - 2 * 12 - 35;
-  const side = Math.max(80, Math.min(w, free - 4)); im.style.width = im.style.height = side + 'px';
+  const r = im.classList.contains('pic') ? .75 : 1, side = Math.max(80, Math.min(w, (free - 4) / r)); im.style.width = side + 'px'; im.style.height = side * r + 'px';
 }
 addEventListener('resize', () => { if ($('#ways').classList.contains('on')) fitWay(); });
 $('#wayTabs').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; wayKey = b.dataset.k; drawWays(); };
