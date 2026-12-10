@@ -303,11 +303,10 @@ body.test #map .testbar{display:flex}
 #post{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;padding:calc(12px + var(--safe-t)) 16px calc(16px + var(--safe-b))}
 #post.on{display:flex}
 #post .who{font-size:18px;font-weight:700}
-#postDesc{flex:none;margin:12px 0;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+#postDesc{flex:none;margin:12px 0;display:flex;flex-direction:column;gap:6px}
 #postDesc[hidden]{display:none}
 #postDesc b{font-size:16px;line-height:1.35;word-break:keep-all}
-#postDesc p{margin:0;font-size:13px;line-height:1.6;white-space:pre-line;word-break:keep-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
-#postDesc.open p{display:block;max-height:40vh;overflow:auto}
+#postDesc p{margin:0;font-size:13px;line-height:1.6;white-space:pre-line;word-break:keep-all;max-height:50vh;overflow:auto}
 #post iframe{flex:1;width:100%;border:0;border-radius:14px;background:#fff}
 
 #memo .stage{background:#d4d4d1}
@@ -1465,13 +1464,12 @@ function setFrame(src) {
   f.id = 'postFrame'; f.setAttribute('allow', 'encrypted-media'); if (src) f.src = src;
   o.replaceWith(f);
 }
-$('#postDesc').onclick = () => $('#postDesc').classList.toggle('open');
 function openPost(i) {
   const b = (plan().booths || [])[i]; if (!b) return;
   const src = instaEmbed(b.insta); if (!src) return;
   store.put('clicks', { plan: plan().name, cat: b.cat || '', name: b.name, ...(TEST ? { test: true } : {}) }).catch(() => {});
   $('#postWho').innerHTML = sx(esc(b.cat ? `${b.cat} ${b.name}` : b.name));
-  const pd = $('#postDesc'); pd.classList.remove('open'); pd.hidden = !(b.title || b.desc); pd.querySelector('b').innerHTML = b.title ? sx(esc(b.title)) : ''; pd.querySelector('b').hidden = !b.title; pd.querySelector('p').textContent = b.desc || '';
+  const pd = $('#postDesc'); pd.hidden = !(b.title || b.desc); pd.querySelector('b').innerHTML = b.title ? sx(esc(b.title)) : ''; pd.querySelector('b').hidden = !b.title; pd.querySelector('p').textContent = b.desc || '';
   setFrame(src); go('post');
 }
 
