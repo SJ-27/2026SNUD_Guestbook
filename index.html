@@ -1229,7 +1229,7 @@ const mapPZ = PanZoom($('#mapStage'), mapLayer, {
     }
     if (mapLayer.classList.contains('pv') || dotHid(f)) {
       const g = b ? +b.dataset.b : -1, cur = mapLayer.querySelector('.bm.sel');
-      if (b && cur && +cur.dataset.b === g && cur.querySelector('.bub')) { openPost(g); return true; }
+      if (b && cur && +cur.dataset.b === g && cur.querySelector('.bub:not(.nolink)')) { openPost(g); return true; }
       selBooth(cur && +cur.dataset.b === g ? -1 : g);
       return !!b;
     }
@@ -1241,7 +1241,7 @@ function boothHTML(b, i, O, desks) {
   const d = R.map(([x, y, w, h, a]) => `<div class="desk" data-b="${g}" style="left:${O.ox + x}px;top:${O.oy + y}px;width:${w}px;height:${h}px${a ? `;transform:rotate(${a}deg)` : ''}"></div>`).join('');
   if (b.main === false) return d;
   const [lx, ly] = b.label || [b.x + b.w / 2, b.y + b.h / 2];
-  const bub = instaEmbed(b.insta) ? `<div class="bub">${b.title ? `<b>${sx(esc(b.title))}</b>` : ''}<small>${sx(esc(t('look')))}</small></div>` : '';
+  const ig = instaEmbed(b.insta), bub = ig || b.title ? `<div class="bub${ig ? '' : ' nolink'}">${b.title ? `<b>${sx(esc(b.title))}</b>` : ''}${ig ? `<small>${sx(esc(t('look')))}</small>` : ''}</div>` : '';
   return d + `<div class="bm" data-b="${g}" style="left:${O.ox + lx}px;top:${O.oy + ly}px"><div class="in"><span><i></i><b>${sx(esc(String(b.name || '')))}</b></span>${bub}</div></div>`;
 }
 function drawFloor() {
