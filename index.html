@@ -243,6 +243,10 @@ body.exit:not(.locshow) #exitBtn{right:62px}
 .bub b{font-size:15px;font-weight:600;line-height:1.3;white-space:normal;word-break:keep-all}
 .bub small{align-self:flex-end;font-size:11px;font-weight:500;text-decoration:underline;text-underline-offset:2px}
 .bub small .sx{text-decoration:underline;text-underline-offset:2px}
+.bub p{display:none;margin:0;font-size:12px;line-height:1.5;white-space:normal;word-break:keep-all;max-height:42vh;overflow:auto}
+.bub.big{max-width:none;width:min(280px,78vw)}
+.bub.big p{display:block}
+.bub.big small{display:none}
 .bm.near .bub,.bm.sel .bub{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .bm.sel{z-index:6}
 .bm.sel .in>span{transform:scale(1.35)}
@@ -1229,6 +1233,7 @@ const mapPZ = PanZoom($('#mapStage'), mapLayer, {
     }
     if (mapLayer.classList.contains('pv') || dotHid(f)) {
       const g = b ? +b.dataset.b : -1, cur = mapLayer.querySelector('.bm.sel');
+      if (b && cur && +cur.dataset.b === g && cur.querySelector('.bub.cap')) { cur.querySelector('.bub.cap').classList.toggle('big'); return true; }
       if (b && cur && +cur.dataset.b === g && cur.querySelector('.bub:not(.nolink)')) { openPost(g); return true; }
       selBooth(cur && +cur.dataset.b === g ? -1 : g);
       return !!b;
@@ -1241,7 +1246,7 @@ function boothHTML(b, i, O, desks) {
   const d = R.map(([x, y, w, h, a]) => `<div class="desk" data-b="${g}" style="left:${O.ox + x}px;top:${O.oy + y}px;width:${w}px;height:${h}px${a ? `;transform:rotate(${a}deg)` : ''}"></div>`).join('');
   if (b.main === false) return d;
   const [lx, ly] = b.label || [b.x + b.w / 2, b.y + b.h / 2];
-  const ig = instaEmbed(b.insta), bub = ig || b.title ? `<div class="bub${ig ? '' : ' nolink'}">${b.title ? `<b>${sx(esc(b.title))}</b>` : ''}${ig ? `<small>${sx(esc(t('look')))}</small>` : ''}</div>` : '';
+  const ig = instaEmbed(b.insta), cap = !ig && b.caption, bub = ig || b.title || cap ? `<div class="bub${ig ? '' : cap ? ' cap' : ' nolink'}">${b.title ? `<b>${sx(esc(b.title))}</b>` : ''}${cap ? `<p>${esc(b.caption)}</p>` : ''}${ig || cap ? `<small>${sx(esc(t('look')))}</small>` : ''}</div>` : '';
   return d + `<div class="bm" data-b="${g}" style="left:${O.ox + lx}px;top:${O.oy + ly}px"><div class="in"><span><i></i><b>${sx(esc(String(b.name || '')))}</b></span>${bub}</div></div>`;
 }
 function drawFloor() {
@@ -1277,7 +1282,7 @@ function drawFloor() {
 }
 $('#floorTabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; floor = +b.dataset.i; dotShown = false; routeRot = null; routeMoved = false; manZone = null; clearTimeout(tour); tour = 0; drawFloor(); if (SIM && geoWatch === 'sim') simStart(); };
 const miniCache = new Map();
-function selBooth(g) { mapLayer.querySelectorAll('.bm').forEach(e => e.classList.toggle('sel', +e.dataset.b === g)); }
+function selBooth(g) { mapLayer.querySelectorAll('.bm').forEach(e => { e.classList.toggle('sel', +e.dataset.b === g); if (+e.dataset.b !== g) { const c = e.querySelector('.bub.big'); c && c.classList.remove('big'); } }); }
 const dotVis = f => !(f && f.dotToggle) || !!(ls.get('gb_dot') || {})[f.name];
 const setDot = (f, v) => { const d = ls.get('gb_dot') || {}; d[f.name] = !!v; ls.set('gb_dot', d); };
 const dotHid = f => !!(f && f.dotToggle && !dotVis(f));
