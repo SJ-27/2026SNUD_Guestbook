@@ -39,7 +39,7 @@ window.SITE = {
       ],
       zoneLayer: { "브랜드": "branding", "그래픽": "graphic", "UI,UX": "uiux" },
       hall: [451.9, 527, 1113.7, 1851.9], focus: [451.9, 527, 1113.7, 1851.9], hallZone: "브랜드", weakAcc: 15, rot: 270, rotOff: 90, startAt: [.5, .5],
-      dotToggle: true, dotWarn: true, viewZones: true, zoneOrder: ["브랜드", "그래픽", "UI,UX"],
+      dotToggle: true, noDot: true, viewZones: true, zoneOrder: ["브랜드", "그래픽", "UI,UX"],
       zoneInfo: {
         "브랜드": { title: "브랜드디자인프로젝트", prof: "지도교수: 임선아 교수님" },
         "그래픽": { title: "그래픽디자인프로젝트", prof: "지도교수: 조형석 교수님" },
@@ -117,7 +117,7 @@ window.SITE = {
       ],
       zoneLayer: { "제품인터랙션": "product", "리빙": "living", "모빌리티": "mobility", "공간": "spatial", "미디어": "media" },
       hall: [30, 29, 749, 1782], hallZone: "제품인터랙션", hallHi: true,
-      dotToggle: true, dotAsk: true, tapZones: true, viewZones: true, zoneOrder: ["제품인터랙션", "리빙", "모빌리티", "미디어", "공간"],
+      dotToggle: true, noDot: true, tapZones: true, viewZones: true, zoneOrder: ["제품인터랙션", "리빙", "모빌리티", "미디어", "공간"],
       events: [
         { name: "오프닝데이", text: "행사가 종료되었습니다." },
         { row: [{ name: "스가츠네 코리아", image: "img/ev_sugatsune.jpg" }, { name: "CABOOKS", image: "img/ev_cabooks.jpg" }] },
