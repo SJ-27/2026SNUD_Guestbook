@@ -119,8 +119,8 @@ window.SITE = {
       hall: [30, 29, 749, 1782], hallZone: "제품인터랙션", hallHi: true,
       dotToggle: true, dotAsk: true, tapZones: true, zoneOrder: ["제품인터랙션", "리빙", "모빌리티", "미디어", "공간"],
       events: [
-        { name: "프론트 데스크", text: "" },
-        { name: "Sugatsune Korea", text: "" },
+        { name: "오프닝데이", text: "행사가 종료되었습니다." },
+        { name: "스가츠네 코리아", text: "" },
         { name: "CABOOKS", text: "" },
       ],
       lines: [[488.8, 203.6, 517.1, 203.6]],
@@ -195,3 +195,6 @@ window.SITE = {
       ] },
   ],
 };
+
+const TITLES = {"강민구|리빙": "BLOBI","강민구|제품인터랙션": "BALAND","김희서|리빙": "InnerTone","김희서|제품인터랙션": "Herence","안덕우|리빙": "Arpeggio","안덕우|모빌리티": "m-AFP NeuroSwap","이원화|제품인터랙션": "Slee-pai","이원화|모빌리티": "naFARsi","이태하|제품인터랙션": "RB MAAS","정서윤|리빙": "Branchline","정시은|공간": "Recursive Cartography","정시은|제품인터랙션": "정동적 쓰기 情動的 手記","최준혁|모빌리티": "BEAD for Shucle","최준혁|제품인터랙션": "탈가구(脫家口) 주방","홍성우|제품인터랙션": "Project CQ.","홍성우|모빌리티": "KON","홍세윤|모빌리티": "길동","홍세윤|제품인터랙션": "TPU","계유민|그래픽": "Claustrophilia","계유민|브랜드": "컬로운(Curlown)","권솔|브랜드": "Homo Faber","권솔|UI,UX": "Goose Pump","김경민|그래픽": "ONOMATON: 물","김경민|미디어": "도돌이길","김민성|미디어": "책정 불가 [서울]","김민성|브랜드": "오블렛","김여진|그래픽": "Tracing","김여진|브랜드": "Eikon","김은서|브랜드": "막막(MAKMAK)","김은서|그래픽": "지수와 수지","노희수|그래픽": "Thank you, but…","노희수|브랜드": "사잇(SAIT)","도민주|그래픽": "MEME, 이번 밈은 다르다","문서진|브랜드": "theSETT(데셋)","문서진|그래픽": "Hi, I'm Oliver","문현수|그래픽": "FEAR PLAY","문현수|브랜드": "나날(nanal)","박수민|브랜드": "비밀의 화원","박수민|미디어": "비밀의 화원","박준희|브랜드": "oO°(오오도)","박준희|UI,UX": "실·시간","서효리|그래픽": "비나이즘","서효리|브랜드": "Noknok(녹녹)","신지호|그래픽": "먹을까 말까","신지호|미디어": "원작이 낫다던데?","심어진|브랜드": "SEAM","심어진|미디어": "Play by Play","유지원|그래픽": "시간 격자","유지원|미디어": "2dl - 2차원 언어","이연수|UI,UX": "Collect your net","이연수|그래픽": "Write Me a Bread","이영경|브랜드": "ROMI WORLD","이재인|브랜드": "반야(Vanya)","이재인|UI,UX": "문도(Moondo)","이채영|UI,UX": "Fitty","이채영|그래픽": "Spoken in Public","이희은|브랜드": "채록","이희은|그래픽": "CRYSTAL","전비아|UI,UX": "noDo Learning System","전비아|브랜드": "노도 디지털 랩(noDo Digital Lab)","정서린|그래픽": "Tales to Tails","정서린|미디어": "연상자","최동녘|브랜드": "Archtype","최동녘|그래픽": "White Bird","최유진|브랜드": "PaSST","최유진|UI,UX": "Personalized Interpretive Lens"};
+(window.SITE.FLOORS || []).forEach(f => (f.booths || []).forEach(b => { if (!b.title && TITLES[b.name + "|" + b.cat]) b.title = TITLES[b.name + "|" + b.cat]; }));
