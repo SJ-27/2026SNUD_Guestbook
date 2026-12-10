@@ -221,6 +221,14 @@ body.exit:not(.locshow) #exitBtn{right:62px}
 #evt .ev b{font-size:clamp(14px,4.2vw,17px);flex:none}
 #evt .ev p{margin:0;font-size:clamp(12px,3.6vw,14px);line-height:1.5;white-space:pre-line;overflow:hidden}
 #evt .go{flex:none;height:48px}
+#evt .evrow{flex:1 1 0;min-height:0;display:flex;gap:12px}
+#evt .evb{flex:1 1 0;min-width:0;background:#fff;color:#141414;text-align:left;font:inherit;cursor:pointer;justify-content:space-between}
+#evt .evb small{font-size:12px;text-decoration:underline;text-underline-offset:2px}
+#evimg{position:fixed;inset:0;z-index:47;display:none;background:#fff;padding:calc(16px + var(--safe-t)) 16px 16px;flex-direction:column;gap:12px}
+#evimg.on{display:flex}
+#evimg img{flex:1 1 0;min-height:0;width:100%;object-fit:contain;border:1.5px solid #141414}
+#evimg .go{flex:none;height:48px}
+
 .svgzone [id^="territory-"],.svgtop [id^="pillar-"]{opacity:0;transition:opacity 1s ease}
 [data-zl="all"] #territory-all,[data-zl="branding"] #territory-branding,[data-zl="branding"] #pillar-branding,[data-zl="graphic"] #territory-graphic,[data-zl="graphic"] #pillar-graphic,[data-zl="uiux"] #territory-uiux,[data-zl="uiux"] #pillar-uiux,[data-zl="product"] #territory-product,[data-zl="living"] #territory-living,[data-zl="mobility"] #territory-mobility,[data-zl="spatial"] #territory-spatial,[data-zl="media"] #territory-media{opacity:1}
 .layer .bg{position:absolute;pointer-events:none;-webkit-user-drag:none}
@@ -487,6 +495,7 @@ body,#home,#pc,#post{background:#fff}
 <div id="memoView"><div id="mvCard"></div><div class="row" id="mvBtns"><button class="ghost" id="mvMove" data-t="move"></button><button class="go" id="mvEdit" data-t="editBtn"></button></div></div>
 <div id="dlg"><div class="box" id="dlgBox"></div></div>
 <div id="evt"></div>
+<div id="evimg"><img alt=""><button class="go" type="button" id="evimgX"></button></div>
 <div id="guide"><div class="gbox"><h3></h3><ul></ul><button class="go" type="button" id="guideX"></button></div></div>
 
 <script src="config.js"></script>
@@ -890,6 +899,7 @@ function showGuide() {
   $('#guide').classList.add('on');
 }
 $('#guideX').onclick = () => $('#guide').classList.remove('on');
+$('#evimgX').onclick = () => $('#evimg').classList.remove('on');
 function fly(from, to, done) {
   if (!from || !to) return done && done();
   const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
@@ -1329,8 +1339,9 @@ $('#zrot').onclick = () => {
 };
 $('#zevt').onclick = () => {
   const f = plan(), E = (f && f.events) || [];
-  $('#evt').innerHTML = `<h3>${sx(esc(t('evt')))}</h3>` + E.map(e => `<div class="ev"><b>${sx(esc(e.name))}</b><p>${esc(e.text || '')}</p></div>`).join('') + `<button class="go" type="button" id="evtX">${sx(esc(t('close')))}</button>`;
+  $('#evt').innerHTML = `<h3>${sx(esc(t('evt')))}</h3>` + E.map(e => e.row ? `<div class="evrow">${e.row.map(c => `<button type="button" class="ev evb" data-img="${esc(c.image || '')}"><b>${sx(esc(c.name))}</b><small>${sx(esc(t('look')))}</small></button>`).join('')}</div>` : `<div class="ev"><b>${sx(esc(e.name))}</b><p>${esc(e.text || '')}</p></div>`).join('') + `<button class="go" type="button" id="evtX">${sx(esc(t('close')))}</button>`;
   $('#evt').classList.add('on'); $('#evtX').onclick = () => $('#evt').classList.remove('on');
+  $('#evt').querySelectorAll('.evb').forEach(b => b.onclick = () => { if (!b.dataset.img) return; $('#evimg img').src = b.dataset.img; $('#evimgX').innerHTML = sx(esc(t('close'))); $('#evimg').classList.add('on'); });
 };
 const askedDot = {};
 function askDot(f) {
@@ -1515,7 +1526,7 @@ function paintLoc() {
   const f = onMapView() && plan();
   $('#locBtn').classList.toggle('show', !!ls.get('gb_loc_asked') || !!(f && f.dotToggle));
   document.body.classList.toggle('locshow', $('#locBtn').classList.contains('show'));
-  $('#locBtn').classList.toggle('on', ls.get('gb_loc') === 'on' && !(f && dotHid(f)));
+  $('#locBtn').classList.toggle('on', ls.get('gb_loc') === 'on' && !!myPos && !(f && dotHid(f)));
   trackLoc();
 }
 const tracking = () => !!(me && me.docId && me.t && Date.now() - me.t <= TRACK_MS && ls.get('gb_loc') === 'on');
@@ -1535,9 +1546,9 @@ $('#locBtn').onclick = async () => {
     }
     manZone = null; layZone = null; delete manRot[f.name]; rotSnap = true; drawZoneBar(f); paintLoc(); drawDot(); return;
   }
-  if (ls.get('gb_loc') === 'on') { ls.set('gb_loc', 'off'); stopGeo(); myPos = null; if (!SIM) venueOK = passOK(); }
+  if (ls.get('gb_loc') === 'on' && myPos) { ls.set('gb_loc', 'off'); stopGeo(); myPos = null; if (!SIM) venueOK = passOK(); }
   else if (await geoDenied()) { dialog(`<h3>${sx(esc(t('locT')))}</h3><p>${esc(t('locDenied'))}</p>`, [{ label: t('ok'), primary: true }]); }
-  else { ls.set('gb_loc', 'on'); autoFloor = false; if (onMapView() || cur === 'entry') startGeo(); }
+  else { ls.set('gb_loc', 'on'); autoFloor = false; startGeo(); }
   paintLoc(); drawDot(); gateUI();
 };
 $('#testIn').onclick = () => { testPass = true; venueOK = true; gateUI(); enterIfReady(); };
@@ -1759,6 +1770,7 @@ function venueToast(big, small, way) {
   el.classList.add('on'); clearTimeout(vtTm); vtTm = setTimeout(() => el.classList.remove('on'), wi >= 0 ? 7000 : 3000);
 }
 function onFix(np) {
+  const first = !myPos || !$('#locBtn').classList.contains('on');
   if (!SIM) { const near = venueDist(np) <= (C.GATE_M || 50); if (near) ls.set('gb_vpass', { t: Date.now() }); venueOK = near || passOK(); gateUI(); enterIfReady(); }
   track(np, 'gps');
   nearAsk(np);
@@ -1772,7 +1784,7 @@ function onFix(np) {
   }
   stepped = false;
   if (lastFix && meters(lastFix, np) >= 1) { lastFix = np; stepped = true; walking(true); } else if (!lastFix) { lastFix = np; stepped = true; first = true; } else if (!myPos || meters(myPos, np) < .1) walking(false);
-  myPos = np; if (onMapView()) drawDot();
+  myPos = np; if (first) paintLoc(); if (onMapView()) drawDot();
   const fi = $('#fieldinfo'); if (fi) fi.textContent = np.sim ? '가상 위치' : `${np.lat.toFixed(6)}, ${np.lng.toFixed(6)}${np.acc ? ` · ±${Math.round(np.acc)}m` : ''}`;
 }
 let TEST = framed || !!C.TEST_ENTRY;
