@@ -117,7 +117,7 @@ window.SITE = {
       ],
       zoneLayer: { "제품인터랙션": "product", "리빙": "living", "모빌리티": "mobility", "공간": "spatial", "미디어": "media" },
       hall: [30, 29, 749, 1782], hallZone: "제품인터랙션", hallHi: true,
-      dotToggle: true, dotAsk: true, tapZones: true, zoneOrder: ["제품인터랙션", "리빙", "모빌리티", "미디어", "공간"],
+      dotToggle: true, dotAsk: true, tapZones: true, viewZones: true, zoneOrder: ["제품인터랙션", "리빙", "모빌리티", "미디어", "공간"],
       events: [
         { name: "오프닝데이", text: "행사가 종료되었습니다." },
         { row: [{ name: "스가츠네 코리아", image: "img/ev_sugatsune.jpg" }, { name: "CABOOKS", image: "img/ev_cabooks.jpg" }] },
