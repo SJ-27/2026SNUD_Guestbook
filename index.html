@@ -205,6 +205,7 @@ body.exit:not(.locshow) #exitBtn{right:62px}
 #goods .gagree input{flex:none;appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:1px 0 0;border:1.5px solid #141414;border-radius:0;background:#fff;display:grid;place-items:center}
 #goods .gagree input:checked{background:#141414}
 #goods .gagree input:checked::after{content:'';width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
+#goods .gship{margin:0;font-size:13px;line-height:1.5;font-weight:700;border-left:3px solid #141414;padding-left:8px}
 #goods .gmsg{margin:0;font-size:13px;min-height:1em}
 #goods .glink:disabled{opacity:.5}
 #goods .gfoot{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px))}
@@ -1790,6 +1791,7 @@ function drawGoods() {
     <section class="gbox"><h4>${sx(esc('현장 구매'))}</h4><p class="gdesc">${esc('전시장 데스크의 학생에게 문의해 주세요. 계좌 이체도 가능합니다.')}</p>
       <div class="gacct"><span id="gAcct">${B.number ? esc(`${B.bank || ''} ${B.number}${B.holder ? ' (' + B.holder + ')' : ''}`.trim()) : esc('계좌 정보 준비 중')}</span><button type="button" class="gcopy" id="gCopy" ${B.number ? '' : 'disabled'}>${sx(esc('복사'))}</button></div></section>
     <section class="gbox"><h4>${sx(esc('온라인 구매 · 도록 예약'))}</h4><p class="gdesc">${esc('전화번호와 원하시는 물품을 남겨 주시면, 전시가 끝난 뒤 재고를 확인하고 연락드립니다.')}</p>
+      <p class="gship">${esc('온라인 구매와 도록 예약은 배송비가 추가됩니다. 1개 3,000원, 2개부터 5,000원~')}</p>
       <label class="gfield"><span>${esc('전화번호')}</span><input id="gPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" maxlength="20"></label>
       <div class="gitems">${OI.map((n, k) => `<div class="gitem"><span>${esc(n)}</span><div class="gstep"><button type="button" data-q="-1" data-k="${k}" aria-label="빼기">−</button><b id="gq${k}">0</b><button type="button" data-q="1" data-k="${k}" aria-label="더하기">+</button></div></div>`).join('')}</div>
       <label class="gagree"><input type="checkbox" id="gAgree"><span>${esc('연락을 위한 전화번호 수집에 동의합니다. (전시 관련 연락 외에는 쓰지 않으며, 연락이 끝나면 파기합니다.)')}</span></label>

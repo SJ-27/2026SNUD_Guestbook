@@ -198,7 +198,7 @@ window.SITE = {
       },
       {
           "name": "무주소 無住所 키캡 키링",
-          "price": "",
+          "price": "9,000원",
           "images": [
               "img/goods/keycap1.jpg",
               "img/goods/keycap2.jpg"
@@ -208,7 +208,7 @@ window.SITE = {
       },
       {
           "name": "무주소 無住所 에코백",
-          "price": "",
+          "price": "24,000원",
           "images": [
               "img/goods/bag1.jpg",
               "img/goods/bag2.jpg",
@@ -233,7 +233,7 @@ window.SITE = {
       },
       {
           "name": "도록 예약",
-          "price": "",
+          "price": "30,000원 + 배송비",
           "images": [
               "img/goods/book1.jpg",
               "img/goods/book2.jpg",
