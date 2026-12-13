@@ -171,7 +171,7 @@ body.exit:not(.locshow) #exitBtn{right:62px}
 #goods .gtrack{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
 #goods .gtrack::-webkit-scrollbar{display:none}
 #goods .gslide{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;overflow-y:auto;padding:4px 16px 12px;display:flex;flex-direction:column;gap:10px}
-#goods .gimg{flex:none;width:100%;aspect-ratio:1/1;max-height:52vh;border:1.5px solid #141414;background:#fff;display:grid;place-items:center;overflow:hidden;align-self:center}
+#goods .gimg{flex:none;width:100%;aspect-ratio:4/3;max-height:46vh;border:1.5px solid #141414;background:#fff;display:grid;place-items:center;overflow:hidden;align-self:center}
 #goods .gimg img{width:100%;height:100%;object-fit:contain;display:block}
 #goods .gimg span{font-size:13px;color:#141414;opacity:.5}
 #goods .ghead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -179,7 +179,34 @@ body.exit:not(.locshow) #exitBtn{right:62px}
 #goods .gprice{font-size:16px;font-weight:700;margin-left:auto}
 #goods .gdesc{margin:0;font-size:14px;line-height:1.6;white-space:pre-line;word-break:keep-all}
 #goods .gdesc.empty{opacity:.5}
-#goods .glink{flex:none;height:48px;display:grid;place-items:center;border:1.5px solid #141414;background:#141414;color:#fff;font-weight:700;text-decoration:none}
+#goods .glink{flex:none;height:48px;width:100%;display:grid;place-items:center;border:1.5px solid #141414;border-radius:0;background:#141414;color:#fff;font-weight:700;font-size:15px;text-decoration:none}
+#goods .gthumbs{display:flex;gap:6px;flex:none}
+#goods .gthumbs button{width:52px;height:52px;padding:0;border:1.5px solid #141414;background:#fff;opacity:.45}
+#goods .gthumbs button.on{opacity:1}
+#goods .gthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+#goods .gspec{margin:0;font-size:12px;line-height:1.6;white-space:pre-line;border-top:1.5px solid #141414;border-bottom:1.5px solid #141414;padding:6px 0}
+#goods .gnotes{margin:0;padding:0;list-style:none;font-size:12px;line-height:1.6}
+#goods .gnotes li::before{content:'* '}
+#goods .gbuy{background:#fff;color:#141414;margin-top:auto}
+#goods .gbox{border:1.5px solid #141414;padding:12px;display:flex;flex-direction:column;gap:10px}
+#goods .gbox h4{margin:0;font-size:16px}
+#goods .gacct{display:flex;align-items:center;gap:8px;border:1.5px solid #141414;padding:0 0 0 10px;min-height:44px;font-size:14px}
+#goods .gacct span{flex:1;min-width:0;word-break:break-all}
+#goods .gcopy{flex:none;height:44px;padding:0 14px;border:0;border-left:1.5px solid #141414;background:#141414;color:#fff;font-weight:700}
+#goods .gcopy:disabled{background:#fff;color:#141414;opacity:.4}
+#goods .gfield{display:flex;flex-direction:column;gap:4px;font-size:13px}
+#goods .gfield input{height:44px;border:1.5px solid #141414;border-radius:0;padding:0 10px;font-size:16px;background:#fff;color:#141414}
+#goods .gitems{display:flex;flex-direction:column;gap:6px}
+#goods .gitem{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+#goods .gstep{display:flex;align-items:center;border:1.5px solid #141414}
+#goods .gstep button{width:36px;height:34px;border:0;background:#fff;color:#141414;font-size:18px;padding:0}
+#goods .gstep b{min-width:28px;text-align:center;font-size:14px;border-left:1.5px solid #141414;border-right:1.5px solid #141414;line-height:34px}
+#goods .gagree{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.5}
+#goods .gagree input{flex:none;appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:1px 0 0;border:1.5px solid #141414;border-radius:0;background:#fff;display:grid;place-items:center}
+#goods .gagree input:checked{background:#141414}
+#goods .gagree input:checked::after{content:'';width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
+#goods .gmsg{margin:0;font-size:13px;min-height:1em}
+#goods .glink:disabled{opacity:.5}
 #goods .gfoot{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px))}
 #goods .gdots{display:flex;gap:6px}
 #goods .gdots i{width:8px;height:8px;border:1.5px solid #141414;background:#fff;display:block}
@@ -1750,18 +1777,47 @@ function showPanel(k) {
 }
 let wayKey = 'way0';
 function drawGoods() {
-  const G = C.GOODS || [], tr = $('#gTrack');
-  tr.innerHTML = G.map((g, i) => `<article class="gslide"><div class="gimg">${g.image ? `<img src="${esc(g.image)}" alt="${esc(g.name)}">` : `<span>${sx(esc(g.name))}</span>`}</div>
+  const G = C.GOODS || [], tr = $('#gTrack'), B = C.BANK || {}, OI = C.ORDER_ITEMS || [];
+  const slides = G.map((g, i) => { const im = g.images || (g.image ? [g.image] : []);
+    return `<article class="gslide"><div class="gimg">${im.length ? `<img src="${esc(im[0])}" alt="${esc(g.name)}">` : `<span>${sx(esc(g.name))}</span>`}</div>
+    ${im.length > 1 ? `<div class="gthumbs">${im.map((u, k) => `<button type="button" class="${k ? '' : 'on'}" data-gimg="${esc(u)}"><img src="${esc(u)}" alt=""></button>`).join('')}</div>` : ''}
     <div class="ghead"><h3 class="gname">${sx(esc(g.name))}</h3>${g.price ? `<span class="gprice">${sx(esc(g.price))}</span>` : ''}</div>
-    <p class="gdesc${g.desc ? '' : ' empty'}">${esc(g.desc || '설명 준비 중')}</p>
-    ${g.link ? `<a class="glink" href="${esc(g.link)}" target="_blank" rel="noopener">${sx(esc(g.linkLabel || t('look')))}</a>` : ''}</article>`).join('');
-  $('#gDots').innerHTML = G.map(() => '<i></i>').join('');
+    ${g.spec ? `<p class="gspec">${esc(g.spec)}</p>` : ''}
+    ${g.desc ? `<p class="gdesc">${esc(g.desc)}</p>` : ''}
+    ${(g.notes || []).length ? `<ul class="gnotes">${g.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+    <button type="button" class="glink gbuy">${sx(esc('구매 방법 보기'))}</button></article>`; });
+  slides.push(`<article class="gslide gorder"><h3 class="gname">${sx(esc('구매 방법'))}</h3>
+    <section class="gbox"><h4>${sx(esc('현장 구매'))}</h4><p class="gdesc">${esc('전시장 데스크의 학생에게 문의해 주세요. 계좌 이체도 가능합니다.')}</p>
+      <div class="gacct"><span id="gAcct">${B.number ? esc(`${B.bank || ''} ${B.number}${B.holder ? ' (' + B.holder + ')' : ''}`.trim()) : esc('계좌 정보 준비 중')}</span><button type="button" class="gcopy" id="gCopy" ${B.number ? '' : 'disabled'}>${sx(esc('복사'))}</button></div></section>
+    <section class="gbox"><h4>${sx(esc('온라인 구매 · 도록 예약'))}</h4><p class="gdesc">${esc('전화번호와 원하시는 물품을 남겨 주시면, 전시가 끝난 뒤 재고를 확인하고 연락드립니다.')}</p>
+      <label class="gfield"><span>${esc('전화번호')}</span><input id="gPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" maxlength="20"></label>
+      <div class="gitems">${OI.map((n, k) => `<div class="gitem"><span>${esc(n)}</span><div class="gstep"><button type="button" data-q="-1" data-k="${k}" aria-label="빼기">−</button><b id="gq${k}">0</b><button type="button" data-q="1" data-k="${k}" aria-label="더하기">+</button></div></div>`).join('')}</div>
+      <label class="gagree"><input type="checkbox" id="gAgree"><span>${esc('연락을 위한 전화번호 수집에 동의합니다. (전시 관련 연락 외에는 쓰지 않으며, 연락이 끝나면 파기합니다.)')}</span></label>
+      <button type="button" class="glink" id="gSend">${sx(esc('남기기'))}</button><p class="gmsg" id="gMsg"></p></section></article>`);
+  tr.innerHTML = slides.join('');
+  $('#gDots').innerHTML = slides.map(() => '<i></i>').join('');
+  const Q = OI.map(() => 0);
+  tr.querySelectorAll('[data-gimg]').forEach(b => b.onclick = () => { const sl = b.closest('.gslide'); sl.querySelector('.gimg img').src = b.dataset.gimg; sl.querySelectorAll('[data-gimg]').forEach(x => x.classList.toggle('on', x === b)); });
+  tr.querySelectorAll('.gbuy').forEach(b => b.onclick = () => tr.scrollTo({ left: tr.scrollWidth, behavior: 'smooth' }));
+  tr.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const k = +b.dataset.k; Q[k] = Math.max(0, Math.min(20, Q[k] + +b.dataset.q)); $('#gq' + k).textContent = Q[k]; });
+  $('#gCopy').onclick = async () => { const t = String(B.number || '').trim(); if (!t) return; try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (er) {} a.remove(); } $('#gCopy').innerHTML = sx(esc('복사됨')); setTimeout(() => { $('#gCopy').innerHTML = sx(esc('복사')); }, 1500); };
+  $('#gSend').onclick = async () => {
+    const ph = $('#gPhone').value.replace(/[^0-9]/g, ''), msg = $('#gMsg'), items = {};
+    OI.forEach((n, k) => { if (Q[k]) items[n] = Q[k]; });
+    if (ph.length < 9) { msg.textContent = '전화번호를 확인해 주세요.'; return; }
+    if (!Object.keys(items).length) { msg.textContent = '물품을 하나 이상 골라 주세요.'; return; }
+    if (!$('#gAgree').checked) { msg.textContent = '전화번호 수집에 동의해 주세요.'; return; }
+    $('#gSend').disabled = true; msg.textContent = '보내는 중…';
+    try { await store.put('orders', { phone: ph, items, name: me ? me.name : '', ...(TEST ? { test: true } : {}) }); msg.textContent = '접수되었습니다. 전시가 끝난 뒤 연락드릴게요.'; $('#gPhone').value = ''; OI.forEach((n, k) => { Q[k] = 0; $('#gq' + k).textContent = 0; }); $('#gAgree').checked = false; }
+    catch (e) { msg.textContent = '보내지 못했어요. 잠시 뒤 다시 시도해 주세요.'; }
+    $('#gSend').disabled = false;
+  };
   tr.scrollLeft = 0; goodsPos();
 }
 function goodsPos() {
-  const tr = $('#gTrack'), n = (C.GOODS || []).length, i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth));
+  const tr = $('#gTrack'), i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth));
   $('#gDots').querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === i));
-  $('#gNum').textContent = n ? `${Math.min(n, i + 1)} / ${n}` : '';
+  const m = $('#gDots').children.length; $('#gNum').textContent = m ? `${Math.min(m, i + 1)} / ${m}` : '';
 }
 $('#gTrack').addEventListener('scroll', () => requestAnimationFrame(goodsPos), {passive:true});
 function drawWays() {

@@ -90,6 +90,7 @@ input,button{font:inherit}
       <button class="btn on" data-tab="memos">후기</button>
       <button class="btn" data-tab="names">이름</button>
       <button class="btn" data-tab="stats">통계</button>
+      <button class="btn" data-tab="orders">굿즈 주문</button>
       <span class="sp"></span>
       <button class="btn ghost" id="logout">로그아웃</button>
     </div>
@@ -117,7 +118,7 @@ if (S && S.url && S.anonKey) {
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
   const sb = createClient(S.url, S.anonKey, { auth: { persistSession: true, storageKey: 'gb_sb_admin' } });
   const flat = r => ({ ...(r.data || {}), id: r.id, uid: r.uid, t: r.t });
-  let tab = 'memos', memos = [], authors = {}, names = [], clicks = [], chans = [];
+  let tab = 'memos', memos = [], authors = {}, names = [], clicks = [], orders = [], chans = [];
   saveSets = async v => { const { error } = await sb.from('settings').upsert({ id: 'site', t: Date.now(), data: v }); if (error) throw error; };
   $('#wipeOpen').onclick = () => { $('#wipe').classList.add('on'); $('#wipeIn').value = ''; $('#wipeGo').disabled = true; $('#wipeIn').focus(); };
   $('#wipeNo').onclick = () => $('#wipe').classList.remove('on');
@@ -144,14 +145,15 @@ if (S && S.url && S.anonKey) {
   });
 
   const loadAll = async () => {
-    const [m, a, n, st, ck] = await Promise.all([
+    const [m, a, n, st, ck, od] = await Promise.all([
       sb.from('memos').select('*').order('t', { ascending: false }).limit(5000),
       sb.from('memo_authors').select('*').limit(5000),
       sb.from('names').select('*').order('t', { ascending: false }).limit(5000),
       sb.from('settings').select('data').eq('id', 'site').maybeSingle(),
-      sb.from('clicks').select('*').order('t', { ascending: false }).limit(20000)
+      sb.from('clicks').select('*').order('t', { ascending: false }).limit(20000),
+      sb.from('orders').select('*').order('t', { ascending: false }).limit(5000)
     ]);
-    clicks = (ck.data || []).map(flat);
+    clicks = (ck.data || []).map(flat); orders = (od.data || []).map(flat);
     if (m.error || n.error) { $('#list').innerHTML = `<div class="msg">권한이 없어요.</div>`; return; }
     memos = (m.data || []).map(flat); names = (n.data || []).map(flat);
     authors = {}; (a.data || []).forEach(r => authors[r.id] = flat(r));
@@ -172,6 +174,11 @@ if (S && S.url && S.anonKey) {
   function draw() {
     $('#q').hidden = tab === 'stats';
     if (tab === 'stats') { $('#list').innerHTML = statsHTML(); return; }
+    if (tab === 'orders') {
+      const q = $('#q').value.trim(), L = orders.filter(o => !q || String(o.phone || '').includes(q.replace(/[^0-9]/g, '')) || JSON.stringify(o.items || {}).includes(q));
+      $('#list').innerHTML = `<div class="exp"><button class="btn" id="csvO">굿즈 주문 CSV</button></div><div class="meta">${orders.length}건</div>` + (L.map(o => `<div class="item"><div class="body">${esc(o.phone)} · ${esc(Object.entries(o.items || {}).map(([k, v]) => k + ' ' + v).join(', '))}${o.test ? ' · 테스트' : ''}<div class="meta">${esc(when(o.t))}${o.name ? ' · ' + esc(o.name) : ''}</div></div><button class="del" data-col="orders" data-id="${esc(o.id)}">삭제</button></div>`).join('') || '<div class="meta">아직 주문이 없어요.</div>');
+      return;
+    }
     if (tab === 'memos') {
       const q = $('#q').value.trim().toLowerCase();
       const whoOf = m => (authors[m.id] && authors[m.id].name) || m.name || '';
@@ -304,6 +311,13 @@ if (S && S.url && S.anonKey) {
     data.forEach(({ t, uid, data: d }) => rows.push([when(t), d.lat, d.lng, d.acc && Math.round(d.acc), d.sim, d.plan, d.x, d.y, d.note, d.ua, vid(uid)]));
     download(`muzuso_fieldlog_${stamp()}.csv`, rows);
   }
+  function csvOrders() {
+    if (!orders.length) { alert('기록 없음'); return; }
+    const IT = (window.SITE && window.SITE.ORDER_ITEMS) || [...new Set(orders.flatMap(o => Object.keys(o.items || {})))];
+    const rows = [['시각', '전화번호', ...IT, '방명록 성함', '테스트']];
+    [...orders].sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(o => rows.push([when(o.t), o.phone, ...IT.map(k => (o.items || {})[k] || ''), o.name || '', o.test ? 'Y' : '']));
+    download(`muzuso_orders_${stamp()}.csv`, rows);
+  }
   function csvClicks() {
     if (!clicks.length) { alert('기록 없음'); return; }
     const rows = [['시각', '전시장', '분류', '성함', '테스트', '방문자ID']];
@@ -316,6 +330,7 @@ if (S && S.url && S.anonKey) {
     if (e.target.id === 'csvM') return csvMemos();
     if (e.target.id === 'csvF') return csvField();
     if (e.target.id === 'csvC') return csvClicks();
+    if (e.target.id === 'csvO') return csvOrders();
     if (e.target.id === 'withTest') { withTest = e.target.checked; draw(); return; }
     const o = e.target.closest('[data-open]');
     if (o) { const id = o.dataset.open; opened.has(id) ? opened.delete(id) : opened.add(id); draw(); return; }
