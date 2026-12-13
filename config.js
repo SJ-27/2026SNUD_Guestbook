@@ -249,7 +249,7 @@ window.SITE = {
 
   ORDER_ITEMS: ["스티커", "책갈피 3종 세트", "책갈피 단품", "키캡 키링", "에코백", "올인원 세트", "도록"],
 
-  BANK: { bank: "", number: "", holder: "" },
+  BANK: { bank: "신한", number: "110-644-512662", holder: "신지호" },
 
   PARKING: [
     { name: "나들문 G14(추천)", links: { kmap: "https://kko.to/Cbz2vouAAu" } },
