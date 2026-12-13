@@ -116,7 +116,8 @@ body.exit:not(.locshow) #exitBtn{right:62px}
 #home.closed .circles{display:flex;animation:up .5s both}
 #home.closed .nb{cursor:pointer}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
-.circle{flex:1;max-width:180px;height:60px;border-radius:0;background:#fff;color:#141414;border:1.5px solid #141414;font-size:14px;font-weight:700;line-height:1.3;box-shadow:none}
+.circles{flex-wrap:wrap}
+.circle{flex:1 1 calc(50% - 4px);max-width:none;height:52px;border-radius:0;background:#fff;color:#141414;border:1.5px solid #141414;font-size:14px;font-weight:700;line-height:1.3;box-shadow:none}
 .circle.dark{background:var(--ink);color:#fff}
 .circles2{display:none;gap:8px;justify-content:center;width:100%;padding:0 14px 6px}
 #home.start .circles2{display:flex;animation:up .5s both}
@@ -162,6 +163,28 @@ body.exit:not(.locshow) #exitBtn{right:62px}
 .tabs button{height:44px;padding:0 14px;border-radius:99px;background:var(--card);font-weight:700;white-space:nowrap;font-size:15px}
 .tabs button.on{background:var(--ink);color:#fff}
 #map .top{flex-wrap:wrap;row-gap:10px}
+#goods{padding-left:0;padding-right:0}
+#goods .top{padding:0 16px}
+
+#goods .top{display:flex;align-items:center;gap:8px}
+#goods .gtitle{font-size:17px;font-weight:700}
+#goods .gtrack{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+#goods .gtrack::-webkit-scrollbar{display:none}
+#goods .gslide{flex:0 0 100%;min-width:0;scroll-snap-align:center;scroll-snap-stop:always;overflow-y:auto;padding:4px 16px 12px;display:flex;flex-direction:column;gap:10px}
+#goods .gimg{flex:none;width:100%;aspect-ratio:1/1;max-height:52vh;border:1.5px solid #141414;background:#fff;display:grid;place-items:center;overflow:hidden;align-self:center}
+#goods .gimg img{width:100%;height:100%;object-fit:contain;display:block}
+#goods .gimg span{font-size:13px;color:#141414;opacity:.5}
+#goods .ghead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#goods .gname{margin:0;font-size:20px;line-height:1.3}
+#goods .gprice{font-size:16px;font-weight:700;margin-left:auto}
+#goods .gdesc{margin:0;font-size:14px;line-height:1.6;white-space:pre-line;word-break:keep-all}
+#goods .gdesc.empty{opacity:.5}
+#goods .glink{flex:none;height:48px;display:grid;place-items:center;border:1.5px solid #141414;background:#141414;color:#fff;font-weight:700;text-decoration:none}
+#goods .gfoot{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+#goods .gdots{display:flex;gap:6px}
+#goods .gdots i{width:8px;height:8px;border:1.5px solid #141414;background:#fff;display:block}
+#goods .gdots i.on{background:#141414}
+#goods .gnum{font-size:12px;min-width:36px;text-align:right}
 #ways .waytabs{display:flex;padding:0 16px 12px;gap:6px;flex:none}
 #ways .waytabs button{flex:1;padding:0 4px;font-size:12px;line-height:1.25;min-height:44px}
 #ways .waybody{flex:1;min-height:0;overflow:auto;padding:4px 16px 16px;display:flex;flex-direction:column}
@@ -443,6 +466,7 @@ body,#home,#pc,#post{background:#fff}
     <button class="circle dark" data-to="map" data-t="map"></button>
     <button class="circle" data-to="memo" data-t="memo"></button>
     <button class="circle" data-to="ways" data-panel="park" data-t="parkBtn"></button>
+    <button class="circle" data-to="goods" data-t="goodsBtn"></button>
   </div>
   <div class="pager">
     <button class="icon" id="prevPg" aria-label="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -475,6 +499,15 @@ body,#home,#pc,#post{background:#fff}
   </div>
   <div class="tabs waytabs" id="wayTabs"></div>
   <div class="waybody" id="wayBody"></div>
+</section>
+
+<section class="view" id="goods">
+  <div class="top">
+    <button class="icon" data-back aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="gtitle" data-t="goodsBtn"></div>
+  </div>
+  <div class="gtrack" id="gTrack"></div>
+  <div class="gfoot"><div class="gdots" id="gDots"></div><span class="gnum" id="gNum"></span></div>
 </section>
 
 <section class="view" id="memo">
@@ -533,25 +566,25 @@ const LANGS = {
   etc:{label:'Other', fonts:['Noto Sans','Noto Serif'], sample:'Name'},
 };
 const T = {
-  ko:{ok:'확인',parkBtn:'주차장',noMore:"이제 안 보기",zall:'한눈에 보기',guideH:"사이트 안내",guide:["{N}을 눌러 방명록 이름을 바꾸고, 표지를 누르시면 방명록을 둘러보실 수 있습니다.", "전시장 내부의 이름을 눌러 작품 제목과 설명을 보실 수 있습니다.", "{L}를 켜시면 오가는 길 안내를 받을 수 있습니다.", "'후기 남기기'에서 자유롭게 후기를 남겨보세요."],zcyc:'구역 이동',evt:'이벤트 소개',close:'닫기',wideQ:'전시장이 넓습니다. 위치 안내 기능을 켤까요?',narrow:'전시장이 좁아 위치가 정확하지 않을 수 있습니다.',nearQ:'전시장 안내로 이동할까요?',ynY:'예',ynN:'아니오',hello:'환영합니다',bye:'안녕히 가십시오',cont:n=>`전시는 ${n}에서 계속됩니다`,routeTab:'통행로',walkTab:'오가는 길',askName:'성함을 입력해주세요',total:'누적 방문',today:'오늘 방문',day:n=>n>0?`${n}일차`:`전시 ${1-n}일 전`,ppl:n=>`${n}명`,
+  ko:{ok:'확인',goodsBtn:'굿즈 둘러보기',parkBtn:'주차장',noMore:"이제 안 보기",zall:'한눈에 보기',guideH:"사이트 안내",guide:["{N}을 눌러 방명록 이름을 바꾸고, 표지를 누르시면 방명록을 둘러보실 수 있습니다.", "전시장 내부의 이름을 눌러 작품 제목과 설명을 보실 수 있습니다.", "{L}를 켜시면 오가는 길 안내를 받을 수 있습니다.", "'후기 남기기'에서 자유롭게 후기를 남겨보세요."],zcyc:'구역 이동',evt:'이벤트 소개',close:'닫기',wideQ:'전시장이 넓습니다. 위치 안내 기능을 켤까요?',narrow:'전시장이 좁아 위치가 정확하지 않을 수 있습니다.',nearQ:'전시장 안내로 이동할까요?',ynY:'예',ynN:'아니오',hello:'환영합니다',bye:'안녕히 가십시오',cont:n=>`전시는 ${n}에서 계속됩니다`,routeTab:'통행로',walkTab:'오가는 길',askName:'성함을 입력해주세요',total:'누적 방문',today:'오늘 방문',day:n=>n>0?`${n}일차`:`전시 ${1-n}일 전`,ppl:n=>`${n}명`,
       map:'전시 지도/<br>도슨트',memo:'후기<br>남기기',guest:'방명록<br>둘러보기',route:'오시는 길/<br>주차장',write:'전시 입장',preview:'배치 미리보기',look:'살펴보기',goTo:n=>{const c=n.charCodeAt(n.length-1)-44032,j=c>=0&&c<11172?c%28:0;return `${n}${j&&j!==8?'으로':'로'} 가기`;},drawing:'지도 그리는 중',find:'찾아오기',park:'근처 주차장',way:n=>`오시는 길<br>(${n})`,nmap:'네이버 지도',kmap:'카카오맵',gmap:'구글 지도',
       anon:'익명으로 남기기',editBtn:'수정',move:'옮기기',stick:'붙이기',cancel:'취소',next:'다음',save:'수정',yes:'네',no:'아니요',
       confirm:'이 성함이 맞나요?',welcome:n=>`환영합니다<br>${n}님`,revisit:'날짜가 지났습니다.<br>새 이름을 적을까요?',
       locT:'내 위치를 켤까요?',locB:'허용하면 도면에 내 위치가 표시되고, 허용하지 않으면 표시되지 않아요.',locY:'위치 켜기',locN:'안 할게요',locDenied:'이 사이트의 위치 권한이 거부되어 있어요. 브라우저의 사이트 설정에서 위치를 허용으로 바꾼 뒤 다시 눌러주세요.',
       outside:'전시장 밖이에요',soon:'지도 넣는 중',badName:'부적절한 성함입니다. 성함을 다시 입력해주세요.',gateAsk:'전시장 근처에서만 입장할 수 있어요. 위치를 켜주세요.',gateOff:'위치를 켜야 입장할 수 있어요',gateFar:'전시장 근처(50m 이내)에서만 입장할 수 있어요',zone:n=>`${n} 구역`,entrance:'전시장 입구',locOff:'위치 꺼짐',locWait:'위치 확인 중',inOther:n=>`${n}에 있어요`,warn:'선택한 언어에 따라 폰트가 깨질 수 있어요',pc:'모바일 환경에서 이용해주세요'},
-  en:{ok:'OK',parkBtn:'Parking',noMore:"Don't show again",zall:'See all',guideH:"About this site",guide:["Tap {N} to change your guestbook name, and tap the cover to browse the guestbook.", "Tap a name inside the venue to see the work's title and description.", "Turn on {L} for directions between the two venues.", "Leave your thoughts freely in 'Leave a note'."],zcyc:'Next zone',evt:'Events',close:'Close',wideQ:'The venue is large. Turn on location guide?',narrow:'The venue is small, so your location may be inaccurate.',nearQ:'Open the exhibition guide?',ynY:'Yes',ynN:'No',hello:'Welcome',bye:'Goodbye',cont:n=>`The exhibition continues at ${n}`,routeTab:'Walkway',walkTab:'Between venues',askName:'Enter your name',total:'Visitors',today:'Today',day:n=>n>0?`Day ${n}`:`${1-n} day${1-n>1?'s':''} to go`,ppl:n=>`${n}`,
+  en:{ok:'OK',goodsBtn:'Goods',parkBtn:'Parking',noMore:"Don't show again",zall:'See all',guideH:"About this site",guide:["Tap {N} to change your guestbook name, and tap the cover to browse the guestbook.", "Tap a name inside the venue to see the work's title and description.", "Turn on {L} for directions between the two venues.", "Leave your thoughts freely in 'Leave a note'."],zcyc:'Next zone',evt:'Events',close:'Close',wideQ:'The venue is large. Turn on location guide?',narrow:'The venue is small, so your location may be inaccurate.',nearQ:'Open the exhibition guide?',ynY:'Yes',ynN:'No',hello:'Welcome',bye:'Goodbye',cont:n=>`The exhibition continues at ${n}`,routeTab:'Walkway',walkTab:'Between venues',askName:'Enter your name',total:'Visitors',today:'Today',day:n=>n>0?`Day ${n}`:`${1-n} day${1-n>1?'s':''} to go`,ppl:n=>`${n}`,
       map:'Map/<br>Docent',memo:'Leave a<br>note',guest:'View<br>guestbook',route:'Getting here/<br>Parking',write:'Enter',preview:'Preview layout',look:'View',goTo:n=>`Go to ${n}`,drawing:'Map in progress',find:'Getting<br>here',park:'Parking nearby',way:n=>`Getting here<br>(${n})`,nmap:'Naver Map',kmap:'KakaoMap',gmap:'Google Maps',
       anon:'Post anonymously',editBtn:'Edit',move:'Move',stick:'Stick',cancel:'Cancel',next:'Next',save:'Save',yes:'Yes',no:'No',
       confirm:'Is this your name?',welcome:n=>`Welcome,<br>${n}`,revisit:"It's a new day.<br>Sign the guestbook again?",
       locT:'Turn on location?',locB:"If you allow it, your position appears on the map. If not, it won't be shown.",locY:'Turn on',locN:'Not now',locDenied:'Location access is blocked for this site. Allow it in your browser’s site settings, then tap again.',
       outside:"You're outside the venue",soon:'Map in progress',badName:"This name isn't allowed. Please enter your name again.",gateAsk:'You can enter only near the venue. Please turn on location.',gateOff:'Turn on location to enter',gateFar:'You can enter only within 50m of the venue',zone:n=>`${n} zone`,entrance:'Entrance',locOff:'Location off',locWait:'Locating…',inOther:n=>`You're in ${n}`,warn:'Some fonts may not display every character',pc:'Please open this page on a mobile device'},
-  ja:{ok:'OK',parkBtn:'駐車場',noMore:"今後表示しない",zall:'全体を見る',guideH:"サイト案内",guide:["{N}を押すと芳名録の名前を変更でき、表紙を押すと芳名録を見られます。", "会場内の名前を押すと作品のタイトルと説明が見られます。", "{L}をオンにすると会場間の道の案内が受けられます。", "「感想を書く」で自由に感想を残してください。"],zcyc:'エリア移動',evt:'イベント紹介',close:'閉じる',wideQ:'会場は広いです。位置案内をオンにしますか？',narrow:'会場が狭いため、位置が正確でない場合があります。',nearQ:'展示ガイドに移動しますか？',ynY:'はい',ynN:'いいえ',hello:'ようこそ',bye:'ありがとうございました',cont:n=>`展示は${n}に続きます`,routeTab:'通路',walkTab:'会場間の道',askName:'お名前を入力してください',total:'累計来場',today:'本日来場',day:n=>n>0?`${n}日目`:`開幕まで${1-n}日`,ppl:n=>`${n}人`,
+  ja:{ok:'OK',goodsBtn:'グッズを見る',parkBtn:'駐車場',noMore:"今後表示しない",zall:'全体を見る',guideH:"サイト案内",guide:["{N}を押すと芳名録の名前を変更でき、表紙を押すと芳名録を見られます。", "会場内の名前を押すと作品のタイトルと説明が見られます。", "{L}をオンにすると会場間の道の案内が受けられます。", "「感想を書く」で自由に感想を残してください。"],zcyc:'エリア移動',evt:'イベント紹介',close:'閉じる',wideQ:'会場は広いです。位置案内をオンにしますか？',narrow:'会場が狭いため、位置が正確でない場合があります。',nearQ:'展示ガイドに移動しますか？',ynY:'はい',ynN:'いいえ',hello:'ようこそ',bye:'ありがとうございました',cont:n=>`展示は${n}に続きます`,routeTab:'通路',walkTab:'会場間の道',askName:'お名前を入力してください',total:'累計来場',today:'本日来場',day:n=>n>0?`${n}日目`:`開幕まで${1-n}日`,ppl:n=>`${n}人`,
       map:'展示マップ/<br>ドーセント',memo:'感想を<br>書く',guest:'芳名録を<br>見る',route:'アクセス/<br>駐車場',write:'入場',preview:'配置プレビュー',look:'見る',goTo:n=>`${n}へ行く`,drawing:'地図作成中',find:'アクセス',park:'近くの駐車場',way:n=>`アクセス<br>(${n})`,nmap:'NAVERマップ',kmap:'カカオマップ',gmap:'Googleマップ',
       anon:'匿名で残す',editBtn:'編集',move:'移動',stick:'貼る',cancel:'キャンセル',next:'次へ',save:'保存',yes:'はい',no:'いいえ',
       confirm:'このお名前でよろしいですか？',welcome:n=>`ようこそ<br>${n}さん`,revisit:'日付が変わりました。<br>もう一度お名前を書きますか？',
       locT:'位置情報をオンにしますか？',locB:'許可すると地図に現在地が表示されます。許可しない場合は表示されません。',locY:'オンにする',locN:'しない',locDenied:'このサイトの位置情報がブロックされています。ブラウザのサイト設定で許可してから、もう一度押してください。',
       outside:'会場の外にいます',soon:'地図を準備中',badName:'不適切な名前です。名前をもう一度入力してください。',gateAsk:'会場の近くでのみ入場できます。位置情報をオンにしてください。',gateOff:'入場するには位置情報をオンにしてください',gateFar:'会場から50m以内でのみ入場できます',zone:n=>`${n}エリア`,entrance:'入口',locOff:'位置情報オフ',locWait:'位置を確認中',inOther:n=>`${n}にいます`,warn:'言語によってはフォントが正しく表示されない場合があります',pc:'モバイル端末でご覧ください'},
-  zh:{ok:'确定',parkBtn:'停车场',noMore:"不再显示",zall:'查看全部',guideH:"网站指南",guide:["点击{N}可修改留言簿上的名字，点击封面可浏览留言簿。", "点击展厅内的名字可查看作品标题和说明。", "开启{L}即可获得场馆间路线的导览。", "在“留下感想”中自由留下你的感想吧。"],zcyc:'切换区域',evt:'活动介绍',close:'关闭',wideQ:'展厅较大，要开启位置导览吗？',narrow:'展厅较小，位置可能不准确。',nearQ:'前往展览导览吗？',ynY:'是',ynN:'否',hello:'欢迎光临',bye:'再见',cont:n=>`展览在${n}继续`,routeTab:'通道',walkTab:'场馆间路线',askName:'请输入你的名字',total:'累计参观',today:'今日参观',day:n=>n>0?`第${n}天`:`距开幕${1-n}天`,ppl:n=>`${n}人`,
+  zh:{ok:'确定',goodsBtn:'浏览周边',parkBtn:'停车场',noMore:"不再显示",zall:'查看全部',guideH:"网站指南",guide:["点击{N}可修改留言簿上的名字，点击封面可浏览留言簿。", "点击展厅内的名字可查看作品标题和说明。", "开启{L}即可获得场馆间路线的导览。", "在“留下感想”中自由留下你的感想吧。"],zcyc:'切换区域',evt:'活动介绍',close:'关闭',wideQ:'展厅较大，要开启位置导览吗？',narrow:'展厅较小，位置可能不准确。',nearQ:'前往展览导览吗？',ynY:'是',ynN:'否',hello:'欢迎光临',bye:'再见',cont:n=>`展览在${n}继续`,routeTab:'通道',walkTab:'场馆间路线',askName:'请输入你的名字',total:'累计参观',today:'今日参观',day:n=>n>0?`第${n}天`:`距开幕${1-n}天`,ppl:n=>`${n}人`,
       map:'展览地图/<br>导览',memo:'留下<br>感想',guest:'浏览<br>留言簿',route:'交通/<br>停车场',write:'入场',preview:'布局预览',look:'查看',goTo:n=>`前往${n}`,drawing:'地图绘制中',find:'交通指南',park:'附近停车场',way:n=>`交通<br>(${n})`,nmap:'Naver地图',kmap:'Kakao地图',gmap:'谷歌地图',
       anon:'匿名留言',editBtn:'编辑',move:'移动',stick:'贴上',cancel:'取消',next:'下一步',save:'保存',yes:'是',no:'否',
       confirm:'这个名字对吗？',welcome:n=>`欢迎光临<br>${n}`,revisit:'日期已变更。<br>要重新签名吗？',
@@ -701,13 +734,14 @@ let pendingPanel = null, entryTried = false;
 let cur = null;
 function route() {
   const h = location.hash.slice(1);
-  const v = !me ? ({ ways:'ways', write:'entry' }[h] || 'start') : ({ guest:'guest', map:'map', ways:'ways', post:'post', memo:'memo', start:'start' }[h] || 'home');
+  const v = !me ? ({ ways:'ways', write:'entry' }[h] || 'start') : ({ guest:'guest', map:'map', ways:'ways', goods:'goods', post:'post', memo:'memo', start:'start' }[h] || 'home');
   const homeLike = v === 'entry' || v === 'home' || v === 'guest' || v === 'start';
   const mapLike = v === 'map' || v === 'post' || v === 'route';
   $('#home').classList.toggle('on', homeLike);
   $('#map').classList.toggle('on', mapLike);
   $('#memo').classList.toggle('on', v === 'memo');
   $('#ways').classList.toggle('on', v === 'ways');
+  $('#goods').classList.toggle('on', v === 'goods'); if (v === 'goods' && cur !== 'goods') drawGoods();
   document.body.classList.toggle('exit', v === 'home' || v === 'ways');
   if (v === 'ways' && cur !== 'ways') { if (pendingPanel) wayKey = pendingPanel; drawWays(); }
   $('#post').classList.toggle('on', v === 'post');
@@ -1715,6 +1749,21 @@ function showPanel(k) {
   p.innerHTML = panelHTML(k); p.scrollTop = 0;
 }
 let wayKey = 'way0';
+function drawGoods() {
+  const G = C.GOODS || [], tr = $('#gTrack');
+  tr.innerHTML = G.map((g, i) => `<article class="gslide"><div class="gimg">${g.image ? `<img src="${esc(g.image)}" alt="${esc(g.name)}">` : `<span>${sx(esc(g.name))}</span>`}</div>
+    <div class="ghead"><h3 class="gname">${sx(esc(g.name))}</h3>${g.price ? `<span class="gprice">${sx(esc(g.price))}</span>` : ''}</div>
+    <p class="gdesc${g.desc ? '' : ' empty'}">${esc(g.desc || '설명 준비 중')}</p>
+    ${g.link ? `<a class="glink" href="${esc(g.link)}" target="_blank" rel="noopener">${sx(esc(g.linkLabel || t('look')))}</a>` : ''}</article>`).join('');
+  $('#gDots').innerHTML = G.map(() => '<i></i>').join('');
+  tr.scrollLeft = 0; goodsPos();
+}
+function goodsPos() {
+  const tr = $('#gTrack'), n = (C.GOODS || []).length, i = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth));
+  $('#gDots').querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === i));
+  $('#gNum').textContent = n ? `${Math.min(n, i + 1)} / ${n}` : '';
+}
+$('#gTrack').addEventListener('scroll', () => requestAnimationFrame(goodsPos), {passive:true});
 function drawWays() {
   const W = C.WAYS || [], K = [...W.map((w, i) => ['way' + i, wayLabel(w)]), ['park', t('park')]];
   if (!K.some(([k]) => k === wayKey)) wayKey = K[0][0];
