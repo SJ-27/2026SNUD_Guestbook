@@ -7,7 +7,7 @@ window.SHOP = {
 
   SHIP: { small: 2000, smallName: "준등기", big: 4000, bigName: "택배" },
 
-  PICKUP: null,
+  PICKUP: { label: "직접수령 (74동)", note: "서울대학교 74동에서 수령합니다. 수령 일정은 문자로 안내드립니다." },
 
   SELLER: "SNU DESIGN WEEK 2026 졸업전시준비위원회",
   CONTACT: { label: "인스타그램 @snudesignweek", url: "https://www.instagram.com/snudesignweek/" },
