@@ -399,10 +399,7 @@ function showStep(n) {
   document.querySelectorAll('[data-st]').forEach(e => e.classList.toggle('on', +e.dataset.st === n));
   if (n === 2) {
     const k = calc();
-    $('#mini').innerHTML = C.ITEMS.filter(i => cart[i.id]).map(i => `<div class="l"><span>${esc(i.name)} × ${cart[i.id]}</span><span>${won(i.price * cart[i.id])}</span></div>`).join('')
-      + (k.disc ? `<div class="l"><span>할인 ${k.rate}%</span><span>−${won(k.disc)}</span></div>` : '')
-      + `<div class="l"><span>배송비${k.shipName ? ` (${esc(k.shipName)})` : ''}</span><span>${won(k.ship)}</span></div>`
-;
+    $('#mini').innerHTML = C.ITEMS.filter(i => cart[i.id]).map(i => `<div class="l"><span>${esc(i.name)} × ${cart[i.id]}개</span></div>`).join('');
     $('#payTot').textContent = won(k.total);
   }
 }
