@@ -332,7 +332,7 @@ function drawGrid() {
   $('#grid').innerHTML = C.BROWSE.map(id => {
     const it = IT[id];
     const pr = id === 'bmset' ? bmPrice : won(it.price);
-    return `<a class="card${it.featured ? ' feat' : ''}" href="#/item/${id}"><div class="ph"><img src="${esc(it.images[0])}" alt="" loading="lazy"></div><div class="tx">${it.featured ? '<span class="tag">예약</span>' : ''}<span class="nm"><span class="sx">${esc(it.name)}</span></span><span class="pr">${pr}</span></div></a>`;
+    return `<a class="card${it.featured ? ' feat' : ''}" href="#/item/${id}"><div class="ph"><img src="${esc(it.images[0])}" alt="" loading="lazy"></div><div class="tx"><span class="nm"><span class="sx">${esc(it.name)}</span></span><span class="pr">${pr}</span></div></a>`;
   }).join('');
 }
 
