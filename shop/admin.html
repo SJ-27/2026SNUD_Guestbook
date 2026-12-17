@@ -79,7 +79,7 @@ h1{font-size:22px;margin:0 0 16px}
     </div>
     <div class="cards" id="cards"></div>
     <div class="bar" id="bar">
-      <input id="q" type="search" placeholder="이름 · 전화번호 · 주문번호 · 주소 검색">
+      <input id="q" type="search" placeholder="이름 · 입금자명 · 전화번호 · 주문번호 · 주소 검색">
       <select id="f">
         <option value="">전체</option>
         <option value="wait">입금 확인 전</option>
@@ -93,7 +93,7 @@ h1{font-size:22px;margin:0 0 16px}
   </section>
 </main>
 <div id="zoom" hidden><img alt=""></div>
-<script src="config.js?v=1218j"></script>
+<script src="config.js?v=1218k"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -145,7 +145,7 @@ function filtered() {
     if (f === 'pickup' && !o.pickup) return false;
     if (f === 'test' && !o.test) return false;
     if (!q) return true;
-    return [o.code, o.name, o.addr, o.memo].some(v => String(v || '').toLowerCase().includes(q)) || (qd.length >= 3 && String(o.phone || '').replace(/\D/g, '').includes(qd));
+    return [o.code, o.name, o.payer, o.addr, o.memo].some(v => String(v || '').toLowerCase().includes(q)) || (qd.length >= 3 && String(o.phone || '').replace(/\D/g, '').includes(qd));
   });
 }
 
@@ -181,7 +181,7 @@ function draw() {
         <button class="st${s.sent ? ' on' : ''}" data-s="${o.id}:sent">${s.sent ? (o.pickup ? '수령 완료됨' : '발송 완료됨') : (o.pickup ? '수령 완료' : '발송 완료')}</button>
         <button class="del" data-d="${o.id}">삭제</button></div>
       <div class="bd">
-        <div><div class="k">주문자</div><div><b>${esc(o.name)}</b> · ${esc(o.phone)}</div>${o.pickup ? '<div class="k">수령</div><div>직접수령</div>' : `<div class="k">배송지</div><div>(${esc(o.zip)}) ${esc(o.addr)}</div>`}${o.memo ? `<div class="k">요청사항</div><div class="memo">${esc(o.memo)}</div>` : ''}</div>
+        <div><div class="k">주문자</div><div><b>${esc(o.name)}</b> · ${esc(o.phone)}</div>${o.payer ? `<div class="k">입금자명</div><div>${esc(o.payer)}</div>` : ''}${o.pickup ? '<div class="k">수령</div><div>직접수령</div>' : `<div class="k">배송지</div><div>(${esc(o.zip)}) ${esc(o.addr)}</div>`}${o.memo ? `<div class="k">요청사항</div><div class="memo">${esc(o.memo)}</div>` : ''}</div>
         <div><div class="k">주문 상품</div><div>${items}</div><div class="k">할인</div>${dcs}</div>
         <div><div class="k">상품 금액</div><div>${won(o.subtotal)}</div><div class="k">할인 ${o.rate || 0}%</div><div>${o.discount ? '−' + won(o.discount) : '0원'}</div><div class="k">배송비</div><div>${won(o.shipFee)}</div><div class="k">최종 금액</div><div class="tot">${won(o.total)}</div></div>
       </div></div>`;
@@ -203,8 +203,8 @@ $('#list').addEventListener('click', async e => {
 $('#csv').onclick = () => {
   const L = [...filtered()].sort((a, b) => a.t - b.t);
   if (!L.length) { alert('내려받을 주문이 없어요.'); return; }
-  const head = ['주문번호', '주문시각', '이름', '전화번호', '우편번호', '주소', '수령방법', ...NAMES, '할인', '할인율', '상품금액', '할인금액', '배송비', '최종금액', '입금확인', '발송/수령완료', '요청사항', '증빙링크', '테스트'];
-  const rows = [head, ...L.map(o => [o.code, new Date(o.t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }), o.name, o.phone, o.zip, o.addr, o.ship, ...NAMES.map(n => (o.items || {})[n] || ''), (o.discounts || []).map(d => d.label).join(' / '), o.rate || 0, o.subtotal, o.discount, o.shipFee, o.total, st(o).paid ? 'Y' : '', st(o).sent ? 'Y' : '', o.memo, (o.discounts || []).map(d => d.link).filter(Boolean).join(' '), o.test ? 'Y' : ''])];
+  const head = ['주문번호', '주문시각', '이름', '입금자명', '전화번호', '우편번호', '주소', '수령방법', ...NAMES, '할인', '할인율', '상품금액', '할인금액', '배송비', '최종금액', '입금확인', '발송/수령완료', '요청사항', '증빙링크', '테스트'];
+  const rows = [head, ...L.map(o => [o.code, new Date(o.t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }), o.name, o.payer || '', o.phone, o.zip, o.addr, o.ship, ...NAMES.map(n => (o.items || {})[n] || ''), (o.discounts || []).map(d => d.label).join(' / '), o.rate || 0, o.subtotal, o.discount, o.shipFee, o.total, st(o).paid ? 'Y' : '', st(o).sent ? 'Y' : '', o.memo, (o.discounts || []).map(d => d.link).filter(Boolean).join(' '), o.test ? 'Y' : ''])];
   const csv = '\ufeff' + rows.map(r => r.map(v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
   const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace(/[-:T]/g, '');

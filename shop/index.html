@@ -155,6 +155,18 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .acct div em{font-style:normal;font-size:13px}
 .acct button{flex:none;width:92px;border-left:var(--line);background:#fff;font-weight:700}
 .acct button.ok{background:var(--ink);color:#fff}
+.stp{display:flex;flex-direction:column;gap:34px}
+.steps{display:flex;border:var(--line);margin-top:-14px}
+.steps span{flex:1;display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:700;font-size:14px;opacity:.35}
+.steps span+span{border-left:var(--line)}
+.steps span.on{opacity:1}
+.steps b{width:22px;height:22px;display:grid;place-items:center;border:var(--line);font-size:12px;flex:none}
+.steps span.on b{background:var(--ink);color:#fff}
+.mini{display:flex;flex-direction:column;gap:6px;padding-top:12px;font-size:15px}
+.mini .l{display:flex;justify-content:space-between;gap:10px}
+.mini .t{border-top:var(--line);margin-top:4px;padding-top:10px;font-weight:700;font-size:18px}
+.mini .a{font-size:13px}
+.edit{font-weight:700}
 .must{border:var(--line);background:var(--ink);color:#fff;padding:12px 14px;font-weight:700;font-size:15px;line-height:1.5}
 .msg{min-height:1.4em;font-size:14px;font-weight:700;margin:-24px 0 -22px}
 .sub3{border-top:1px solid rgba(20,20,20,.15);padding-top:10px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7}
@@ -224,7 +236,9 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   <section class="view" id="order">
     <div class="ord">
       <h1><span class="sx">주문하기</span></h1>
+      <div class="steps"><span data-st="1"><b>1</b>상품 선택 · 입금</span><span data-st="2"><b>2</b>정보 입력</span></div>
       <div class="closed" id="closed" hidden>온라인 주문이 마감되었습니다.</div>
+      <div class="stp" id="step1">
       <div class="sec">
         <h3>도록</h3>
         <div class="book" id="bookBox"></div>
@@ -242,10 +256,20 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
         <div class="sum" id="sum"></div>
         <div class="acct"><div><small>입금 계좌</small><span id="acctTx"></span><em id="acctHd"></em></div><button id="copy">복사</button></div>
       </div>
+      <div class="must">최종 금액을 위 계좌로 입금하신 뒤 정보 입력으로 넘어가주세요.</div>
+      <div class="msg" id="msg1"></div>
+      <button class="btn full" id="next">입금했어요 · 정보 입력하기</button>
+      </div>
+      <div class="stp" id="step2" hidden>
+      <div class="sec">
+        <h3>주문 내역 <small><a href="#/order" class="edit">상품 다시 고르기</a></small></h3>
+        <div class="mini" id="mini"></div>
+      </div>
       <div class="sec">
         <h3>주문자 정보</h3>
         <div class="bd">
           <div class="fld" id="fName"><span class="req">이름</span><input id="iName" autocomplete="name" maxlength="30"></div>
+          <div class="fld" id="fPayer"><span class="req">입금자명</span><input id="iPayer" maxlength="30" placeholder="통장에 찍힌 입금자 이름"></div>
           <div class="fld" id="fPhone"><span class="req">전화번호</span><input id="iPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13"></div>
           <div class="two" id="addrBox">
             <div class="fld" id="fZip"><span class="req">우편번호</span><input id="iZip" inputmode="numeric" autocomplete="postal-code" maxlength="5"></div>
@@ -262,9 +286,9 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
           <div class="sub3"><b>개인정보 안내</b><p id="privacy"></p></div>
         </div>
       </div>
-      <div class="must">입금을 먼저 마치신 뒤 주문하기를 눌러주세요.</div>
       <div class="msg" id="msg"></div>
       <button class="btn full" id="submit">주문하기</button>
+      </div>
     </div>
   </section>
 
@@ -281,7 +305,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
 <footer><div class="wrap"><span id="fSeller"></span><span>문의 · <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=1218j"></script>
+<script src="config.js?v=1218k"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -355,6 +379,28 @@ function drawOrder() {
   const off = closed();
   $('#closed').hidden = !off; $('#submit').disabled = off;
   calc();
+}
+
+function checkStep1() {
+  const k = calc(), m = t => { $('#msg1').textContent = t; return false; };
+  $('#msg1').textContent = '';
+  if (closed()) return m('온라인 주문이 마감되었습니다.');
+  if (!k.cnt) { $('#bookBox').scrollIntoView({ block: 'center' }); return m('상품을 1개 이상 담아주세요.'); }
+  for (const d of C.DISCOUNTS) if (d.proof && dcOn[d.id] && !proofs[d.id].link && !proofs[d.id].imgs.length) { document.querySelector(`[data-pf="${d.id}"]`).scrollIntoView({ block: 'center' }); return m(`'${d.label}' 확인용 링크나 이미지를 첨부해주세요.`); }
+  return k;
+}
+$('#next').onclick = () => { if (checkStep1()) location.hash = '#/order/info'; };
+function showStep(n) {
+  if (n === 2 && !calc().cnt) { location.hash = '#/order'; return; }
+  $('#step1').hidden = n !== 1; $('#step2').hidden = n !== 2;
+  document.querySelectorAll('[data-st]').forEach(e => e.classList.toggle('on', +e.dataset.st === n));
+  if (n === 2) {
+    const k = calc();
+    $('#mini').innerHTML = C.ITEMS.filter(i => cart[i.id]).map(i => `<div class="l"><span>${esc(i.name)} × ${cart[i.id]}</span><span>${won(i.price * cart[i.id])}</span></div>`).join('')
+      + (k.disc ? `<div class="l"><span>할인 ${k.rate}%</span><span>−${won(k.disc)}</span></div>` : '')
+      + `<div class="l"><span>배송비${k.shipName ? ` (${esc(k.shipName)})` : ''}</span><span>${won(k.ship)}</span></div>`
+      + `<div class="l t"><span>입금하신 금액</span><span>${won(k.total)}</span></div><div class="a">${esc(C.BANK.bank)} ${esc(C.BANK.number)} (예금주 ${esc(C.BANK.holder)})</div>`;
+  }
 }
 
 function drawAtt(id) {
@@ -449,18 +495,19 @@ $('#submit').onclick = async () => {
   const bad = (id, t) => { const f = $('#' + id); if (f) { f.classList.add('err'); f.scrollIntoView({ block: 'center' }); } msg(t); };
   msg('');
   if (closed()) return msg('온라인 주문이 마감되었습니다.');
-  const k = calc();
-  if (!k.cnt) { $('#bookBox').scrollIntoView({ block: 'center' }); return msg('상품을 1개 이상 담아주세요.'); }
-  for (const d of C.DISCOUNTS) if (d.proof && dcOn[d.id] && !proofs[d.id].link && !proofs[d.id].imgs.length) { document.querySelector(`[data-pf="${d.id}"]`).scrollIntoView({ block: 'center' }); return msg(`'${d.label}' 확인용 링크나 이미지를 첨부해주세요.`); }
+  const k = checkStep1();
+  if (!k) { location.hash = '#/order'; return; }
+  const payer = $('#iPayer').value.trim();
   const name = $('#iName').value.trim(), phone = $('#iPhone').value.trim(), zip = $('#iZip').value.trim(), addr = $('#iAddr').value.trim(), memo = $('#iMemo').value.trim();
   if (!name) return bad('fName', '이름을 적어주세요.');
+  if (!payer) return bad('fPayer', '입금자명을 적어주세요.');
   if (!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(phone)) return bad('fPhone', '전화번호를 확인해주세요.');
   if (!pickup && !/^\d{5}$/.test(zip)) return bad('fZip', '우편번호 5자리를 적어주세요.');
   if (!pickup && addr.length < 5) return bad('fAddr', '주소를 적어주세요.');
   if (!confirm(`최종 금액 ${won(k.total)}을 입금하셨나요?\n입금 후 주문을 접수해주세요.`)) return;
   const items = {}; C.ITEMS.forEach(i => { if (cart[i.id]) items[i.name] = cart[i.id]; });
   const discounts = C.DISCOUNTS.filter(d => dcOn[d.id]).map(d => ({ id: d.id, label: d.label, rate: d.rate, ...(d.proof ? { link: proofs[d.id].link, imgs: proofs[d.id].imgs } : {}) }));
-  const data = { kind: 'shop', code: code(), items, discounts, pickup, ship: k.shipName, shipFee: k.ship, subtotal: k.sub, rate: k.rate, discount: k.disc, total: k.total, name, phone, zip: pickup ? '' : zip, addr: pickup ? '' : addr, memo, ...(/[?&]test\b/.test(location.search) ? { test: true } : {}) };
+  const data = { kind: 'shop', code: code(), items, discounts, pickup, ship: k.shipName, shipFee: k.ship, subtotal: k.sub, rate: k.rate, discount: k.disc, total: k.total, name, payer, phone, zip: pickup ? '' : zip, addr: pickup ? '' : addr, memo, ...(/[?&]test\b/.test(location.search) ? { test: true } : {}) };
   sending = true; $('#submit').disabled = true; $('#submit').textContent = '접수 중…';
   try {
     const c = await client();
@@ -468,7 +515,7 @@ $('#submit').onclick = async () => {
     else { const L = ls.get('shop_orders_local') || []; L.push({ t: Date.now(), data }); ls.set('shop_orders_local', L); }
     ls.set('shop_last', { code: data.code, items, total: k.total, ship: k.shipName });
     cart = {}; saveCart(); dcOn = {}; pickup = false; C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [] });
-    ['iName', 'iPhone', 'iZip', 'iAddr', 'iMemo'].forEach(id => $('#' + id).value = '');
+    ['iName', 'iPayer', 'iPhone', 'iZip', 'iAddr', 'iMemo'].forEach(id => $('#' + id).value = '');
     location.hash = '#/done';
   } catch (e) {
     msg('접수하지 못했어요. 잠시 후 다시 시도해주세요. (' + (e.message || e.code || e) + ')');
@@ -508,7 +555,7 @@ function route() {
   if (view === 'browse') drawGrid();
   if (view === 'item') { drawItem(id); const dt = $('#det'); dt.classList.remove('inL', 'inR'); if (slideDir) { void dt.offsetWidth; dt.classList.add(slideDir > 0 ? 'inR' : 'inL'); } slideDir = 0; }
   if (!$('#lb').hidden) closeLb();
-  if (view === 'order') drawOrder();
+  if (view === 'order') { drawOrder(); showStep(id === 'info' ? 2 : 1); }
   if (view === 'done') drawDone();
   window.scrollTo(0, 0);
 }
