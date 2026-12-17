@@ -19,8 +19,6 @@ window.SHOP = {
 
   PRIVACY: "이름, 전화번호, 주소는 주문 확인과 배송에만 사용하며, 배송이 끝나면 파기합니다. 할인 확인용으로 첨부하신 링크와 이미지도 할인 확인에만 사용하고 함께 파기합니다.",
 
-  DISCLOSE: "게시물 첫 부분에 '굿즈 할인혜택 제공'이라고 함께 적어주세요.",
-
   DISCOUNTS: [
     { id: "insta", label: "인스타그램 이벤트 참여", rate: 15, proof: true },
     { id: "exhibitor", label: "전시자 직접 구매", rate: 30 }
