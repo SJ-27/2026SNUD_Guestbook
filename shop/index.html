@@ -271,8 +271,8 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
       <div class="sec">
         <h3>주문자 정보</h3>
         <div class="bd">
-          <div class="fld" id="fName"><span class="req">이름</span><input id="iName" autocomplete="name" maxlength="30"></div>
           <div class="fld" id="fPayer"><span class="req">입금자명</span><input id="iPayer" maxlength="30" placeholder="통장에 찍힌 입금자 이름"></div>
+          <div class="fld" id="fName"><span class="req">이름</span><input id="iName" autocomplete="name" maxlength="30"></div>
           <div class="fld" id="fPhone"><span class="req">전화번호</span><input id="iPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13"></div>
           <div class="two" id="addrBox">
             <div class="fld" id="fZip"><span class="req">우편번호</span><input id="iZip" inputmode="numeric" autocomplete="postal-code" maxlength="5"></div>
@@ -503,8 +503,8 @@ $('#submit').onclick = async () => {
   if (!k) { location.hash = '#/order'; return; }
   const payer = $('#iPayer').value.trim();
   const name = $('#iName').value.trim(), phone = $('#iPhone').value.trim(), zip = $('#iZip').value.trim(), addr = $('#iAddr').value.trim(), memo = $('#iMemo').value.trim();
-  if (!name) return bad('fName', '이름을 적어주세요.');
   if (!payer) return bad('fPayer', '입금자명을 적어주세요.');
+  if (!name) return bad('fName', '이름을 적어주세요.');
   if (!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(phone)) return bad('fPhone', '전화번호를 확인해주세요.');
   if (!pickup && !/^\d{5}$/.test(zip)) return bad('fZip', '우편번호 5자리를 적어주세요.');
   if (!pickup && addr.length < 5) return bad('fAddr', '주소를 적어주세요.');
