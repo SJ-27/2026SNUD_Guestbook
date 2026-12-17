@@ -153,7 +153,7 @@ if (S && S.url && S.anonKey) {
       sb.from('clicks').select('*').order('t', { ascending: false }).limit(20000),
       sb.from('orders').select('*').order('t', { ascending: false }).limit(5000)
     ]);
-    clicks = (ck.data || []).map(flat); orders = (od.data || []).map(flat);
+    clicks = (ck.data || []).map(flat); orders = (od.data || []).map(flat).filter(o => o.kind !== 'shop');
     if (m.error || n.error) { $('#list').innerHTML = `<div class="msg">권한이 없어요.</div>`; return; }
     memos = (m.data || []).map(flat); names = (n.data || []).map(flat);
     authors = {}; (a.data || []).forEach(r => authors[r.id] = flat(r));

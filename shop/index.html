@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SNUD 2026 무주소 無住所 굿즈</title>
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--ink:#141414;--line:1.5px solid #141414;--ui:'Pretendard','Noto Sans KR',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:500 15px/1.55 var(--ui);letter-spacing:-.04em;word-break:keep-all}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit}
+.sx{display:inline-block;transform:scaleX(1.1);transform-origin:0 50%}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:16px;white-space:nowrap}
+.logo img{width:22px;height:30px;flex:none}
+.nav{margin-left:auto;display:flex;flex:none}
+.nav a{height:38px;padding:0 14px;display:grid;place-items:center;text-decoration:none;font-weight:700;border:var(--line);background:#fff}
+.nav a+a{border-left:0}
+.nav a.on{background:var(--ink);color:#fff}
+main{padding:40px 0 80px}
+.view{display:none}
+.view.on{display:block}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
+.btn{height:52px;padding:0 22px;display:inline-grid;place-items:center;border:var(--line);background:var(--ink);color:#fff;font-weight:700;font-size:16px;text-decoration:none}
+.btn.w{background:#fff;color:var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.full{width:100%}
+
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.intro h1{font-size:26px;line-height:1.3}
+.intro p{margin:6px 0 0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{display:flex;flex-direction:column;border:var(--line);text-decoration:none;background:#fff;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card .ph{aspect-ratio:4/3;background:#fff;border-bottom:var(--line);overflow:hidden}
+.card.feat{grid-column:span 2}
+.card.feat .ph{aspect-ratio:auto;flex:1;min-height:0;position:relative}
+.card.feat .ph img{position:absolute;inset:0;object-fit:contain}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.card .tx{padding:10px 12px 12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.card .nm{font-weight:700;font-size:17px}
+.card .pr{margin-left:auto;font-size:14px;font-weight:700}
+.card .tag{font-size:12px;border:var(--line);padding:0 6px;line-height:20px;font-weight:700}
+
+.det{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start}
+.back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700;margin-bottom:16px}
+.gal .main{aspect-ratio:4/3;border:var(--line);overflow:hidden;background:#fff}
+.gal .main img{width:100%;height:100%;object-fit:contain;display:block}
+.gal .ths{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.gal .ths button{width:64px;height:64px;border:var(--line);overflow:hidden;opacity:.4}
+.gal .ths button.on{opacity:1}
+.gal .ths img{width:100%;height:100%;object-fit:cover;display:block}
+.info{display:flex;flex-direction:column;gap:14px}
+.info h2{font-size:26px;line-height:1.3}
+.info .pr{font-size:18px;font-weight:700}
+.spec{margin:0;font-size:13px;line-height:1.7;white-space:pre-line;border-top:var(--line);border-bottom:var(--line);padding:8px 0}
+.desc{margin:0;font-size:15px;line-height:1.75;white-space:pre-line}
+.notes{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.7}
+.notes li{padding-left:1em;text-indent:-1em}
+.notes li::before{content:'* '}
+.singles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.single{border:var(--line);display:flex;flex-direction:column}
+.single .im{aspect-ratio:1;overflow:hidden;border-bottom:var(--line)}
+.single .im img{width:100%;height:100%;object-fit:cover;display:block}
+.single b{padding:6px 8px 0;font-size:14px}
+.single span{padding:0 8px 8px;font-size:12px;line-height:1.4}
+
+.ord{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.ord h1{font-size:26px}
+.sec{border:var(--line)}
+.sec>h3{font-size:16px;padding:10px 14px;border-bottom:var(--line);display:flex;align-items:center;gap:8px}
+.sec>h3 small{font-size:12px;font-weight:500;margin-left:auto}
+.sec .bd{padding:14px;display:flex;flex-direction:column;gap:12px}
+.book{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;padding:14px}
+.book .im{aspect-ratio:4/3;border:var(--line);overflow:hidden}
+.book .im img{width:100%;height:100%;object-fit:cover;display:block}
+.book .r{display:flex;flex-direction:column;gap:8px}
+.book .nm{font-size:22px;font-weight:700}
+.book .rw{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.book .pr{font-size:18px;font-weight:700}
+.book .sm{font-size:13px}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 14px}
+.row+.row{border-top:1px solid #141414}
+.row .im{width:52px;height:52px;border:var(--line);overflow:hidden}
+.row .im img{width:100%;height:100%;object-fit:cover;display:block}
+.row .nm{font-weight:700;line-height:1.35}
+.row .nm a{text-decoration:none}
+.row .nm small{display:block;font-weight:500;font-size:12px}
+.row .pr{font-size:14px}
+.row.sub{padding-left:30px;grid-template-columns:44px 1fr auto}
+.row.sub .im{width:44px;height:44px}
+.step{display:flex;align-items:center;border:var(--line);flex:none}
+.step button{width:38px;height:38px;font-size:20px;line-height:1}
+.step button:disabled{opacity:.25;cursor:default}
+.step b{min-width:34px;text-align:center;border-left:var(--line);border-right:var(--line);line-height:38px}
+.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.chk input{flex:none;appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0;border:var(--line);border-radius:0;background:#fff;display:grid;place-items:center;cursor:pointer}
+.chk input:checked{background:var(--ink)}
+.chk input:checked::after{content:'';width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
+.chk .t{flex:1;line-height:22px}
+.chk .t b{margin-left:6px}
+.chk .t small{display:block;font-size:12px;line-height:1.5;margin-top:2px}
+.dc{display:flex;flex-direction:column;gap:8px}
+.dc+.dc{border-top:1px solid #141414;padding-top:12px}
+.proof{margin-left:32px;display:flex;flex-direction:column;gap:8px}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700}
+.fld input,.fld textarea{height:46px;border:var(--line);border-radius:0;padding:0 12px;font-size:16px;font-weight:500;background:#fff;width:100%}
+.fld textarea{height:96px;padding:10px 12px;resize:vertical;line-height:1.5}
+.fld input:focus,.fld textarea:focus{outline:2px solid #141414;outline-offset:-1px}
+.fld .req::after{content:' *'}
+.fld.err input,.fld.err textarea{outline:2px solid #141414;outline-offset:-1px;border-style:dashed}
+.two{display:grid;grid-template-columns:160px 1fr;gap:10px}
+.attach{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.attach label{height:40px;padding:0 14px;border:var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;cursor:pointer}
+.attach input{display:none}
+.att{position:relative;width:64px;height:64px;border:var(--line)}
+.att img{width:100%;height:100%;object-fit:cover;display:block}
+.att button{position:absolute;top:-1px;right:-1px;width:22px;height:22px;background:var(--ink);color:#fff;font-size:14px;line-height:22px}
+.sum{display:flex;flex-direction:column}
+.sum .l{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;font-size:15px}
+.sum .l+.l{border-top:1px solid #141414}
+.sum .tot{background:var(--ink);color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sum .tot span{font-weight:700;font-size:16px}
+.sum .tot b{font-size:30px;line-height:1.1;letter-spacing:0}
+.acct{display:flex;align-items:stretch;border-top:var(--line)}
+.acct div{flex:1;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.acct div small{font-size:12px;font-weight:700}
+.acct div span{font-size:20px;font-weight:700;letter-spacing:0;word-break:break-all}
+.acct div em{font-style:normal;font-size:13px}
+.acct button{flex:none;width:92px;border-left:var(--line);background:#fff;font-weight:700}
+.acct button.ok{background:var(--ink);color:#fff}
+.must{border:var(--line);background:var(--ink);color:#fff;padding:12px 14px;font-weight:700;font-size:15px;line-height:1.5}
+.msg{min-height:1.4em;font-size:14px;font-weight:700}
+.closed{border:var(--line);padding:16px;font-weight:700;text-align:center}
+.done{max-width:560px;margin:20px auto;border:var(--line);padding:26px 20px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.done h1{font-size:24px}
+.done .code{font-size:22px;font-weight:700;letter-spacing:.04em;border:var(--line);padding:8px}
+.done .lst{text-align:left;font-size:14px;border-top:var(--line);padding-top:12px;display:flex;flex-direction:column;gap:4px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 18px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bottom,0px));font-size:12px}
+
+@media (max-width:720px){
+  .wrap{padding:0 14px}
+  header .wrap{height:54px}
+  .logo{font-size:14px}
+  .logo span{display:none}
+  .nav a{height:36px;padding:0 12px;font-size:14px}
+  main{padding:20px 0 60px}
+  .intro h1{font-size:21px}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .card .tx{padding:8px 10px 10px}
+  .card .nm{font-size:15px}
+  .card .pr{font-size:13px;margin-left:0;width:100%}
+  .card.feat .ph{aspect-ratio:16/9;flex:none}
+  .card.feat .ph img{position:static}
+  .det{grid-template-columns:1fr;gap:18px}
+  .info h2{font-size:22px}
+  .book{grid-template-columns:110px 1fr;gap:12px}
+  .book .nm{font-size:19px}
+  .row{grid-template-columns:44px 1fr auto;gap:10px;padding:10px 12px}
+  .row .im{width:44px;height:44px}
+  .row.sub{padding-left:20px;grid-template-columns:38px 1fr auto}
+  .row.sub .im{width:38px;height:38px}
+  .step button{width:34px;height:36px}
+  .step b{min-width:28px;line-height:36px}
+  .two{grid-template-columns:1fr}
+  .sum .tot b{font-size:26px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#/"><img src="../img/symbol.svg" alt=""><span class="sx">SNUD 2026 무주소 無住所 굿즈</span></a>
+    <nav class="nav"><a href="#/" data-nav="browse">둘러보기</a><a href="#/order" data-nav="order">주문하기</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="view" id="browse">
+    <div class="intro">
+      <div><h1><span class="sx">《무주소 無住所》 굿즈</span></h1><p id="period"></p></div>
+      <a class="btn" href="#/order">주문하기</a>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="view" id="item">
+    <a class="back" href="#/">← 둘러보기</a>
+    <div class="det">
+      <div class="gal"><div class="main"><img id="gMain" alt=""></div><div class="ths" id="gThs"></div></div>
+      <div class="info" id="info"></div>
+    </div>
+  </section>
+
+  <section class="view" id="order">
+    <div class="ord">
+      <h1><span class="sx">주문하기</span></h1>
+      <div class="closed" id="closed" hidden>온라인 주문이 마감되었습니다.</div>
+      <div class="sec">
+        <h3>도록 <small>1월 20일 배송 예정</small></h3>
+        <div class="book" id="bookBox"></div>
+      </div>
+      <div class="sec">
+        <h3>굿즈</h3>
+        <div class="rows" id="rows"></div>
+      </div>
+      <div class="sec">
+        <h3>할인 및 수령 방법 <small>중복 적용 가능</small></h3>
+        <div class="bd" id="dcs"></div>
+      </div>
+      <div class="sec">
+        <h3>결제 금액</h3>
+        <div class="sum" id="sum"></div>
+        <div class="acct"><div><small>입금 계좌</small><span id="acctTx"></span><em id="acctHd"></em></div><button id="copy">복사</button></div>
+      </div>
+      <div class="sec">
+        <h3>주문자 정보</h3>
+        <div class="bd">
+          <div class="fld" id="fName"><span class="req">이름</span><input id="iName" autocomplete="name" maxlength="30"></div>
+          <div class="fld" id="fPhone"><span class="req">전화번호</span><input id="iPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13"></div>
+          <div class="two" id="addrBox">
+            <div class="fld" id="fZip"><span class="req">우편번호</span><input id="iZip" inputmode="numeric" autocomplete="postal-code" maxlength="5"></div>
+            <div class="fld" id="fAddr"><span class="req">주소</span><input id="iAddr" autocomplete="street-address" placeholder="도로명 주소와 상세 주소" maxlength="200"></div>
+          </div>
+          <div class="fld"><span>요청사항이나 남기실 말씀</span><textarea id="iMemo" maxlength="1000"></textarea></div>
+        </div>
+      </div>
+      <div class="sec">
+        <h3>참고사항</h3>
+        <div class="bd">
+          <ul class="notes" id="notes"></ul>
+          <label class="chk"><input type="checkbox" id="agree"><span class="t">주문 확인과 배송을 위해 이름, 전화번호, 주소를 수집하는 데 동의합니다. 배송이 끝나면 파기합니다.</span></label>
+        </div>
+      </div>
+      <div class="must">입금을 먼저 마치신 뒤 주문하기를 눌러주세요.</div>
+      <div class="msg" id="msg"></div>
+      <button class="btn full" id="submit">주문하기</button>
+    </div>
+  </section>
+
+  <section class="view" id="done">
+    <div class="done">
+      <h1><span class="sx">주문이 접수되었습니다</span></h1>
+      <p style="margin:0">주문번호</p>
+      <div class="code" id="dCode"></div>
+      <div class="lst" id="dList"></div>
+      <a class="btn w full" href="#/">둘러보기로 돌아가기</a>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">SNU DESIGN WEEK 2026 《무주소 無住所》</div></footer>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script type="module">
+const C = window.SHOP;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won = n => n.toLocaleString('ko-KR') + '원';
+const IT = Object.fromEntries(C.ITEMS.map(i => [i.id, i]));
+const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 1800); };
+const closed = () => Date.now() > new Date(C.DEADLINE).getTime();
+
+let cart = ls.get('shop_cart') || {};
+let dcOn = {}, pickup = false, proofs = {};
+C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [] });
+const saveCart = () => ls.set('shop_cart', cart);
+
+$('#period').textContent = '온라인 주문 기간 · 12월 31일까지 · 1월 20일 일괄 배송';
+const bmPrice = '세트 ' + won(IT.bmset.price) + ' · 단품 ' + won(IT.bmA.price);
+
+function drawGrid() {
+  $('#grid').innerHTML = C.BROWSE.map(id => {
+    const it = IT[id];
+    const pr = id === 'bmset' ? bmPrice : won(it.price);
+    return `<a class="card${it.featured ? ' feat' : ''}" href="#/item/${id}"><div class="ph"><img src="${esc(it.images[0])}" alt="" loading="lazy"></div><div class="tx">${it.featured ? '<span class="tag">예약</span>' : ''}<span class="nm"><span class="sx">${esc(id === 'bmset' ? '책갈피' : it.name)}</span></span><span class="pr">${pr}</span></div></a>`;
+  }).join('');
+}
+
+function drawItem(id) {
+  const it = IT[id]; if (!it || !it.images) { location.hash = '#/'; return; }
+  let cur = 0;
+  const show = i => { cur = i; $('#gMain').src = it.images[i]; [...$('#gThs').children].forEach((b, k) => b.classList.toggle('on', k === i)); };
+  $('#gThs').innerHTML = it.images.length > 1 ? it.images.map((s, i) => `<button data-i="${i}"><img src="${esc(s)}" alt=""></button>`).join('') : '';
+  $('#gThs').onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); };
+  show(0);
+  const singles = C.ITEMS.filter(x => x.parent === id);
+  $('#info').innerHTML = `<h2><span class="sx">${esc(it.name)}</span></h2>
+    <div class="pr">${id === 'bmset' ? bmPrice : won(it.price)}</div>
+    ${it.spec ? `<p class="spec">${esc(it.spec)}</p>` : ''}
+    ${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}
+    ${singles.length ? `<div class="singles">${singles.map(s => `<div class="single"><div class="im"><img src="${esc(s.thumb)}" alt=""></div><b>${esc(s.name.replace('책갈피 단품 ', ''))}</b><span>${esc(s.short)}</span></div>`).join('')}</div>` : ''}
+    ${it.notes ? `<ul class="notes">${it.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+    <a class="btn full" href="#/order" id="toOrder">주문하러 가기</a>`;
+  $('#toOrder').onclick = () => { if (!cart[id]) { cart[id] = 1; saveCart(); } };
+}
+
+const stepper = id => `<div class="step"><button data-m="${id}" ${!(cart[id] > 0) ? 'disabled' : ''} aria-label="빼기">−</button><b>${cart[id] || 0}</b><button data-p="${id}" aria-label="더하기">+</button></div>`;
+
+function drawOrder() {
+  const b = IT.book;
+  $('#bookBox').innerHTML = `<a class="im" href="#/item/book"><img src="${esc(b.images[0])}" alt=""></a><div class="r"><div class="nm"><span class="sx">${esc(b.name)}</span></div><div class="sm">판형 188×257mm · 300p 내외 · 하드커버</div><div class="rw"><span class="pr">${won(b.price)}</span>${stepper('book')}</div></div>`;
+  const list = C.ITEMS.filter(i => i.id !== 'book');
+  $('#rows').innerHTML = list.map(i => {
+    const img = i.thumb || i.images[0];
+    const link = `<a href="#/item/${i.parent || i.id}">${esc(i.name)}</a>`;
+    return `<div class="row${i.parent ? ' sub' : ''}"><div class="im"><img src="${esc(img)}" alt=""></div><div class="nm">${link}${i.short ? `<small>${esc(i.short)}</small>` : ''}<small class="pr">${won(i.price)}</small></div>${stepper(i.id)}</div>`;
+  }).join('');
+  $('#dcs').innerHTML = C.DISCOUNTS.map(d => `<div class="dc"><label class="chk"><input type="checkbox" data-dc="${d.id}" ${dcOn[d.id] ? 'checked' : ''}><span class="t">${esc(d.label)}<b>${d.rate}%</b>${d.proof ? '<small>확인용 링크나 이미지를 첨부해주세요.</small>' : ''}</span></label>${d.proof ? `<div class="proof" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><input type="url" data-link="${d.id}" placeholder="게시물 링크" value="${esc(proofs[d.id].link)}"></div><div class="attach" data-att="${d.id}"></div></div>` : ''}</div>`).join('')
+    + `<div class="dc"><label class="chk"><input type="checkbox" id="pickup" ${pickup ? 'checked' : ''}><span class="t">직접수령<b>배송비 제외</b><small>수령 장소와 일정은 문자로 안내드립니다.</small></span></label></div>`;
+  C.DISCOUNTS.filter(d => d.proof).forEach(d => drawAtt(d.id));
+  $('#notes').innerHTML = C.NOTES.map(n => `<li>${esc(n)}</li>`).join('');
+  $('#acctTx').textContent = `${C.BANK.bank} ${C.BANK.number}`; $('#acctHd').textContent = `예금주 ${C.BANK.holder}`;
+  const off = closed();
+  $('#closed').hidden = !off; $('#submit').disabled = off;
+  calc();
+}
+
+function drawAtt(id) {
+  const box = document.querySelector(`[data-att="${id}"]`); if (!box) return;
+  box.innerHTML = proofs[id].imgs.map((s, i) => `<div class="att"><img src="${s}" alt=""><button data-rm="${id}:${i}" aria-label="삭제">×</button></div>`).join('')
+    + (proofs[id].imgs.length < 3 ? `<label>이미지 첨부<input type="file" accept="image/*" multiple data-file="${id}"></label>` : '');
+}
+
+function calc() {
+  const q = id => cart[id] || 0;
+  const sub = C.ITEMS.reduce((s, i) => s + i.price * q(i.id), 0);
+  const cnt = C.ITEMS.reduce((s, i) => s + q(i.id), 0);
+  const rate = C.DISCOUNTS.reduce((s, d) => s + (dcOn[d.id] ? d.rate : 0), 0);
+  const disc = Math.floor(sub * rate / 100 / 10) * 10;
+  const big = C.ITEMS.some(i => i.big && q(i.id) > 0);
+  const shipName = !cnt ? '' : pickup ? '직접수령' : big ? C.SHIP.bigName : C.SHIP.smallName;
+  const ship = !cnt || pickup ? 0 : big ? C.SHIP.big : C.SHIP.small;
+  const total = sub - disc + ship;
+  $('#sum').innerHTML = `<div class="l"><span>상품 금액</span><b>${won(sub)}</b></div>
+    <div class="l"><span>할인${rate ? ` (${rate}%)` : ''}</span><b>${disc ? '−' + won(disc) : '0원'}</b></div>
+    <div class="l"><span>배송비${shipName ? ` (${shipName})` : ''}</span><b>${won(ship)}</b></div>
+    <div class="tot"><span>최종 금액</span><b>${won(total)}</b></div>`;
+  $('#addrBox').hidden = pickup;
+  return { sub, cnt, rate, disc, ship, shipName, total };
+}
+
+$('#order').addEventListener('click', e => {
+  const p = e.target.closest('[data-p]'), m = e.target.closest('[data-m]'), rm = e.target.closest('[data-rm]');
+  if (p) { cart[p.dataset.p] = (cart[p.dataset.p] || 0) + 1; }
+  else if (m) { const k = m.dataset.m; cart[k] = Math.max(0, (cart[k] || 0) - 1); if (!cart[k]) delete cart[k]; }
+  else if (rm) { const [id, i] = rm.dataset.rm.split(':'); proofs[id].imgs.splice(+i, 1); drawAtt(id); return; }
+  else return;
+  saveCart();
+  const k = (p || m).dataset.p || (p || m).dataset.m;
+  document.querySelectorAll(`[data-p="${k}"]`).forEach(b => { const st = b.parentElement; st.querySelector('b').textContent = cart[k] || 0; st.querySelector('[data-m]').disabled = !(cart[k] > 0); });
+  calc();
+});
+$('#order').addEventListener('change', async e => {
+  const t = e.target;
+  if (t.dataset.dc) { dcOn[t.dataset.dc] = t.checked; const pf = document.querySelector(`[data-pf="${t.dataset.dc}"]`); if (pf) pf.hidden = !t.checked; calc(); }
+  else if (t.id === 'pickup') { pickup = t.checked; calc(); }
+  else if (t.dataset.file) {
+    const id = t.dataset.file, files = [...t.files].slice(0, 3 - proofs[id].imgs.length);
+    for (const f of files) { try { proofs[id].imgs.push(await shrink(f)); } catch (err) { toast('이미지를 불러오지 못했어요'); } }
+    drawAtt(id);
+  }
+});
+$('#order').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.link) proofs[t.dataset.link].link = t.value.trim();
+  if (t.id === 'iPhone') { const d = t.value.replace(/\D/g, '').slice(0, 11); t.value = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d; }
+  if (t.id === 'iZip') t.value = t.value.replace(/\D/g, '').slice(0, 5);
+  const f = t.closest('.fld'); if (f) f.classList.remove('err');
+});
+
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const M = 1100, s = Math.min(1, M / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', .72));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(); };
+    img.src = url;
+  });
+}
+
+$('#copy').onclick = async () => {
+  const tx = `${C.BANK.bank} ${C.BANK.number}`;
+  try { await navigator.clipboard.writeText(tx); } catch (e) { const ta = document.createElement('textarea'); ta.value = tx; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  const b = $('#copy'); b.textContent = '복사됨'; b.classList.add('ok'); setTimeout(() => { b.textContent = '복사'; b.classList.remove('ok'); }, 1500);
+};
+
+let sb = null;
+async function client() {
+  if (sb) return sb;
+  const S = C.SUPABASE; if (!S || !S.url) return null;
+  const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  const c = createClient(S.url, S.anonKey, { auth: { persistSession: true, storageKey: 'shop_sb' } });
+  let { data: { session } } = await c.auth.getSession();
+  if (!session) { const r = await c.auth.signInAnonymously(); if (r.error) throw r.error; session = r.data.session; }
+  sb = c; return c;
+}
+const code = () => { const d = new Date(Date.now() + 9 * 3600e3); const ab = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let r = ''; for (let i = 0; i < 4; i++) r += ab[Math.floor(Math.random() * ab.length)]; return `${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}-${r}`; };
+
+let sending = false;
+$('#submit').onclick = async () => {
+  if (sending) return;
+  const msg = t => { $('#msg').textContent = t; };
+  const bad = (id, t) => { const f = $('#' + id); if (f) { f.classList.add('err'); f.scrollIntoView({ block: 'center' }); } msg(t); };
+  msg('');
+  if (closed()) return msg('온라인 주문이 마감되었습니다.');
+  const k = calc();
+  if (!k.cnt) { $('#bookBox').scrollIntoView({ block: 'center' }); return msg('상품을 1개 이상 담아주세요.'); }
+  for (const d of C.DISCOUNTS) if (d.proof && dcOn[d.id] && !proofs[d.id].link && !proofs[d.id].imgs.length) { document.querySelector(`[data-pf="${d.id}"]`).scrollIntoView({ block: 'center' }); return msg(`'${d.label}' 확인용 링크나 이미지를 첨부해주세요.`); }
+  const name = $('#iName').value.trim(), phone = $('#iPhone').value.trim(), zip = $('#iZip').value.trim(), addr = $('#iAddr').value.trim(), memo = $('#iMemo').value.trim();
+  if (!name) return bad('fName', '이름을 적어주세요.');
+  if (!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(phone)) return bad('fPhone', '전화번호를 확인해주세요.');
+  if (!pickup && !/^\d{5}$/.test(zip)) return bad('fZip', '우편번호 5자리를 적어주세요.');
+  if (!pickup && addr.length < 5) return bad('fAddr', '주소를 적어주세요.');
+  if (!$('#agree').checked) { $('#agree').scrollIntoView({ block: 'center' }); return msg('개인정보 수집에 동의해주세요.'); }
+  if (!confirm(`최종 금액 ${won(k.total)}을 입금하셨나요?\n입금 후 주문을 접수해주세요.`)) return;
+  const items = {}; C.ITEMS.forEach(i => { if (cart[i.id]) items[i.name] = cart[i.id]; });
+  const discounts = C.DISCOUNTS.filter(d => dcOn[d.id]).map(d => ({ id: d.id, label: d.label, rate: d.rate, ...(d.proof ? { link: proofs[d.id].link, imgs: proofs[d.id].imgs } : {}) }));
+  const data = { kind: 'shop', code: code(), items, discounts, pickup, ship: k.shipName, shipFee: k.ship, subtotal: k.sub, rate: k.rate, discount: k.disc, total: k.total, name, phone, zip: pickup ? '' : zip, addr: pickup ? '' : addr, memo, ...(/[?&]test\b/.test(location.search) ? { test: true } : {}) };
+  sending = true; $('#submit').disabled = true; $('#submit').textContent = '접수 중…';
+  try {
+    const c = await client();
+    if (c) { const { data: { session } } = await c.auth.getSession(); const { error } = await c.from('orders').insert({ uid: session.user.id, t: Date.now(), data }); if (error) throw error; }
+    else { const L = ls.get('shop_orders_local') || []; L.push({ t: Date.now(), data }); ls.set('shop_orders_local', L); }
+    ls.set('shop_last', { code: data.code, items, total: k.total, ship: k.shipName });
+    cart = {}; saveCart(); dcOn = {}; pickup = false; C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [] });
+    ['iName', 'iPhone', 'iZip', 'iAddr', 'iMemo'].forEach(id => $('#' + id).value = ''); $('#agree').checked = false;
+    location.hash = '#/done';
+  } catch (e) {
+    msg('접수하지 못했어요. 잠시 후 다시 시도해주세요. (' + (e.message || e.code || e) + ')');
+  } finally { sending = false; $('#submit').disabled = closed(); $('#submit').textContent = '주문하기'; }
+};
+
+function drawDone() {
+  const L = ls.get('shop_last'); if (!L) { location.hash = '#/'; return; }
+  $('#dCode').textContent = L.code;
+  $('#dList').innerHTML = Object.entries(L.items).map(([k, v]) => `<div>${esc(k)} × ${v}</div>`).join('') + `<div style="margin-top:6px"><b>최종 금액 ${won(L.total)}</b>${L.ship ? ` · ${esc(L.ship)}` : ''}</div><div style="margin-top:6px">${esc(C.NOTES[2])}</div>`;
+}
+
+function route() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [v, id] = h.split('/');
+  const view = v === 'item' ? 'item' : v === 'order' ? 'order' : v === 'done' ? 'done' : 'browse';
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === view));
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (view === 'order' ? 'order' : view === 'done' ? '' : 'browse')));
+  if (view === 'browse') drawGrid();
+  if (view === 'item') drawItem(id);
+  if (view === 'order') drawOrder();
+  if (view === 'done') drawDone();
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
