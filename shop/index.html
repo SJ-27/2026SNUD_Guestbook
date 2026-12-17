@@ -234,7 +234,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
         <div class="rows" id="rows"></div>
       </div>
       <div class="sec">
-        <h3>할인 및 수령 방법 <small>중복 적용 가능</small></h3>
+        <h3 id="dcH">할인 <small>중복 적용 가능</small></h3>
         <div class="bd" id="dcs"></div>
       </div>
       <div class="sec">
@@ -344,7 +344,9 @@ function drawOrder() {
     return `<div class="row${i.parent ? ' sub' : ''}"><div class="im"><img src="${esc(img)}" alt="" data-z data-zs="${esc(i.thumb || i.images.join('|'))}" data-zi="0"${i.pos ? ` style="object-position:${i.pos}"` : ''}></div><div class="nm">${link}${i.short ? `<small>${esc(i.short)}</small>` : ''}<small class="pr">${won(i.price)}</small></div>${stepper(i.id)}</div>`;
   }).join('');
   $('#dcs').innerHTML = C.DISCOUNTS.map(d => `<div class="dc"><label class="chk"><input type="checkbox" data-dc="${d.id}" ${dcOn[d.id] ? 'checked' : ''}><span class="t">${esc(d.label)}<b>${d.rate}%</b>${d.proof ? `<small>확인용 링크나 이미지를 첨부해주세요. ${esc(C.DISCLOSE)}</small>` : ''}</span></label>${d.proof ? `<div class="proof" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><input type="url" data-link="${d.id}" placeholder="게시물 링크" value="${esc(proofs[d.id].link)}"></div><div class="attach" data-att="${d.id}"></div></div>` : ''}</div>`).join('')
-    + `<div class="dc"><label class="chk"><input type="checkbox" id="pickup" ${pickup ? 'checked' : ''}><span class="t">직접수령<b>배송비 제외</b><small>수령 장소와 일정은 문자로 안내드립니다.</small></span></label></div>`;
+    + (C.PICKUP ? `<div class="dc"><label class="chk"><input type="checkbox" id="pickup" ${pickup ? 'checked' : ''}><span class="t">${esc(C.PICKUP.label)}<b>배송비 제외</b><small>${esc(C.PICKUP.note)}</small></span></label></div>` : '');
+  if (!C.PICKUP) pickup = false;
+  $('#dcH').firstChild.textContent = C.PICKUP ? '할인 및 수령 방법 ' : '할인 ';
   C.DISCOUNTS.filter(d => d.proof).forEach(d => drawAtt(d.id));
   $('#notes').innerHTML = C.NOTES.map(n => `<li>${esc(n)}</li>`).join('');
   $('#refund').innerHTML = C.REFUND.map(n => `<li>${esc(n)}</li>`).join('');

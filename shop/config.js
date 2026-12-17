@@ -7,6 +7,8 @@ window.SHOP = {
 
   SHIP: { small: 2000, smallName: "준등기", big: 4000, bigName: "택배" },
 
+  PICKUP: null,
+
   SELLER: "SNU DESIGN WEEK 2026 졸업전시준비위원회",
   CONTACT: { label: "인스타그램 @snudesignweek", url: "https://www.instagram.com/snudesignweek/" },
 
