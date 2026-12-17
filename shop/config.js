@@ -22,9 +22,8 @@ window.SHOP = {
   DISCLOSE: "게시물 첫 부분에 '굿즈 할인혜택 제공'이라고 함께 적어주세요.",
 
   DISCOUNTS: [
-    { id: "insta", label: "인스타그램 이벤트 참여", rate: 10, proof: true },
-    { id: "review", label: "SNS에 전시 관람 후기 남기기", rate: 20, proof: true },
-    { id: "exhibitor", label: "전시자 직접 구매", rate: 20 }
+    { id: "insta", label: "인스타그램 이벤트 참여", rate: 15, proof: true },
+    { id: "exhibitor", label: "전시자 직접 구매", rate: 30 }
   ],
 
   NOTES: [
