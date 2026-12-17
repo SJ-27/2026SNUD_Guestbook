@@ -26,7 +26,7 @@ header .wrap{display:flex;align-items:center;gap:12px;height:60px}
 .nav a{height:38px;padding:0 14px;display:grid;place-items:center;text-decoration:none;font-weight:700;border:var(--line);background:#fff}
 .nav a+a{border-left:0}
 .nav a.on{background:var(--ink);color:#fff}
-main{padding:40px 0 80px}
+main.wrap{padding-top:36px;padding-bottom:96px}
 .view{display:none}
 .view.on{display:block}
 h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
@@ -156,7 +156,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .acct button{flex:none;width:92px;border-left:var(--line);background:#fff;font-weight:700}
 .acct button.ok{background:var(--ink);color:#fff}
 .must{border:var(--line);background:var(--ink);color:#fff;padding:12px 14px;font-weight:700;font-size:15px;line-height:1.5}
-.msg{min-height:1.4em;font-size:14px;font-weight:700}
+.msg{min-height:1.4em;font-size:14px;font-weight:700;margin:-24px 0 -22px}
 .sub3{border-top:1px solid rgba(20,20,20,.15);padding-top:10px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7}
 .sub3 p{margin:0}
 footer .wrap{display:flex;flex-direction:column;gap:2px}
@@ -175,7 +175,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .logo{font-size:14px}
   .logo span{display:none}
   .nav a{height:36px;padding:0 12px;font-size:14px}
-  main{padding:20px 0 60px}
+  main.wrap{padding-top:22px;padding-bottom:72px}
   .intro h1{font-size:21px}
   .grid{grid-template-columns:1fr 1fr;gap:10px}
   .card .tx{padding:8px 10px 10px}
@@ -281,7 +281,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
 <footer><div class="wrap"><span id="fSeller"></span><span>문의 · <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=1218e"></script>
+<script src="config.js?v=1218f"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
