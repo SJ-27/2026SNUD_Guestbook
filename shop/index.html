@@ -162,6 +162,10 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .steps span.on{opacity:1}
 .steps b{width:22px;height:22px;display:grid;place-items:center;border:var(--line);font-size:12px;flex:none}
 .steps span.on b{background:var(--ink);color:#fff}
+.pay{display:flex;flex-direction:column}
+.pay .pt{background:var(--ink);color:#fff;padding:14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pay .pt span{font-weight:700}
+.pay .pt b{font-size:30px;line-height:1.1;letter-spacing:0}
 .mini{display:flex;flex-direction:column;gap:6px;padding-top:12px;font-size:15px}
 .mini .l{display:flex;justify-content:space-between;gap:10px}
 .mini .t{border-top:var(--line);margin-top:4px;padding-top:10px;font-weight:700;font-size:18px}
@@ -236,7 +240,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   <section class="view" id="order">
     <div class="ord">
       <h1><span class="sx">주문하기</span></h1>
-      <div class="steps"><span data-st="1"><b>1</b>상품 선택 · 입금</span><span data-st="2"><b>2</b>정보 입력</span></div>
+      <div class="steps"><span data-st="1"><b>1</b>상품 선택</span><span data-st="2"><b>2</b>입금 · 정보 입력</span></div>
       <div class="closed" id="closed" hidden>온라인 주문이 마감되었습니다.</div>
       <div class="stp" id="step1">
       <div class="sec">
@@ -254,13 +258,12 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
       <div class="sec">
         <h3>결제 금액</h3>
         <div class="sum" id="sum"></div>
-        <div class="acct"><div><small>입금 계좌</small><span id="acctTx"></span><em id="acctHd"></em></div><button id="copy">복사</button></div>
       </div>
-      <div class="must">최종 금액을 위 계좌로 입금하신 뒤 정보 입력으로 넘어가주세요.</div>
       <div class="msg" id="msg1"></div>
-      <button class="btn full" id="next">입금했어요 · 정보 입력하기</button>
+      <button class="btn full" id="next">입금 및 정보 입력</button>
       </div>
       <div class="stp" id="step2" hidden>
+      <div class="pay"><div class="pt"><span>입금하실 금액</span><b id="payTot"></b></div><div class="acct"><div><small>입금 계좌</small><span id="acctTx"></span><em id="acctHd"></em></div><button id="copy">복사</button></div></div>
       <div class="sec">
         <h3>주문 내역 <small><a href="#/order" class="edit">상품 다시 고르기</a></small></h3>
         <div class="mini" id="mini"></div>
@@ -305,7 +308,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
 <footer><div class="wrap"><span id="fSeller"></span><span>문의 · <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=1218k"></script>
+<script src="config.js?v=1218l"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -399,7 +402,8 @@ function showStep(n) {
     $('#mini').innerHTML = C.ITEMS.filter(i => cart[i.id]).map(i => `<div class="l"><span>${esc(i.name)} × ${cart[i.id]}</span><span>${won(i.price * cart[i.id])}</span></div>`).join('')
       + (k.disc ? `<div class="l"><span>할인 ${k.rate}%</span><span>−${won(k.disc)}</span></div>` : '')
       + `<div class="l"><span>배송비${k.shipName ? ` (${esc(k.shipName)})` : ''}</span><span>${won(k.ship)}</span></div>`
-      + `<div class="l t"><span>입금하신 금액</span><span>${won(k.total)}</span></div><div class="a">${esc(C.BANK.bank)} ${esc(C.BANK.number)} (예금주 ${esc(C.BANK.holder)})</div>`;
+;
+    $('#payTot').textContent = won(k.total);
   }
 }
 
