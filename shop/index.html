@@ -141,6 +141,9 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .acct button.ok{background:var(--ink);color:#fff}
 .must{border:var(--line);background:var(--ink);color:#fff;padding:12px 14px;font-weight:700;font-size:15px;line-height:1.5}
 .msg{min-height:1.4em;font-size:14px;font-weight:700}
+.sub3{border-top:1px solid #141414;padding-top:10px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7}
+.sub3 p{margin:0}
+footer .wrap{display:flex;flex-direction:column;gap:2px}
 .closed{border:var(--line);padding:16px;font-weight:700;text-align:center}
 .done{max-width:560px;margin:20px auto;border:var(--line);padding:26px 20px;display:flex;flex-direction:column;gap:14px;text-align:center}
 .done h1{font-size:24px}
@@ -240,7 +243,8 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
         <h3>참고사항</h3>
         <div class="bd">
           <ul class="notes" id="notes"></ul>
-          <label class="chk"><input type="checkbox" id="agree"><span class="t">주문 확인과 배송을 위해 이름, 전화번호, 주소를 수집하는 데 동의합니다. 배송이 끝나면 파기합니다.</span></label>
+          <div class="sub3"><b>교환 · 환불</b><ul class="notes" id="refund"></ul></div>
+          <div class="sub3"><b>개인정보 안내</b><p id="privacy"></p></div>
         </div>
       </div>
       <div class="must">입금을 먼저 마치신 뒤 주문하기를 눌러주세요.</div>
@@ -259,7 +263,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
     </div>
   </section>
 </main>
-<footer><div class="wrap">SNU DESIGN WEEK 2026 《무주소 無住所》</div></footer>
+<footer><div class="wrap"><span id="fSeller"></span><span>문의 · <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script type="module">
@@ -277,6 +281,7 @@ let dcOn = {}, pickup = false, proofs = {};
 C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [] });
 const saveCart = () => ls.set('shop_cart', cart);
 
+$('#fSeller').textContent = '판매 · ' + C.SELLER; $('#fContact').textContent = C.CONTACT.label; $('#fContact').href = C.CONTACT.url;
 $('#period').textContent = '온라인 주문 기간 · 12월 31일까지 · 1월 20일 일괄 배송';
 const bmPrice = '세트 ' + won(IT.bmset.price) + ' · 단품 ' + won(IT.bmA.price);
 
@@ -317,10 +322,12 @@ function drawOrder() {
     const link = `<a href="#/item/${i.parent || i.id}">${esc(i.name)}</a>`;
     return `<div class="row${i.parent ? ' sub' : ''}"><div class="im"><img src="${esc(img)}" alt=""></div><div class="nm">${link}${i.short ? `<small>${esc(i.short)}</small>` : ''}<small class="pr">${won(i.price)}</small></div>${stepper(i.id)}</div>`;
   }).join('');
-  $('#dcs').innerHTML = C.DISCOUNTS.map(d => `<div class="dc"><label class="chk"><input type="checkbox" data-dc="${d.id}" ${dcOn[d.id] ? 'checked' : ''}><span class="t">${esc(d.label)}<b>${d.rate}%</b>${d.proof ? '<small>확인용 링크나 이미지를 첨부해주세요.</small>' : ''}</span></label>${d.proof ? `<div class="proof" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><input type="url" data-link="${d.id}" placeholder="게시물 링크" value="${esc(proofs[d.id].link)}"></div><div class="attach" data-att="${d.id}"></div></div>` : ''}</div>`).join('')
+  $('#dcs').innerHTML = C.DISCOUNTS.map(d => `<div class="dc"><label class="chk"><input type="checkbox" data-dc="${d.id}" ${dcOn[d.id] ? 'checked' : ''}><span class="t">${esc(d.label)}<b>${d.rate}%</b>${d.proof ? `<small>확인용 링크나 이미지를 첨부해주세요. ${esc(C.DISCLOSE)}</small>` : ''}</span></label>${d.proof ? `<div class="proof" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><input type="url" data-link="${d.id}" placeholder="게시물 링크" value="${esc(proofs[d.id].link)}"></div><div class="attach" data-att="${d.id}"></div></div>` : ''}</div>`).join('')
     + `<div class="dc"><label class="chk"><input type="checkbox" id="pickup" ${pickup ? 'checked' : ''}><span class="t">직접수령<b>배송비 제외</b><small>수령 장소와 일정은 문자로 안내드립니다.</small></span></label></div>`;
   C.DISCOUNTS.filter(d => d.proof).forEach(d => drawAtt(d.id));
   $('#notes').innerHTML = C.NOTES.map(n => `<li>${esc(n)}</li>`).join('');
+  $('#refund').innerHTML = C.REFUND.map(n => `<li>${esc(n)}</li>`).join('');
+  $('#privacy').textContent = C.PRIVACY;
   $('#acctTx').textContent = `${C.BANK.bank} ${C.BANK.number}`; $('#acctHd').textContent = `예금주 ${C.BANK.holder}`;
   const off = closed();
   $('#closed').hidden = !off; $('#submit').disabled = off;
@@ -427,7 +434,6 @@ $('#submit').onclick = async () => {
   if (!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(phone)) return bad('fPhone', '전화번호를 확인해주세요.');
   if (!pickup && !/^\d{5}$/.test(zip)) return bad('fZip', '우편번호 5자리를 적어주세요.');
   if (!pickup && addr.length < 5) return bad('fAddr', '주소를 적어주세요.');
-  if (!$('#agree').checked) { $('#agree').scrollIntoView({ block: 'center' }); return msg('개인정보 수집에 동의해주세요.'); }
   if (!confirm(`최종 금액 ${won(k.total)}을 입금하셨나요?\n입금 후 주문을 접수해주세요.`)) return;
   const items = {}; C.ITEMS.forEach(i => { if (cart[i.id]) items[i.name] = cart[i.id]; });
   const discounts = C.DISCOUNTS.filter(d => dcOn[d.id]).map(d => ({ id: d.id, label: d.label, rate: d.rate, ...(d.proof ? { link: proofs[d.id].link, imgs: proofs[d.id].imgs } : {}) }));
@@ -439,7 +445,7 @@ $('#submit').onclick = async () => {
     else { const L = ls.get('shop_orders_local') || []; L.push({ t: Date.now(), data }); ls.set('shop_orders_local', L); }
     ls.set('shop_last', { code: data.code, items, total: k.total, ship: k.shipName });
     cart = {}; saveCart(); dcOn = {}; pickup = false; C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [] });
-    ['iName', 'iPhone', 'iZip', 'iAddr', 'iMemo'].forEach(id => $('#' + id).value = ''); $('#agree').checked = false;
+    ['iName', 'iPhone', 'iZip', 'iAddr', 'iMemo'].forEach(id => $('#' + id).value = '');
     location.hash = '#/done';
   } catch (e) {
     msg('접수하지 못했어요. 잠시 후 다시 시도해주세요. (' + (e.message || e.code || e) + ')');

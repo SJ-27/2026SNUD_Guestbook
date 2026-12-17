@@ -7,6 +7,18 @@ window.SHOP = {
 
   SHIP: { small: 2000, smallName: "준등기", big: 4000, bigName: "택배" },
 
+  SELLER: "SNU DESIGN WEEK 2026 졸업전시준비위원회",
+  CONTACT: { label: "인스타그램 @snudesignweek", url: "https://www.instagram.com/snudesignweek/" },
+
+  REFUND: [
+    "소량 제작한 굿즈로, 단순 변심에 따른 교환·환불은 어렵습니다.",
+    "받으신 상품이 파손되었거나 주문과 다른 상품이 온 경우, 수령 후 7일 이내에 문의해주시면 교환 또는 환불해드립니다."
+  ],
+
+  PRIVACY: "이름, 전화번호, 주소는 주문 확인과 배송에만 사용하며, 배송이 끝나면 파기합니다. 할인 확인용으로 첨부하신 링크와 이미지도 할인 확인에만 사용하고 함께 파기합니다.",
+
+  DISCLOSE: "게시물 첫 부분에 '굿즈 할인혜택 제공'이라고 함께 적어주세요.",
+
   DISCOUNTS: [
     { id: "insta", label: "인스타그램 이벤트 참여", rate: 10, proof: true },
     { id: "review", label: "SNS에 전시 관람 후기 남기기", rate: 20, proof: true },
