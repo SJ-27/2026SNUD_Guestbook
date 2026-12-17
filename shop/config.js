@@ -47,7 +47,7 @@ window.SHOP = {
     { id: "bmA", name: "책갈피 단품 A", price: 2500, parent: "bmset", thumb: "img/bm_a.jpg", short: "스코딕스 후가공 · 50×70mm" },
     { id: "bmB", name: "책갈피 단품 B", price: 2500, parent: "bmset", thumb: "img/bm_b.jpg", short: "트레이싱지 화이트 UV · 80×90mm" },
     { id: "bmC", name: "책갈피 단품 C", price: 2500, parent: "bmset", thumb: "img/bm_c.jpg", short: "먹지 화이트 UV · 50×150mm" },
-    { id: "keycap", name: "키캡 키링", price: 7500, images: ["../img/goods/keycap1.jpg", "../img/goods/keycap2.jpg"],
+    { id: "keycap", name: "키캡 키링", price: 7500, images: ["../img/goods/keycap1.jpg", "../img/goods/keycap2.jpg", "img/keycap3.jpg"],
       spec: "3구 키캡 키링, 키캡 6종 | 60×18×28mm | PVC 박스 포장",
       desc: "SNUD 2026 《무주소 無住所》의 제목을 활용한 키캡 키링입니다.\n키캡 6종을 3구 키링에 자유롭게 배치하여 활용할 수 있습니다.\n한 곳에 얽매이지 않고 이곳저곳 좌표를 찍으며 영역을 넓혀가는 무주소의 의미를 담았습니다." },
     { id: "bag", name: "에코백", price: 21000, big: true, images: ["../img/goods/bag1.jpg", "../img/goods/bag2.jpg", "../img/goods/bag3.jpg"],
