@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SNUD 2026 무주소 無住所 굿즈</title>
+<title>SNUD 2026 무주소 無住所 도록 및 굿즈</title>
 <link rel="icon" type="image/png" href="../img/favicon.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -217,14 +217,14 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <body>
 <header>
   <div class="wrap">
-    <a class="logo" href="#/"><img src="../img/symbol.svg" alt=""><span class="sx">SNUD 2026 무주소 無住所 굿즈</span></a>
+    <a class="logo" href="#/"><img src="../img/symbol.svg" alt=""><span class="sx">SNUD 2026 무주소 無住所 도록 및 굿즈</span></a>
     <nav class="nav"><a href="#/" data-nav="browse">둘러보기</a><a href="#/order" data-nav="order">주문하기</a></nav>
   </div>
 </header>
 <main class="wrap">
   <section class="view" id="browse">
     <div class="intro">
-      <div><h1><span class="sx">《무주소 無住所》 굿즈</span></h1><p id="period"></p></div>
+      <div><h1><span class="sx">《무주소 無住所》 도록 및 굿즈</span></h1><p id="period"></p></div>
     </div>
     <div class="grid" id="grid"></div>
   </section>
@@ -308,7 +308,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
 <footer><div class="wrap"><span id="fSeller"></span><span>문의 · <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=1218o"></script>
+<script src="config.js?v=1218p"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -325,7 +325,7 @@ C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [] });
 const saveCart = () => ls.set('shop_cart', cart);
 
 $('#fSeller').textContent = '판매 · ' + (C.SELLER || 'SNU DESIGN WEEK 2026 졸업전시준비위원회'); if (C.CONTACT) { $('#fContact').textContent = C.CONTACT.label; $('#fContact').href = C.CONTACT.url; } else $('#fContact').parentElement.hidden = true;
-$('#period').textContent = '온라인 주문 기간 · 12월 31일까지 · 1월 20일 일괄 배송';
+$('#period').innerHTML = '전시 현장에서 판매하고 남은 도록과 굿즈를 온라인으로 판매합니다.<br>남은 재고 한정 · 12월 31일까지 주문 · 1월 20일 일괄 배송';
 const bmPrice = won(IT.bmset.price);
 
 function drawGrid() {
@@ -526,7 +526,7 @@ $('#submit').onclick = async () => {
 function drawDone() {
   const L = ls.get('shop_last'); if (!L) { location.hash = '#/'; return; }
   $('#dCode').textContent = L.code;
-  $('#dList').innerHTML = Object.entries(L.items).map(([k, v]) => `<div>${esc(k)} × ${v}</div>`).join('') + `<div style="margin-top:6px"><b>최종 금액 ${won(L.total)}</b>${L.ship ? ` · ${esc(L.ship)}` : ''}</div><div style="margin-top:6px">${esc(C.NOTES[2])}</div>`;
+  $('#dList').innerHTML = Object.entries(L.items).map(([k, v]) => `<div>${esc(k)} × ${v}</div>`).join('') + `<div style="margin-top:6px"><b>최종 금액 ${won(L.total)}</b>${L.ship ? ` · ${esc(L.ship)}` : ''}</div><div style="margin-top:6px">${esc(C.NOTES.find(n => n.includes("1월 20일")) || "")}</div>`;
 }
 
 let lbL = [], lbI = 0;
