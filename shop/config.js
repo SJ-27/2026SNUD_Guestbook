@@ -21,7 +21,7 @@ window.SHOP = {
 
   DISCOUNTS: [
     { id: "insta", label: "인스타그램 이벤트 참여", rate: 15, proof: true },
-    { id: "exhibitor", label: "전시자 직접 구매", rate: 30 }
+    { id: "exhibitor", label: "전시자 직접 구매", rate: 30, ask: "구매자 성함" }
   ],
 
   NOTES: [

@@ -93,7 +93,7 @@ h1{font-size:22px;margin:0 0 16px}
   </section>
 </main>
 <div id="zoom" hidden><img alt=""></div>
-<script src="config.js?v=1218p"></script>
+<script src="config.js?v=1218q"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -174,7 +174,7 @@ function draw() {
   $('#list').innerHTML = L.map(o => {
     const s = st(o);
     const items = Object.entries(o.items || {}).map(([k, v]) => `${esc(k)} × ${v}`).join('<br>');
-    const dcs = (o.discounts || []).map(d => `<div>${esc(d.label)} ${d.rate}%${d.link ? `<br><a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.link)}</a>` : ''}${d.imgs && d.imgs.length ? `<div class="pf">${d.imgs.map(src => `<img src="${src}" alt="" data-z>`).join('')}</div>` : ''}</div>`).join('') || '-';
+    const dcs = (o.discounts || []).map(d => `<div>${esc(d.label)} ${d.rate}%${d.who ? ` · <b>${esc(d.who)}</b>` : ''}${d.link ? `<br><a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(d.link)}</a>` : ''}${d.imgs && d.imgs.length ? `<div class="pf">${d.imgs.map(src => `<img src="${src}" alt="" data-z>`).join('')}</div>` : ''}</div>`).join('') || '-';
     return `<div class="o${o.test ? ' test' : ''}">
       <div class="hd"><span class="cd">${esc(o.code)}</span><span class="tm">${esc(when(o.t))}</span>${o.test ? '<span class="tg">테스트</span>' : ''}<span class="tg${o.pickup ? ' on' : ''}">${esc(o.ship || '')}</span><span class="sp"></span>
         <button class="st${s.paid ? ' on' : ''}" data-s="${o.id}:paid">${s.paid ? '입금 확인됨' : '입금 확인'}</button>
@@ -204,7 +204,7 @@ $('#csv').onclick = () => {
   const L = [...filtered()].sort((a, b) => a.t - b.t);
   if (!L.length) { alert('내려받을 주문이 없어요.'); return; }
   const head = ['주문번호', '주문시각', '이름', '입금자명', '전화번호', '우편번호', '주소', '수령방법', ...NAMES, '할인', '할인율', '상품금액', '할인금액', '배송비', '최종금액', '입금확인', '발송/수령완료', '요청사항', '증빙링크', '테스트'];
-  const rows = [head, ...L.map(o => [o.code, new Date(o.t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }), o.name, o.payer || '', o.phone, o.zip, o.addr, o.ship, ...NAMES.map(n => (o.items || {})[n] || ''), (o.discounts || []).map(d => d.label).join(' / '), o.rate || 0, o.subtotal, o.discount, o.shipFee, o.total, st(o).paid ? 'Y' : '', st(o).sent ? 'Y' : '', o.memo, (o.discounts || []).map(d => d.link).filter(Boolean).join(' '), o.test ? 'Y' : ''])];
+  const rows = [head, ...L.map(o => [o.code, new Date(o.t).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }), o.name, o.payer || '', o.phone, o.zip, o.addr, o.ship, ...NAMES.map(n => (o.items || {})[n] || ''), (o.discounts || []).map(d => d.label + (d.who ? `(${d.who})` : '')).join(' / '), o.rate || 0, o.subtotal, o.discount, o.shipFee, o.total, st(o).paid ? 'Y' : '', st(o).sent ? 'Y' : '', o.memo, (o.discounts || []).map(d => d.link).filter(Boolean).join(' '), o.test ? 'Y' : ''])];
   const csv = '\ufeff' + rows.map(r => r.map(v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
   const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16).replace(/[-:T]/g, '');

@@ -308,7 +308,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
 <footer><div class="wrap"><span id="fSeller"></span><span>문의 · <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=1218p"></script>
+<script src="config.js?v=1218q"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -321,7 +321,7 @@ const closed = () => Date.now() > new Date(C.DEADLINE).getTime();
 
 let cart = ls.get('shop_cart') || {};
 let dcOn = {}, pickup = false, proofs = {};
-C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [] });
+C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [], ask: '' });
 const saveCart = () => ls.set('shop_cart', cart);
 
 $('#fSeller').textContent = '판매 · ' + (C.SELLER || 'SNU DESIGN WEEK 2026 졸업전시준비위원회'); if (C.CONTACT) { $('#fContact').textContent = C.CONTACT.label; $('#fContact').href = C.CONTACT.url; } else $('#fContact').parentElement.hidden = true;
@@ -370,7 +370,7 @@ function drawOrder() {
     const link = `<a href="#/item/${i.parent || i.id}">${esc(i.name)}</a>`;
     return `<div class="row${i.parent ? ' sub' : ''}"><div class="im"><img src="${esc(img)}" alt="" data-z data-zs="${esc(i.thumb || i.images.join('|'))}" data-zi="0"${i.pos ? ` style="object-position:${i.pos}"` : ''}></div><div class="nm">${link}${i.short ? `<small>${esc(i.short)}</small>` : ''}<small class="pr">${won(i.price)}</small></div>${stepper(i.id)}</div>`;
   }).join('');
-  $('#dcs').innerHTML = C.DISCOUNTS.map(d => `<div class="dc"><label class="chk"><input type="checkbox" data-dc="${d.id}" ${dcOn[d.id] ? 'checked' : ''}><span class="t">${esc(d.label)}<b>${d.rate}%</b>${d.proof ? `<small>확인용 링크나 이미지를 첨부해주세요. ${esc(C.DISCLOSE || '')}</small>` : ''}</span></label>${d.proof ? `<div class="proof" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><input type="url" data-link="${d.id}" placeholder="게시물 링크" value="${esc(proofs[d.id].link)}"></div><div class="attach" data-att="${d.id}"></div></div>` : ''}</div>`).join('')
+  $('#dcs').innerHTML = C.DISCOUNTS.map(d => `<div class="dc"><label class="chk"><input type="checkbox" data-dc="${d.id}" ${dcOn[d.id] ? 'checked' : ''}><span class="t">${esc(d.label)}<b>${d.rate}%</b>${d.proof ? `<small>확인용 링크나 이미지를 첨부해주세요. ${esc(C.DISCLOSE || '')}</small>` : ''}</span></label>${d.proof ? `<div class="proof" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><input type="url" data-link="${d.id}" placeholder="게시물 링크" value="${esc(proofs[d.id].link)}"></div><div class="attach" data-att="${d.id}"></div></div>` : ''}${d.ask ? `<div class="proof" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><span class="req">${esc(d.ask)}</span><input data-ask="${d.id}" maxlength="30" value="${esc(proofs[d.id].ask)}"></div></div>` : ''}</div>`).join('')
     + (C.PICKUP ? `<div class="dc"><label class="chk"><input type="checkbox" id="pickup" ${pickup ? 'checked' : ''}><span class="t">${esc(C.PICKUP.label)}<b>배송비 제외</b><small>${esc(C.PICKUP.note)}</small></span></label></div>` : '');
   if (!C.PICKUP) pickup = false;
   $('#dcH').firstChild.textContent = C.PICKUP ? '할인 및 수령 방법 ' : '할인 ';
@@ -390,6 +390,7 @@ function checkStep1() {
   if (closed()) return m('온라인 주문이 마감되었습니다.');
   if (!k.cnt) { $('#bookBox').scrollIntoView({ block: 'center' }); return m('상품을 1개 이상 담아주세요.'); }
   for (const d of C.DISCOUNTS) if (d.proof && dcOn[d.id] && !proofs[d.id].link && !proofs[d.id].imgs.length) { document.querySelector(`[data-pf="${d.id}"]`).scrollIntoView({ block: 'center' }); return m(`'${d.label}' 확인용 링크나 이미지를 첨부해주세요.`); }
+  for (const d of C.DISCOUNTS) if (d.ask && dcOn[d.id] && !proofs[d.id].ask) { const el = document.querySelector(`[data-ask="${d.id}"]`); el.scrollIntoView({ block: 'center' }); el.closest('.fld').classList.add('err'); return m(`'${d.label}'의 ${d.ask}을 적어주세요.`); }
   return k;
 }
 $('#next').onclick = () => { if (checkStep1()) location.hash = '#/order/info'; };
@@ -452,6 +453,7 @@ $('#order').addEventListener('change', async e => {
 $('#order').addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.link) proofs[t.dataset.link].link = t.value.trim();
+  if (t.dataset.ask) proofs[t.dataset.ask].ask = t.value.trim();
   if (t.id === 'iPhone') { const d = t.value.replace(/\D/g, '').slice(0, 11); t.value = d.length > 7 ? `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}` : d.length > 3 ? `${d.slice(0, 3)}-${d.slice(3)}` : d; }
   if (t.id === 'iZip') t.value = t.value.replace(/\D/g, '').slice(0, 5);
   const f = t.closest('.fld'); if (f) f.classList.remove('err');
@@ -507,7 +509,7 @@ $('#submit').onclick = async () => {
   if (!pickup && addr.length < 5) return bad('fAddr', '주소를 적어주세요.');
   if (!confirm(`최종 금액 ${won(k.total)}을 입금하셨나요?\n입금 후 주문을 접수해주세요.`)) return;
   const items = {}; C.ITEMS.forEach(i => { if (cart[i.id]) items[i.name] = cart[i.id]; });
-  const discounts = C.DISCOUNTS.filter(d => dcOn[d.id]).map(d => ({ id: d.id, label: d.label, rate: d.rate, ...(d.proof ? { link: proofs[d.id].link, imgs: proofs[d.id].imgs } : {}) }));
+  const discounts = C.DISCOUNTS.filter(d => dcOn[d.id]).map(d => ({ id: d.id, label: d.label, rate: d.rate, ...(d.proof ? { link: proofs[d.id].link, imgs: proofs[d.id].imgs } : {}), ...(d.ask ? { who: proofs[d.id].ask } : {}) }));
   const data = { kind: 'shop', code: code(), items, discounts, pickup, ship: k.shipName, shipFee: k.ship, subtotal: k.sub, rate: k.rate, discount: k.disc, total: k.total, name, payer, phone, zip: pickup ? '' : zip, addr: pickup ? '' : addr, memo, ...(/[?&]test\b/.test(location.search) ? { test: true } : {}) };
   sending = true; $('#submit').disabled = true; $('#submit').textContent = '접수 중…';
   try {
@@ -515,7 +517,7 @@ $('#submit').onclick = async () => {
     if (c) { const { data: { session } } = await c.auth.getSession(); const { error } = await c.from('orders').insert({ uid: session.user.id, t: Date.now(), data }); if (error) throw error; }
     else { const L = ls.get('shop_orders_local') || []; L.push({ t: Date.now(), data }); ls.set('shop_orders_local', L); }
     ls.set('shop_last', { code: data.code, items, total: k.total, ship: k.shipName });
-    cart = {}; saveCart(); dcOn = {}; pickup = false; C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [] });
+    cart = {}; saveCart(); dcOn = {}; pickup = false; C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [], ask: '' });
     ['iName', 'iPayer', 'iPhone', 'iZip', 'iAddr', 'iMemo'].forEach(id => $('#' + id).value = '');
     location.hash = '#/done';
   } catch (e) {
