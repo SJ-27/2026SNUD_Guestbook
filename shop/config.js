@@ -20,9 +20,27 @@ window.SHOP = {
   PRIVACY: "이름, 전화번호, 주소는 주문 확인과 배송에만 사용하며, 배송이 끝나면 파기합니다. 할인 확인용으로 첨부하신 링크와 이미지도 할인 확인에만 사용하고 함께 파기합니다.",
 
   DISCOUNTS: [
-    { id: "insta", label: "인스타그램 이벤트 참여", rate: 15, proof: true },
+    { id: "dot", label: "'점' 무주소 3행시", rate: 10, proof: true },
+    { id: "line", label: "'선' 무주소 한붓그리기", rate: 10, proof: true },
+    { id: "face", label: "'면' 무주소 관람 후기", rate: 10, proof: true },
     { id: "exhibitor", label: "전시자 직접 구매", rate: 30, ask: "구매자 성함" }
   ],
+
+  EVENT: {
+    period: "12월 21일 ~ 12월 31일",
+    intro: "SNU DESIGN WEEK 2026 온라인 행사를 기념해 12월 31일까지 11일간 열리는 페이지입니다.\n세 가지 이벤트에 참여하고 굿즈 할인과 추첨 선물을 받아가세요.",
+    items: [
+      { key: "점", id: "dot", title: "무주소 3행시", rate: 10, desc: "이 스토리를 공유하고, '무주소'로 나만의 3행시를 지어주세요.", url: "https://www.instagram.com/snudesignweek/" },
+      { key: "선", id: "line", title: "무주소 한붓그리기", rate: 10, desc: "자유롭게 흩어져 있는 무주소 無住所를 원하는 형태로 이어 그리고 공유해주세요.", url: "https://www.instagram.com/snudesignweek/" },
+      { key: "면", id: "face", title: "무주소 관람 후기", rate: 10, desc: "짧은 관람 후기를 SNS 또는 후기 게시판에 올려주세요.", url: "https://www.instagram.com/snudesignweek/" }
+    ],
+    prizes: [
+      { rank: "1등", who: "세 가지 이벤트 모두 참여한 분 중", what: "도록 & 굿즈 세트", worth: "72,000원 상당", count: "1명" },
+      { rank: "2등", who: "두 가지 이벤트에 참여한 분 중", what: "굿즈 올인원 세트", worth: "42,000원 상당", count: "2명" },
+      { rank: "3등", who: "한 가지 이벤트에 참여한 분 중", what: "원하는 5천 원 상당 기프티콘", worth: "", count: "부문별 3명, 총 9명" }
+    ],
+    prizeNote: "1등과 2등 당첨자가 이미 도록이나 굿즈를 구매하셨다면, 구매 금액 환급과 세트 1개 추가 증정 중 하나를 고르실 수 있습니다."
+  },
 
   NOTES: [
     "전시 현장 판매 후 남은 재고를 판매하는 것으로, 수량이 한정되어 있습니다.",

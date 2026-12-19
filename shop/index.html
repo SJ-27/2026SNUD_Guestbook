@@ -171,6 +171,36 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .mini .t{border-top:var(--line);margin-top:4px;padding-top:10px;font-weight:700;font-size:18px}
 .mini .a{font-size:13px}
 .edit{font-weight:700}
+.ev{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+.evhero h1{font-size:28px;line-height:1.3}
+.evhero p{margin:10px 0 0;font-size:15px;line-height:1.7;white-space:pre-line}
+.evper{display:inline-flex;margin-top:14px;border:var(--line);font-size:14px}
+.evper b{background:var(--ink);color:#fff;padding:6px 12px}
+.evper span{padding:6px 12px;font-weight:700}
+.evgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.evc{border:var(--line);display:flex;flex-direction:column}
+.evc .hd{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:var(--line)}
+.evc .mk{width:52px;height:52px;flex:none;display:grid;place-items:center}
+.evc .mk i{display:block;background:var(--ink)}
+.evc .mk.dot i{width:14px;height:14px;border-radius:50%}
+.evc .mk.line i{width:46px;height:3px;transform:rotate(-35deg)}
+.evc .mk.face i{width:38px;height:38px}
+.evc .ko{font-size:30px;font-weight:700;line-height:1}
+.evc .rt{margin-left:auto;font-size:13px;font-weight:700;border:var(--line);padding:2px 8px}
+.evc .bd2{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.evc .tt{font-size:18px;font-weight:700}
+.evc .ds{margin:0;font-size:14px;line-height:1.65;flex:1}
+.evc .btn{height:46px;font-size:15px;margin-top:6px}
+.prz{display:flex;flex-direction:column}
+.prz .p{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:14px 0}
+.prz .p+.p{border-top:1px solid rgba(20,20,20,.15)}
+.prz .rk{font-size:22px;font-weight:700}
+.prz .w{font-size:13px}
+.prz .nm{font-size:17px;font-weight:700}
+.prz .wt{font-size:13px}
+.prz .ct{font-size:14px;font-weight:700;text-align:right}
+.pnote{margin:12px 0 0;font-size:13px;line-height:1.7}
+.insta{display:inline-flex;align-items:center;gap:8px;align-self:center;text-decoration:none;font-weight:700;border:var(--line);padding:10px 16px}
 .must{border:var(--line);background:var(--ink);color:#fff;padding:12px 14px;font-weight:700;font-size:15px;line-height:1.5}
 .msg{min-height:1.4em;font-size:14px;font-weight:700;margin:-24px 0 -22px}
 .sub3{border-top:1px solid rgba(20,20,20,.15);padding-top:10px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7}
@@ -210,6 +240,10 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .step button{width:34px;height:36px}
   .step b{min-width:28px;line-height:36px}
   .two{grid-template-columns:1fr}
+  .evgrid{grid-template-columns:1fr}
+  .evhero h1{font-size:22px}
+  .prz .p{grid-template-columns:48px 1fr;}
+  .prz .ct{grid-column:2;text-align:left}
   .sum .tot b{font-size:26px}
 }
 </style>
@@ -218,10 +252,34 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <header>
   <div class="wrap">
     <a class="logo" href="#/"><img src="../img/symbol.svg" alt=""><span class="sx">SNUD 2026 무주소 無住所 도록 및 굿즈</span></a>
-    <nav class="nav"><a href="#/" data-nav="browse">둘러보기</a><a href="#/order" data-nav="order">주문하기</a></nav>
+    <nav class="nav"><a href="#/" data-nav="event">이벤트</a><a href="#/goods" data-nav="browse">굿즈 둘러보기</a><a href="#/order" data-nav="order">주문하기</a></nav>
   </div>
 </header>
 <main class="wrap">
+  <section class="view" id="event">
+    <div class="ev">
+      <div class="evhero">
+        <h1><span class="sx">《무주소 無住所》 온라인 이벤트</span></h1>
+        <p id="evIntro"></p>
+        <div class="evper"><b>이벤트 기간</b><span id="evPer"></span></div>
+      </div>
+      <div class="evgrid" id="evGrid"></div>
+      <div class="sec">
+        <h3>추첨 선물</h3>
+        <div class="prz" id="evPrize"></div>
+        <p class="pnote" id="evPrizeNote"></p>
+      </div>
+      <div class="sec" id="evNotes">
+        <h3>참고사항</h3>
+        <div class="bd">
+          <ul class="notes" id="notes"></ul>
+          <div class="sub3"><b>교환 · 환불</b><ul class="notes" id="refund"></ul></div>
+        </div>
+      </div>
+      <a class="insta" id="evInsta" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>@snudesignweek</span></a>
+    </div>
+  </section>
+
   <section class="view" id="browse">
     <div class="intro">
       <div><h1><span class="sx">《무주소 無住所》 도록 및 굿즈</span></h1><p id="period"></p></div>
@@ -230,7 +288,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   </section>
 
   <section class="view" id="item">
-    <div class="itop"><a class="back" href="#/">← 둘러보기</a><span class="sp"></span><a class="nx" id="prevIt" aria-label="이전 굿즈">‹</a><span class="pg" id="itPg"></span><a class="nx" id="nextIt" aria-label="다음 굿즈">›</a></div>
+    <div class="itop"><a class="back" href="#/goods">← 굿즈 둘러보기</a><span class="sp"></span><a class="nx" id="prevIt" aria-label="이전 굿즈">‹</a><span class="pg" id="itPg"></span><a class="nx" id="nextIt" aria-label="다음 굿즈">›</a></div>
     <div class="det" id="det">
       <div class="gal"><div class="main"><img id="gMain" alt=""></div><div class="ths" id="gThs"></div></div>
       <div class="info" id="info"></div>
@@ -282,11 +340,10 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
         </div>
       </div>
       <div class="sec">
-        <h3>참고사항</h3>
+        <h3>확인사항</h3>
         <div class="bd">
-          <ul class="notes" id="notes"></ul>
-          <div class="sub3"><b>교환 · 환불</b><ul class="notes" id="refund"></ul></div>
-          <div class="sub3"><b>개인정보 안내</b><p id="privacy"></p></div>
+          <div class="sub3" style="border-top:0;padding-top:0"><b>개인정보 안내</b><p id="privacy"></p></div>
+          <label class="chk"><input type="checkbox" id="agreeNotes"><span class="t">구매 전 참고사항을 확인했습니다. <a href="#/notes">참고사항 보기</a></span></label>
         </div>
       </div>
       <div class="msg" id="msg"></div>
@@ -301,14 +358,14 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
       <p style="margin:0">주문번호</p>
       <div class="code" id="dCode"></div>
       <div class="lst" id="dList"></div>
-      <a class="btn w full" href="#/">둘러보기로 돌아가기</a>
+      <a class="btn w full" href="#/goods">굿즈 둘러보기로 돌아가기</a>
     </div>
   </section>
 </main>
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
 <footer><div class="wrap"><span id="fSeller"></span><span>문의 · <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=1218q"></script>
+<script src="config.js?v=1220a"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -334,6 +391,18 @@ function drawGrid() {
     const pr = id === 'bmset' ? bmPrice : won(it.price);
     return `<a class="card${it.featured ? ' feat' : ''}" href="#/item/${id}"><div class="ph"><img src="${esc(it.images[0])}" alt="" loading="lazy"></div><div class="tx"><span class="nm"><span class="sx">${esc(it.name)}</span></span><span class="pr">${pr}</span></div></a>`;
   }).join('');
+}
+
+function drawEvent() {
+  const E = C.EVENT;
+  $('#evIntro').textContent = E.intro;
+  $('#evPer').textContent = E.period;
+  $('#evGrid').innerHTML = E.items.map(it => `<div class="evc"><div class="hd"><span class="mk ${it.id}"><i></i></span><span class="ko">${esc(it.key)}</span><span class="rt">${it.rate}% 할인</span></div><div class="bd2"><div class="tt">${esc(it.title)}</div><p class="ds">${esc(it.desc)}</p><a class="btn full" href="${esc(it.url)}" target="_blank" rel="noopener">바로 하러가기</a></div></div>`).join('');
+  $('#evPrize').innerHTML = E.prizes.map(p => `<div class="p"><span class="rk">${esc(p.rank)}</span><div><div class="w">${esc(p.who)}</div><div class="nm">${esc(p.what)}</div>${p.worth ? `<div class="wt">${esc(p.worth)}</div>` : ''}</div><span class="ct">${esc(p.count)}</span></div>`).join('');
+  $('#evPrizeNote').textContent = E.prizeNote;
+  $('#notes').innerHTML = C.NOTES.map(n => `<li>${esc(n)}</li>`).join('');
+  $('#refund').innerHTML = (C.REFUND || []).map(n => `<li>${esc(n)}</li>`).join('');
+  $('#evInsta').href = C.CONTACT ? C.CONTACT.url : 'https://www.instagram.com/snudesignweek/';
 }
 
 function drawItem(id) {
@@ -375,8 +444,6 @@ function drawOrder() {
   if (!C.PICKUP) pickup = false;
   $('#dcH').firstChild.textContent = C.PICKUP ? '할인 및 수령 방법 ' : '할인 ';
   C.DISCOUNTS.filter(d => d.proof).forEach(d => drawAtt(d.id));
-  $('#notes').innerHTML = C.NOTES.map(n => `<li>${esc(n)}</li>`).join('');
-  $('#refund').innerHTML = (C.REFUND || []).map(n => `<li>${esc(n)}</li>`).join('');
   $('#privacy').textContent = C.PRIVACY || '';
   $('#acctTx').textContent = `${C.BANK.bank} ${C.BANK.number}`; $('#acctHd').textContent = `예금주 ${C.BANK.holder}`;
   const off = closed();
@@ -507,6 +574,7 @@ $('#submit').onclick = async () => {
   if (!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(phone)) return bad('fPhone', '전화번호를 확인해주세요.');
   if (!pickup && !/^\d{5}$/.test(zip)) return bad('fZip', '우편번호 5자리를 적어주세요.');
   if (!pickup && addr.length < 5) return bad('fAddr', '주소를 적어주세요.');
+  if (!$('#agreeNotes').checked) { $('#agreeNotes').scrollIntoView({ block: 'center' }); return msg('구매 전 참고사항을 확인하고 체크해주세요.'); }
   if (!confirm(`최종 금액 ${won(k.total)}을 입금하셨나요?\n입금 후 주문을 접수해주세요.`)) return;
   const items = {}; C.ITEMS.forEach(i => { if (cart[i.id]) items[i.name] = cart[i.id]; });
   const discounts = C.DISCOUNTS.filter(d => dcOn[d.id]).map(d => ({ id: d.id, label: d.label, rate: d.rate, ...(d.proof ? { link: proofs[d.id].link, imgs: proofs[d.id].imgs } : {}), ...(d.ask ? { who: proofs[d.id].ask } : {}) }));
@@ -518,7 +586,7 @@ $('#submit').onclick = async () => {
     else { const L = ls.get('shop_orders_local') || []; L.push({ t: Date.now(), data }); ls.set('shop_orders_local', L); }
     ls.set('shop_last', { code: data.code, items, total: k.total, ship: k.shipName });
     cart = {}; saveCart(); dcOn = {}; pickup = false; C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [], ask: '' });
-    ['iName', 'iPayer', 'iPhone', 'iZip', 'iAddr', 'iMemo'].forEach(id => $('#' + id).value = '');
+    ['iName', 'iPayer', 'iPhone', 'iZip', 'iAddr', 'iMemo'].forEach(id => $('#' + id).value = ''); $('#agreeNotes').checked = false;
     location.hash = '#/done';
   } catch (e) {
     msg('접수하지 못했어요. 잠시 후 다시 시도해주세요. (' + (e.message || e.code || e) + ')');
@@ -552,15 +620,16 @@ document.addEventListener('keydown', e => {
 function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const [v, id] = h.split('/');
-  const view = v === 'item' ? 'item' : v === 'order' ? 'order' : v === 'done' ? 'done' : 'browse';
+  const view = v === 'item' ? 'item' : v === 'order' ? 'order' : v === 'done' ? 'done' : v === 'goods' ? 'browse' : 'event';
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === view));
-  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (view === 'order' ? 'order' : view === 'done' ? '' : 'browse')));
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (view === 'order' ? 'order' : view === 'done' ? '' : view === 'event' ? 'event' : 'browse')));
+  if (view === 'event') drawEvent();
   if (view === 'browse') drawGrid();
   if (view === 'item') { drawItem(id); const dt = $('#det'); dt.classList.remove('inL', 'inR'); if (slideDir) { void dt.offsetWidth; dt.classList.add(slideDir > 0 ? 'inR' : 'inL'); } slideDir = 0; }
   if (!$('#lb').hidden) closeLb();
   if (view === 'order') { drawOrder(); showStep(id === 'info' ? 2 : 1); }
   if (view === 'done') drawDone();
-  window.scrollTo(0, 0);
+  if (v === 'notes') setTimeout(() => { const n = $('#evNotes'); window.scrollTo(0, n.getBoundingClientRect().top + scrollY - 80); }, 30); else window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
 route();
