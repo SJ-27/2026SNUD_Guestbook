@@ -20,9 +20,9 @@ window.SHOP = {
   PRIVACY: "이름, 전화번호, 주소는 주문 확인과 배송에만 사용하며, 배송이 끝나면 파기합니다. 할인 확인용으로 첨부하신 링크와 이미지도 할인 확인에만 사용하고 함께 파기합니다.",
 
   DISCOUNTS: [
-    { id: "dot", label: "'점' 무주소 3행시", rate: 10, proof: true },
-    { id: "line", label: "'선' 무주소 한붓그리기", rate: 10, proof: true },
-    { id: "face", label: "'면' 무주소 관람 후기", rate: 10, proof: true },
+    { id: "dot", label: "점 · 무주소 3행시", rate: 10, proof: true },
+    { id: "line", label: "선 · 무주소 한붓그리기", rate: 10, ask: "참여자 이름" },
+    { id: "face", label: "면 · 무주소 관람후기", rate: 10, proof: true },
     { id: "exhibitor", label: "전시자 직접 구매", rate: 30, ask: "구매자 성함" }
   ],
 
@@ -30,10 +30,11 @@ window.SHOP = {
     period: "12월 21일 ~ 12월 31일",
     intro: "SNU DESIGN WEEK 2026 온라인 행사를 기념해 12월 31일까지 11일간 열리는 페이지입니다.\n세 가지 이벤트에 참여하고 굿즈 할인과 추첨 선물을 받아가세요.",
     items: [
-      { key: "점", id: "dot", title: "무주소 3행시", rate: 10, desc: "이 스토리를 공유하고, '무주소'로 나만의 3행시를 지어주세요.", url: "https://www.instagram.com/snudesignweek/" },
-      { key: "선", id: "line", title: "무주소 한붓그리기", rate: 10, desc: "자유롭게 흩어져 있는 무주소 無住所를 원하는 형태로 이어 그리고 공유해주세요.", url: "https://www.instagram.com/snudesignweek/" },
-      { key: "면", id: "face", title: "무주소 관람 후기", rate: 10, desc: "짧은 관람 후기를 SNS 또는 후기 게시판에 올려주세요.", url: "https://www.instagram.com/snudesignweek/" }
+      { key: "점", id: "dot", title: "무주소 無住所 3행시", rate: 10, desc: "'무주소'로 나만의 3행시를 짓고, 공식 인스타그램 계정을 태그해주세요.", url: "https://www.instagram.com/snudesignweek/" },
+      { key: "선", id: "line", title: "무주소 無住所 한붓그리기", rate: 10, desc: "자유롭게 흩어진 글자들 사이를 원하는 형태로 이어 그리고 공유해주세요.", url: "https://www.instagram.com/snudesignweek/" },
+      { key: "면", id: "face", title: "무주소 無住所 관람후기", rate: 10, desc: "간단한 관람 후기를 SNS 또는 후기 게시판에 올려주세요. 올려주신 후기는 전시자들에게 힘이 됩니다.", url: "https://www.instagram.com/snudesignweek/" }
     ],
+    discount: "이벤트마다 도록과 굿즈 10% 할인\n모두 참여하면 30% 할인",
     prizes: [
       { rank: "1등", who: "세 가지 이벤트 모두 참여한 분 중", what: "도록 & 굿즈 세트", worth: "72,000원 상당", count: "1명" },
       { rank: "2등", who: "두 가지 이벤트에 참여한 분 중", what: "굿즈 올인원 세트", worth: "42,000원 상당", count: "2명" },

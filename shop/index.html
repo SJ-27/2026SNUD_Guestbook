@@ -171,36 +171,33 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .mini .t{border-top:var(--line);margin-top:4px;padding-top:10px;font-weight:700;font-size:18px}
 .mini .a{font-size:13px}
 .edit{font-weight:700}
-.ev{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
-.evhero h1{font-size:28px;line-height:1.3}
-.evhero p{margin:10px 0 0;font-size:15px;line-height:1.7;white-space:pre-line}
-.evper{display:inline-flex;margin-top:14px;border:var(--line);font-size:14px}
-.evper b{background:var(--ink);color:#fff;padding:6px 12px}
-.evper span{padding:6px 12px;font-weight:700}
-.evgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.evc{border:var(--line);display:flex;flex-direction:column}
-.evc .hd{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:var(--line)}
-.evc .mk{width:52px;height:52px;flex:none;display:grid;place-items:center}
-.evc .mk i{display:block;background:var(--ink)}
-.evc .mk.dot i{width:14px;height:14px;border-radius:50%}
-.evc .mk.line i{width:46px;height:3px;transform:rotate(-35deg)}
-.evc .mk.face i{width:38px;height:38px}
-.evc .ko{font-size:30px;font-weight:700;line-height:1}
-.evc .rt{margin-left:auto;font-size:13px;font-weight:700;border:var(--line);padding:2px 8px}
-.evc .bd2{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
-.evc .tt{font-size:18px;font-weight:700}
-.evc .ds{margin:0;font-size:14px;line-height:1.65;flex:1}
-.evc .btn{height:46px;font-size:15px;margin-top:6px}
-.prz{display:flex;flex-direction:column}
-.prz .p{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:14px 0}
-.prz .p+.p{border-top:1px solid rgba(20,20,20,.15)}
-.prz .rk{font-size:22px;font-weight:700}
-.prz .w{font-size:13px}
-.prz .nm{font-size:17px;font-weight:700}
-.prz .wt{font-size:13px}
-.prz .ct{font-size:14px;font-weight:700;text-align:right}
-.pnote{margin:12px 0 0;font-size:13px;line-height:1.7}
-.insta{display:inline-flex;align-items:center;gap:8px;align-self:center;text-decoration:none;font-weight:700;border:var(--line);padding:10px 16px}
+.ev{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:64px;text-align:center}
+.evhero h1{font-size:30px;line-height:1.3}
+.evhero p{margin:14px 0 0;font-size:15px;line-height:1.75;white-space:pre-line}
+.evper{margin-top:16px;font-size:15px}
+.evper b{margin-right:8px}
+.evlist{display:flex;flex-direction:column;gap:48px}
+.evi{display:flex;flex-direction:column;align-items:center;gap:10px}
+.evi .tt{font-size:26px;font-weight:700;line-height:1.35}
+.evi .tt em{font-style:normal;margin-right:6px}
+.evi .ds{margin:0;font-size:15px;line-height:1.7;max-width:520px}
+.evi .go2{margin-top:6px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.evdc{display:flex;flex-direction:column;align-items:center;gap:20px}
+.evdc p{margin:0;font-size:30px;font-weight:700;line-height:1.4;white-space:pre-line}
+.evdc .btn{min-width:260px}
+.evprz{display:flex;flex-direction:column;align-items:center;gap:28px}
+.evprz h2{font-size:24px}
+.prz{display:flex;flex-direction:column;gap:30px}
+.prz .p{display:flex;flex-direction:column;align-items:center;gap:6px}
+.prz .nm{font-size:22px;font-weight:700;line-height:1.4}
+.prz .w{font-size:14px;line-height:1.6}
+.pnote{margin:0;font-size:13px;line-height:1.7;max-width:520px}
+.ev .sx{transform-origin:50% 50%}
+.evnotes{text-align:left}
+.evnotes>h3{border-bottom:0;padding-bottom:0}
+.evnotes .bd{padding-top:10px}
+.evnotes .sub3{border-top:0;padding-top:4px}
+.insta{display:inline-flex;align-items:center;gap:8px;align-self:center;text-decoration:none;font-weight:700}
 .must{border:var(--line);background:var(--ink);color:#fff;padding:12px 14px;font-weight:700;font-size:15px;line-height:1.5}
 .msg{min-height:1.4em;font-size:14px;font-weight:700;margin:-24px 0 -22px}
 .sub3{border-top:1px solid rgba(20,20,20,.15);padding-top:10px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.7}
@@ -240,10 +237,11 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .step button{width:34px;height:36px}
   .step b{min-width:28px;line-height:36px}
   .two{grid-template-columns:1fr}
-  .evgrid{grid-template-columns:1fr}
-  .evhero h1{font-size:22px}
-  .prz .p{grid-template-columns:48px 1fr;}
-  .prz .ct{grid-column:2;text-align:left}
+  .ev{gap:52px}
+  .evhero h1{font-size:21px}
+  .evi .tt{font-size:21px}
+  .evdc p{font-size:23px}
+  .prz .nm{font-size:19px}
   .sum .tot b{font-size:26px}
 }
 </style>
@@ -263,13 +261,14 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
         <p id="evIntro"></p>
         <div class="evper"><b>이벤트 기간</b><span id="evPer"></span></div>
       </div>
-      <div class="evgrid" id="evGrid"></div>
-      <div class="sec">
-        <h3>추첨 선물</h3>
+      <div class="evlist" id="evGrid"></div>
+      <div class="evdc"><p id="evDc"></p><a class="btn" href="#/goods">도록 & 굿즈 둘러보기</a></div>
+      <div class="evprz">
+        <h2><span class="sx">추첨 선물</span></h2>
         <div class="prz" id="evPrize"></div>
         <p class="pnote" id="evPrizeNote"></p>
       </div>
-      <div class="sec" id="evNotes">
+      <div class="sec evnotes" id="evNotes">
         <h3>참고사항</h3>
         <div class="bd">
           <ul class="notes" id="notes"></ul>
@@ -365,7 +364,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
 <footer><div class="wrap"><span id="fSeller"></span><span>문의 · <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=1220a"></script>
+<script src="config.js?v=1220c"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -397,8 +396,9 @@ function drawEvent() {
   const E = C.EVENT;
   $('#evIntro').textContent = E.intro;
   $('#evPer').textContent = E.period;
-  $('#evGrid').innerHTML = E.items.map(it => `<div class="evc"><div class="hd"><span class="mk ${it.id}"><i></i></span><span class="ko">${esc(it.key)}</span><span class="rt">${it.rate}% 할인</span></div><div class="bd2"><div class="tt">${esc(it.title)}</div><p class="ds">${esc(it.desc)}</p><a class="btn full" href="${esc(it.url)}" target="_blank" rel="noopener">바로 하러가기</a></div></div>`).join('');
-  $('#evPrize').innerHTML = E.prizes.map(p => `<div class="p"><span class="rk">${esc(p.rank)}</span><div><div class="w">${esc(p.who)}</div><div class="nm">${esc(p.what)}</div>${p.worth ? `<div class="wt">${esc(p.worth)}</div>` : ''}</div><span class="ct">${esc(p.count)}</span></div>`).join('');
+  $('#evGrid').innerHTML = E.items.map(it => `<div class="evi"><div class="tt"><em>${esc(it.key)}:</em><span class="sx">${esc(it.title)}</span></div><p class="ds">${esc(it.desc)}</p><a class="go2" href="${esc(it.url)}" target="_blank" rel="noopener">바로 하러가기 →</a></div>`).join('');
+  $('#evDc').textContent = E.discount;
+  $('#evPrize').innerHTML = E.prizes.map(p => `<div class="p"><div class="nm">${esc(p.rank)} · ${esc(p.what)}${p.worth ? ` (${esc(p.worth)})` : ''}</div><div class="w">${esc(p.who)} ${esc(p.count)}</div></div>`).join('');
   $('#evPrizeNote').textContent = E.prizeNote;
   $('#notes').innerHTML = C.NOTES.map(n => `<li>${esc(n)}</li>`).join('');
   $('#refund').innerHTML = (C.REFUND || []).map(n => `<li>${esc(n)}</li>`).join('');
