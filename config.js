@@ -2,6 +2,8 @@ const IG = 'https://www.instagram.com/p/DfZfznCj82s/';
 window.SITE = {
   TITLE: "무주소 無住所",
 
+  ENDED: true,
+
   START_DATE: "2026-12-09",
 
   GATE_M: 50,
