@@ -148,6 +148,18 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .fld .req::after{content:' *'}
 .fld.err input,.fld.err textarea{outline:2px solid #141414;outline-offset:-1px;border-style:dashed}
 .two{display:grid;grid-template-columns:160px 1fr;gap:10px}
+.addr{display:flex;flex-direction:column;gap:8px}
+.zrow{display:flex;gap:8px}
+.zrow input{flex:0 1 160px}
+.zbtn{height:46px;padding:0 16px;font-size:14px;flex:none}
+.samechk{margin-top:-4px}
+.samechk .t{font-size:14px}
+#postLayer{position:fixed;inset:0;z-index:60;background:rgba(20,20,20,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#postLayer[hidden]{display:none}
+#postLayer .in{width:min(100%,500px);height:min(86svh,560px);background:#fff;border:var(--line);display:flex;flex-direction:column}
+#postLayer .hd{display:flex;justify-content:space-between;align-items:center;padding:0 0 0 14px;border-bottom:var(--line);font-weight:700}
+#postLayer .hd button{height:44px;padding:0 14px;font-weight:700}
+#postWrap{flex:1;min-height:0}
 .attach{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .attach label{height:40px;padding:0 14px;border:var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;cursor:pointer}
 .attach input{display:none}
@@ -266,7 +278,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .sum .tot b{font-size:26px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1221g">
+<link rel="stylesheet" href="artwork/artwork.css?v=1221h">
 </head>
 <body>
 <header>
@@ -349,12 +361,14 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
       <div class="sec">
         <h3>주문자 정보</h3>
         <div class="bd">
-          <div class="fld" id="fPayer"><span class="req">입금자명</span><input id="iPayer" maxlength="30" placeholder="통장에 찍힌 입금자 이름"></div>
-          <div class="fld" id="fName"><span class="req">이름</span><input id="iName" autocomplete="name" maxlength="30"></div>
+          <div class="fld" id="fPayer"><span class="req">입금자명</span><input id="iPayer" maxlength="30"></div>
+          <label class="chk samechk"><input type="checkbox" id="sameName" checked><span class="t">입금자명과 택배를 수령할 이름이 같습니다.</span></label>
+          <div class="fld" id="fName" hidden><span class="req">이름</span><input id="iName" autocomplete="name" maxlength="30" placeholder="이 이름으로 택배를 보내드립니다."></div>
           <div class="fld" id="fPhone"><span class="req">전화번호</span><input id="iPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13"></div>
-          <div class="two" id="addrBox">
-            <div class="fld" id="fZip"><span class="req">우편번호</span><input id="iZip" inputmode="numeric" autocomplete="postal-code" maxlength="5"></div>
-            <div class="fld" id="fAddr"><span class="req">주소</span><input id="iAddr" autocomplete="street-address" placeholder="도로명 주소와 상세 주소" maxlength="200"></div>
+          <div class="addr" id="addrBox">
+            <div class="fld" id="fZip"><span class="req">주소</span><div class="zrow"><input id="iZip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="우편번호"><button type="button" class="btn w zbtn" id="findAddr">주소 찾기</button></div></div>
+            <div class="fld" id="fAddr"><input id="iAddr" autocomplete="address-line1" placeholder="도로명 주소" maxlength="200"></div>
+            <div class="fld" id="fAddr2"><input id="iAddr2" autocomplete="address-line2" placeholder="상세 주소 (동·호수 등)" maxlength="100"></div>
           </div>
           <div class="fld"><span>요청사항이나 남기실 말씀</span><textarea id="iMemo" maxlength="1000"></textarea></div>
         </div>
@@ -385,12 +399,13 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   <section class="view" id="poem"><div id="poemApp"></div></section>
 </main>
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
+<div id="postLayer" hidden><div class="in"><div class="hd"><span>주소 찾기</span><button type="button" id="postClose">닫기</button></div><div id="postWrap"></div></div></div>
 <footer><div class="wrap"><span id="fSeller"></span><span>문의 | <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1221g"></script>
-<script src="artwork/artwork.js?v=1221g"></script>
-<script src="artwork/poem.js?v=1221g"></script>
-<script src="config.js?v=1221g"></script>
+<script src="artwork/muju-renderer.js?v=1221h"></script>
+<script src="artwork/artwork.js?v=1221h"></script>
+<script src="artwork/poem.js?v=1221h"></script>
+<script src="config.js?v=1221h"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -575,6 +590,7 @@ $('#order').addEventListener('change', async e => {
   const t = e.target;
   if (t.dataset.dc) { dcOn[t.dataset.dc] = t.checked; const pf = document.querySelector(`[data-pf="${t.dataset.dc}"]`); if (pf) pf.hidden = !t.checked; calc(); }
   else if (t.id === 'pickup') { pickup = t.checked; calc(); }
+  else if (t.id === 'sameName') { $('#fName').hidden = t.checked; if (!t.checked) $('#iName').focus(); }
   else if (t.dataset.file) {
     const id = t.dataset.file, files = [...t.files].slice(0, 3 - proofs[id].imgs.length);
     for (const f of files) { try { proofs[id].imgs.push(await shrink(f)); } catch (err) { toast('이미지를 불러오지 못했어요'); } }
@@ -590,6 +606,27 @@ $('#order').addEventListener('input', e => {
   const f = t.closest('.fld'); if (f) f.classList.remove('err');
 });
 
+let postReady = null;
+function loadPostcode() {
+  if (window.daum && daum.Postcode) return Promise.resolve();
+  if (!postReady) postReady = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'; sc.onload = res; sc.onerror = () => { postReady = null; rej(); }; document.head.appendChild(sc); });
+  return postReady;
+}
+$('#findAddr').onclick = async () => {
+  try { await loadPostcode(); } catch (e) { toast('주소 찾기를 불러오지 못했어요. 직접 적어주세요.'); return; }
+  $('#postLayer').hidden = false; $('#postWrap').innerHTML = '';
+  new daum.Postcode({
+    width: '100%', height: '100%',
+    oncomplete: d => {
+      $('#iZip').value = d.zonecode;
+      $('#iAddr').value = (d.roadAddress || d.address) + (d.buildingName && d.apartment === 'Y' ? ` (${d.buildingName})` : '');
+      ['fZip', 'fAddr'].forEach(id => $('#' + id).classList.remove('err'));
+      $('#postLayer').hidden = true; $('#iAddr2').focus();
+    }
+  }).embed($('#postWrap'));
+};
+$('#postClose').onclick = () => { $('#postLayer').hidden = true; };
+$('#postLayer').onclick = e => { if (e.target.id === 'postLayer') $('#postLayer').hidden = true; };
 function shrink(file) {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file), img = new Image();
@@ -632,11 +669,11 @@ $('#submit').onclick = async () => {
   const k = checkStep1();
   if (!k) { location.hash = '#/order'; return; }
   const payer = $('#iPayer').value.trim();
-  const name = $('#iName').value.trim(), phone = $('#iPhone').value.trim(), zip = $('#iZip').value.trim(), addr = $('#iAddr').value.trim(), memo = $('#iMemo').value.trim();
+  const name = $('#sameName').checked ? payer : $('#iName').value.trim(), phone = $('#iPhone').value.trim(), zip = $('#iZip').value.trim(), addr = [$('#iAddr').value.trim(), $('#iAddr2').value.trim()].filter(Boolean).join(' '), memo = $('#iMemo').value.trim();
   if (!payer) return bad('fPayer', '입금자명을 적어주세요.');
   if (!name) return bad('fName', '이름을 적어주세요.');
   if (!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(phone)) return bad('fPhone', '전화번호를 확인해주세요.');
-  if (!pickup && !/^\d{5}$/.test(zip)) return bad('fZip', '우편번호 5자리를 적어주세요.');
+  if (!pickup && !/^\d{5}$/.test(zip)) return bad('fZip', '주소 찾기로 우편번호와 주소를 넣어주세요.');
   if (!pickup && addr.length < 5) return bad('fAddr', '주소를 적어주세요.');
   if (!$('#agreeNotes').checked) { $('#agreeNotes').scrollIntoView({ block: 'center' }); return msg('구매 전 참고사항을 확인하고 체크해주세요.'); }
   if (!confirm(`최종 금액 ${won(k.total)}을 입금하셨나요?\n입금 후 주문을 접수해주세요.`)) return;
@@ -652,7 +689,7 @@ $('#submit').onclick = async () => {
     else { const L = ls.get('shop_orders_local') || []; L.push({ t: Date.now(), data }); ls.set('shop_orders_local', L); }
     ls.set('shop_last', { code: data.code, items, total: k.total, ship: k.shipName });
     cart = {}; saveCart(); dcOn = {}; pickup = false; C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [], ask: '' });
-    ['iName', 'iPayer', 'iPhone', 'iZip', 'iAddr', 'iMemo'].forEach(id => $('#' + id).value = ''); $('#agreeNotes').checked = false;
+    ['iName', 'iPayer', 'iPhone', 'iZip', 'iAddr', 'iAddr2', 'iMemo'].forEach(id => $('#' + id).value = ''); $('#sameName').checked = true; $('#fName').hidden = true; $('#agreeNotes').checked = false;
     location.hash = '#/done';
   } catch (e) {
     if (/OUT_OF_STOCK/.test(e.message || '')) { await loadStock(true); clampCart(); location.hash = '#/order'; setTimeout(() => { $('#msg1').textContent = '주문하는 사이 재고가 소진된 상품이 있어요. 수량을 다시 확인해주세요.'; }, 60); return; }
