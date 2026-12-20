@@ -2129,7 +2129,10 @@ function drawDot() {
 
 const WB = BOARD ? { w: 1100, h: 1500 } : { w: 1800, h: 2600 }, MW = 76;
 const BK = { x: WB.w / 1800, y: WB.h / 2600 };
-const toDb = p => BOARD ? { x: Math.round(p.x / BK.x), y: Math.round(p.y / BK.y) } : { x: p.x, y: p.y };
+const OLD_CORE = (() => { const PS = POSTERS.slice(0, 2), tw = PS.reduce((a, p) => a + (p.w || 300), 0) + 40 * (PS.length - 1), th = Math.max(...PS.map(p => p.h || 424), 0), px = (1800 - tw) / 2, py = 1300 - th / 2 - 90, padX = (1800 - (6 * 76 + 5 * 28)) / 2, padY = py + th + 60; return [Math.min(px, padX) - 14, py - 14, Math.max(px + tw, padX + 5 * 104 + 76) + 14, padY + 76 + 12]; })();
+const pw = (v, a0, a1, A, b0, b1, B) => v <= a0 ? v / a0 * b0 : v >= a1 ? b1 + (v - a1) / (A - a1) * (B - b1) : b0 + (v - a0) / (a1 - a0) * (b1 - b0);
+const fromDb = m => { const [a0, a1, a2, a3] = OLD_CORE, [b0, b1, b2, b3] = coreBox, x = (+m.x || 0) + MW / 2, y = (+m.y || 0) + MW / 2; return { x: cl(pw(x, a0, a2, 1800, b0, b2, WB.w) - MW / 2, WB.w - MW), y: cl(pw(y, a1, a3, 2600, b1, b3, WB.h) - MW / 2, WB.h - MW) }; };
+const toDb = p => { if (!BOARD) return { x: p.x, y: p.y }; const [a0, a1, a2, a3] = OLD_CORE, [b0, b1, b2, b3] = coreBox, x = p.x + MW / 2, y = p.y + MW / 2; return { x: Math.round(pw(x, b0, b2, WB.w, a0, a2, 1800) - MW / 2), y: Math.round(pw(y, b1, b3, WB.h, a1, a3, 2600) - MW / 2) }; };
 let memos = [], placing = null, sheetMode = null, color = 'pink';
 const wbLayer = $('#wbLayer');
 const isMine = m => m && m.uid && m.uid === store.uid;
@@ -2240,7 +2243,7 @@ const DEMO_MEMOS = (() => {
   }
   return out;
 })();
-applyMemos = () => { memos = [...(demoMemoOn ? DEMO_MEMOS : []), ...rawMemos].map(m => BOARD ? { ...m, x: cl((+m.x || 0) * BK.x, WB.w - MW), y: cl((+m.y || 0) * BK.y, WB.h - MW) } : m); drawMemos(); };
+applyMemos = () => { memos = [...(demoMemoOn ? DEMO_MEMOS : []), ...rawMemos].map(m => BOARD ? { ...m, ...fromDb(m) } : m); drawMemos(); };
 applyMemos();
 store.watch('memos', list => { rawMemos = list.filter(m => m && m.text); applyMemos(); });
 
