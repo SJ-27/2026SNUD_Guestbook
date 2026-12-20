@@ -57,6 +57,18 @@ h1{font-size:22px;margin:0 0 16px}
 #zoom{position:fixed;inset:0;background:rgba(20,20,20,.85);display:grid;place-items:center;z-index:50;padding:20px;cursor:zoom-out}
 #zoom img{max-width:100%;max-height:100%;background:#fff}
 .empty{padding:20px;border:var(--line);text-align:center}
+.stk{border-collapse:collapse;width:100%;border:var(--line)}
+.stk th,.stk td{text-align:left;padding:8px 12px;border-bottom:1px solid #ddd;vertical-align:middle}
+.stk thead tr{border-bottom:var(--line)}
+.stk .num{display:flex;align-items:center;border:var(--line);width:max-content}
+.stk .num button{width:36px;height:36px;border:0;background:#fff;font-size:18px}
+.stk .num input{width:64px;height:36px;border:0;border-left:var(--line);border-right:var(--line);text-align:center;border-radius:0;-moz-appearance:textfield}
+.stk .num input::-webkit-outer-spin-button,.stk .num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.stk tr.dirty td{background:#f2f2f2}
+.stk .lb{font-size:12px;font-weight:700;border:var(--line);padding:0 6px;line-height:20px;white-space:nowrap}
+.stk .lb.out{background:var(--ink);color:#fff}
+.stkbar{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.stkbar p{margin:0;font-size:12px;flex:1;min-width:220px}
 @media (max-width:760px){.tabs .sp{flex-basis:100%;height:0}.tabs #csv{flex:1}.o .bd{grid-template-columns:1fr}.o .bd>div{border-right:0;border-bottom:1px solid #141414}.o .bd>div:last-child{border-bottom:0}}
 </style>
 </head>
@@ -73,6 +85,7 @@ h1{font-size:22px;margin:0 0 16px}
     <div class="tabs">
       <button class="btn on" data-tab="list">주문 목록</button>
       <button class="btn" data-tab="sum">집계</button>
+      <button class="btn" data-tab="stock">재고</button>
       <span class="sp"></span>
       <button class="btn w" id="csv">CSV 내려받기</button>
       <button class="btn w" id="logout" style="margin-left:8px">로그아웃</button>
@@ -93,7 +106,7 @@ h1{font-size:22px;margin:0 0 16px}
   </section>
 </main>
 <div id="zoom" hidden><img alt=""></div>
-<script src="config.js?v=1220e"></script>
+<script src="config.js?v=1220f"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -104,7 +117,7 @@ const NAMES = C.ITEMS.map(i => i.name);
 const S = C.SUPABASE || {};
 const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
 const sb = createClient(S.url, S.anonKey, { auth: { persistSession: true, storageKey: 'gb_sb_admin' } });
-let tab = 'list', orders = [], status = {}, chan = null;
+let tab = 'list', orders = [], status = {}, chan = null, stock = {}, stockEdit = {};
 
 $('#loginBtn').onclick = async () => {
   $('#msg').textContent = '';
@@ -118,13 +131,16 @@ $('#q').oninput = draw; $('#f').onchange = draw;
 $('#zoom').onclick = () => $('#zoom').hidden = true;
 
 async function load() {
-  const [od, st] = await Promise.all([
+  const [od, st, sk] = await Promise.all([
     sb.from('orders').select('*').order('t', { ascending: false }).limit(5000),
-    sb.from('settings').select('data').eq('id', 'shop_status').maybeSingle()
+    sb.from('settings').select('data').eq('id', 'shop_status').maybeSingle(),
+    sb.from('settings').select('data').eq('id', 'shop_stock').maybeSingle()
   ]);
   if (od.error) { $('#list').innerHTML = `<div class="empty">권한이 없어요. (${esc(od.error.message)})</div>`; return; }
   orders = (od.data || []).filter(r => r.data && r.data.kind === 'shop').map(r => ({ ...r.data, id: r.id, t: r.t }));
   status = (st.data && st.data.data) || {};
+  stock = (sk.data && sk.data.data) || {};
+  if (tab === 'stock' && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.si) return;
   draw();
 }
 async function setStatus(id, key) {
@@ -158,10 +174,37 @@ function cards(L) {
   ].map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('');
 }
 
+const ordered = id => { const it = C.ITEMS.find(i => i.id === id); return orders.filter(o => !o.test).reduce((s, o) => s + ((o.qty && o.qty[id]) || (o.items || {})[it.name] || 0), 0); };
+const lbl = n => n === '' || n == null ? '<span style="font-size:12px">제한 없음</span>' : +n <= 0 ? '<span class="lb out">재고 소진</span>' : +n < 7 ? `<span class="lb">남은 재고 ${+n}개</span>` : '<span style="font-size:12px">판매 중</span>';
+function drawStock() {
+  const val = id => id in stockEdit ? stockEdit[id] : (stock[id] ?? '');
+  $('#list').innerHTML = `<table class="stk"><thead><tr><th>상품</th><th>남은 재고</th><th>사이트 표시</th><th>지금까지 주문</th></tr></thead><tbody>${C.ITEMS.map(i => `<tr data-row="${i.id}" class="${i.id in stockEdit ? 'dirty' : ''}"><td><b>${esc(i.name)}</b></td><td><div class="num"><button data-sm="${i.id}" aria-label="빼기">−</button><input type="number" min="0" inputmode="numeric" data-si="${i.id}" value="${esc(val(i.id))}" placeholder="-"><button data-sp="${i.id}" aria-label="더하기">+</button></div></td><td data-lb="${i.id}">${lbl(val(i.id))}</td><td>${ordered(i.id)}개</td></tr>`).join('')}</tbody></table>
+  <div class="stkbar"><p>주문이 들어오면 남은 재고가 자동으로 줄고, 주문을 삭제하면 다시 늘어나요. 칸을 비우면 수량 제한 없이 팔아요. 7개 미만이면 사이트에 남은 수량이, 0이면 재고 소진이 표시되고 주문이 막혀요.</p><button class="btn w" id="stkReset" ${Object.keys(stockEdit).length ? '' : 'disabled'}>되돌리기</button><button class="btn" id="stkSave" ${Object.keys(stockEdit).length ? '' : 'disabled'}>재고 저장</button></div>`;
+}
+function editStock(id, v) {
+  v = v === '' ? '' : String(Math.max(0, Math.floor(+v) || 0));
+  const orig = stock[id] ?? '';
+  if (String(orig) === v) delete stockEdit[id]; else stockEdit[id] = v;
+  const tr = document.querySelector(`[data-row="${id}"]`); tr.classList.toggle('dirty', id in stockEdit);
+  const inp = tr.querySelector('input'); if (inp.value !== v && document.activeElement !== inp) inp.value = v;
+  tr.querySelector('[data-lb]').innerHTML = lbl(v);
+  const n = Object.keys(stockEdit).length; $('#stkSave').disabled = $('#stkReset').disabled = !n;
+}
+async function saveStock() {
+  const { data: cur, error: e1 } = await sb.from('settings').select('data').eq('id', 'shop_stock').maybeSingle();
+  if (e1) { alert('불러오기 실패: ' + e1.message); return; }
+  const next = { ...((cur && cur.data) || {}) };
+  Object.entries(stockEdit).forEach(([k, v]) => { if (v === '') delete next[k]; else next[k] = +v; });
+  const { error } = await sb.from('settings').upsert({ id: 'shop_stock', t: Date.now(), data: next });
+  if (error) { alert('저장 실패: ' + error.message); return; }
+  stock = next; stockEdit = {}; drawStock();
+}
+
 function draw() {
   const L = filtered();
   cards(orders);
-  $('#bar').hidden = false;
+  $('#bar').hidden = tab === 'stock';
+  if (tab === 'stock') { drawStock(); return; }
   if (tab === 'sum') {
     const real = L.filter(o => !o.test);
     const rows = NAMES.map(n => { const all = real.reduce((s, o) => s + ((o.items || {})[n] || 0), 0), pd = real.filter(o => st(o).paid).reduce((s, o) => s + ((o.items || {})[n] || 0), 0); return `<tr><td>${esc(n)}</td><td>${all}</td><td>${pd}</td></tr>`; }).join('');
@@ -188,7 +231,16 @@ function draw() {
   }).join('');
 }
 
+$('#list').addEventListener('click', e => {
+  if (tab !== 'stock') return;
+  const m = e.target.closest('[data-sm]'), p = e.target.closest('[data-sp]');
+  if (m || p) { const id = (m || p).dataset.sm || (m || p).dataset.sp; const tr = document.querySelector(`[data-row="${id}"] input`); const v = tr.value === '' ? 0 : +tr.value; tr.value = Math.max(0, v + (p ? 1 : -1)); editStock(id, tr.value); }
+  if (e.target.id === 'stkSave') saveStock();
+  if (e.target.id === 'stkReset') { stockEdit = {}; drawStock(); }
+});
+$('#list').addEventListener('input', e => { const i = e.target.closest('[data-si]'); if (i) editStock(i.dataset.si, i.value); });
 $('#list').addEventListener('click', async e => {
+  if (tab === 'stock') return;
   const z = e.target.closest('[data-z]'); if (z) { $('#zoom img').src = z.src; $('#zoom').hidden = false; return; }
   const s = e.target.closest('[data-s]'); if (s) { const [id, k] = s.dataset.s.split(':'); setStatus(id, k); return; }
   const d = e.target.closest('[data-d]');

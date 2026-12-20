@@ -50,6 +50,14 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .card .nm{font-weight:700;font-size:17px}
 .card .pr{margin-left:auto;font-size:14px;font-weight:700}
 .card .tag{font-size:12px;border:var(--line);padding:0 6px;line-height:20px;font-weight:700}
+.stk{display:inline-block;font-size:12px;font-weight:700;border:var(--line);padding:0 6px;line-height:20px;white-space:nowrap}
+.stk.out{background:var(--ink);color:#fff}
+.card.out .ph img{opacity:.35}
+.card .stk{flex-basis:auto}
+.info .stk{margin-left:10px;vertical-align:3px}
+.row .nm .stk,.book .stk{margin-top:4px}
+.row.out .im img,.book.out .im img{opacity:.35}
+.soldout{font-weight:700;font-size:14px;flex:none}
 
 .det{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start}
 .back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:700}
@@ -246,6 +254,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .sum .tot b{font-size:26px}
 }
 </style>
+<link rel="stylesheet" href="artwork/artwork.css?v=1220f">
 </head>
 <body>
 <header>
@@ -263,6 +272,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
         <div class="evper"><b>이벤트 기간</b><span id="evPer"></span></div>
       </div>
       <div class="evlist" id="evGrid"></div>
+      <a class="btn w evjoin" href="#/art" style="margin-top:-40px">무주소 아트웍 만들기</a>
       <a class="btn evjoin" id="evJoin" target="_blank" rel="noopener">이벤트 참여하기</a>
       <div class="evdc"><p id="evDc"></p><a class="btn" href="#/goods">도록 & 굿즈 둘러보기</a></div>
       <div class="evprz">
@@ -362,11 +372,14 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
       <a class="btn w full" href="#/goods">굿즈 둘러보기로 돌아가기</a>
     </div>
   </section>
+  <section class="view" id="art"><div id="artApp"></div></section>
 </main>
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
 <footer><div class="wrap"><span id="fSeller"></span><span>문의 · <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=1220e"></script>
+<script src="artwork/muju-renderer.js?v=1220f"></script>
+<script src="artwork/artwork.js?v=1220f"></script>
+<script src="config.js?v=1220f"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -381,6 +394,21 @@ let cart = ls.get('shop_cart') || {};
 let dcOn = {}, pickup = false, proofs = {};
 C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [], ask: '' });
 const saveCart = () => ls.set('shop_cart', cart);
+let stock = {}, stockAt = 0;
+const left = id => typeof stock[id] === 'number' ? Math.max(0, stock[id]) : Infinity;
+const stkTag = id => { const n = left(id); return n <= 0 ? '<span class="stk out">재고 소진</span>' : n < 7 ? `<span class="stk">남은 재고 ${n}개</span>` : ''; };
+function clampCart() { let ch = false; Object.keys(cart).forEach(k => { const n = left(k); if (cart[k] > n) { if (n > 0) cart[k] = n; else delete cart[k]; ch = true; } }); if (ch) saveCart(); return ch; }
+async function loadStock(force) {
+  if (!force && Date.now() - stockAt < 20000) return false;
+  const S = C.SUPABASE; if (!S || !S.url) return false;
+  try {
+    const r = await fetch(`${S.url}/rest/v1/settings?id=eq.shop_stock&select=data`, { headers: { apikey: S.anonKey, Authorization: 'Bearer ' + S.anonKey } });
+    if (!r.ok) return false;
+    const j = await r.json(); const d = (j[0] && j[0].data) || {};
+    stock = {}; Object.entries(d).forEach(([k, v]) => { if (v !== null && v !== '' && !isNaN(+v)) stock[k] = +v; });
+    stockAt = Date.now(); return true;
+  } catch (e) { return false; }
+}
 
 $('#fSeller').textContent = '판매 · ' + (C.SELLER || 'SNU DESIGN WEEK 2026 졸업전시준비위원회'); if (C.CONTACT) { $('#fContact').textContent = C.CONTACT.label; $('#fContact').href = C.CONTACT.url; } else $('#fContact').parentElement.hidden = true;
 $('#period').innerHTML = '전시 현장에서 판매하고 남은 도록과 굿즈를 온라인으로 판매합니다.<br>남은 재고 한정 · 12월 31일까지 주문 · 1월 20일 일괄 배송';
@@ -390,7 +418,7 @@ function drawGrid() {
   $('#grid').innerHTML = C.BROWSE.map(id => {
     const it = IT[id];
     const pr = id === 'bmset' ? bmPrice : won(it.price);
-    return `<a class="card${it.featured ? ' feat' : ''}" href="#/item/${id}"><div class="ph"><img src="${esc(it.images[0])}" alt="" loading="lazy"></div><div class="tx"><span class="nm"><span class="sx">${esc(it.name)}</span></span><span class="pr">${pr}</span></div></a>`;
+    return `<a class="card${it.featured ? ' feat' : ''}${left(id) <= 0 ? ' out' : ''}" href="#/item/${id}"><div class="ph"><img src="${esc(it.images[0])}" alt="" loading="lazy"></div><div class="tx"><span class="nm"><span class="sx">${esc(it.name)}</span></span>${stkTag(id)}<span class="pr">${pr}</span></div></a>`;
   }).join('');
 }
 
@@ -422,25 +450,26 @@ function drawItem(id) {
   show(0);
   const singles = C.ITEMS.filter(x => x.parent === id);
   $('#info').innerHTML = `<h2><span class="sx">${esc(it.name)}</span></h2>
-    <div class="pr">${id === 'bmset' ? bmPrice : won(it.price)}</div>
+    <div class="pr">${id === 'bmset' ? bmPrice : won(it.price)}${stkTag(id)}</div>
     ${it.spec ? `<p class="spec">${esc(it.spec)}</p>` : ''}
     ${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}
     ${singles.length ? `<div class="singles">${singles.map(s => `<div class="single"><div class="im"><img src="${esc(s.thumb)}" alt="" data-z data-zs="${singles.map(x => x.thumb).join('|')}" data-zi="${singles.indexOf(s)}"${s.pos ? ` style="object-position:${s.pos}"` : ''}></div><b>${esc(s.name.replace('책갈피 단품 ', ''))}</b><span>${esc(s.short)}</span></div>`).join('')}</div>` : ''}
     ${it.notes ? `<ul class="notes">${it.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
-    <a class="btn full" href="#/order" id="toOrder">주문하러 가기</a>`;
-  $('#toOrder').onclick = () => { if (!cart[id]) { cart[id] = 1; saveCart(); } };
+    ${left(id) <= 0 ? '<button class="btn full" disabled style="opacity:.35;cursor:default">재고 소진</button>' : '<a class="btn full" href="#/order" id="toOrder">주문하러 가기</a>'}`;
+  if ($('#toOrder')) $('#toOrder').onclick = () => { if (!cart[id]) { cart[id] = 1; saveCart(); } };
 }
 
-const stepper = id => `<div class="step"><button data-m="${id}" ${!(cart[id] > 0) ? 'disabled' : ''} aria-label="빼기">−</button><b>${cart[id] || 0}</b><button data-p="${id}" aria-label="더하기">+</button></div>`;
+const stepper = id => left(id) <= 0 ? '<span class="soldout">재고 소진</span>' : `<div class="step"><button data-m="${id}" ${!(cart[id] > 0) ? 'disabled' : ''} aria-label="빼기">−</button><b>${cart[id] || 0}</b><button data-p="${id}" ${(cart[id] || 0) >= left(id) ? 'disabled' : ''} aria-label="더하기">+</button></div>`;
 
 function drawOrder() {
   const b = IT.book;
-  $('#bookBox').innerHTML = `<div class="im"><img src="${esc(b.images[0])}" alt="" data-z data-zs="${b.images.join('|')}" data-zi="0"></div><div class="r"><div class="nm"><span class="sx">${esc(b.name)}</span></div><div class="sm">판형 188×257mm · 300p 내외 · 하드커버</div><div class="rw"><span class="pr">${won(b.price)}</span>${stepper('book')}</div></div>`;
+  $('#bookBox').classList.toggle('out', left('book') <= 0);
+  $('#bookBox').innerHTML = `<div class="im"><img src="${esc(b.images[0])}" alt="" data-z data-zs="${b.images.join('|')}" data-zi="0"></div><div class="r"><div class="nm"><span class="sx">${esc(b.name)}</span></div><div class="sm">판형 188×257mm · 300p 내외 · 하드커버</div>${left('book') > 0 && stkTag('book') ? `<div>${stkTag('book')}</div>` : ''}<div class="rw"><span class="pr">${won(b.price)}</span>${stepper('book')}</div></div>`;
   const list = C.ITEMS.filter(i => i.id !== 'book');
   $('#rows').innerHTML = list.map(i => {
     const img = i.thumb || i.images[0];
     const link = `<a href="#/item/${i.parent || i.id}">${esc(i.name)}</a>`;
-    return `<div class="row${i.parent ? ' sub' : ''}"><div class="im"><img src="${esc(img)}" alt="" data-z data-zs="${esc(i.thumb || i.images.join('|'))}" data-zi="0"${i.pos ? ` style="object-position:${i.pos}"` : ''}></div><div class="nm">${link}${i.short ? `<small>${esc(i.short)}</small>` : ''}<small class="pr">${won(i.price)}</small></div>${stepper(i.id)}</div>`;
+    return `<div class="row${i.parent ? ' sub' : ''}${left(i.id) <= 0 ? ' out' : ''}"><div class="im"><img src="${esc(img)}" alt="" data-z data-zs="${esc(i.thumb || i.images.join('|'))}" data-zi="0"${i.pos ? ` style="object-position:${i.pos}"` : ''}></div><div class="nm">${link}${i.short ? `<small>${esc(i.short)}</small>` : ''}<small class="pr">${won(i.price)}</small>${left(i.id) > 0 ? stkTag(i.id) : ''}</div>${stepper(i.id)}</div>`;
   }).join('');
   $('#dcs').innerHTML = C.DISCOUNTS.map(d => `<div class="dc"><label class="chk"><input type="checkbox" data-dc="${d.id}" ${dcOn[d.id] ? 'checked' : ''}><span class="t">${esc(d.label)}<b>${d.rate}%</b>${d.proof ? `<small>확인용 링크나 이미지를 첨부해주세요. ${esc(C.DISCLOSE || '')}</small>` : ''}</span></label>${d.proof ? `<div class="proof" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><input type="url" data-link="${d.id}" placeholder="게시물 링크" value="${esc(proofs[d.id].link)}"></div><div class="attach" data-att="${d.id}"></div></div>` : ''}${d.ask ? `<div class="proof" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><span class="req">${esc(d.ask)}</span><input data-ask="${d.id}" maxlength="30" value="${esc(proofs[d.id].ask)}"></div></div>` : ''}</div>`).join('')
     + (C.PICKUP ? `<div class="dc"><label class="chk"><input type="checkbox" id="pickup" ${pickup ? 'checked' : ''}><span class="t">${esc(C.PICKUP.label)}<b>배송비 제외</b><small>${esc(C.PICKUP.note)}</small></span></label></div>` : '');
@@ -459,6 +488,7 @@ function checkStep1() {
   $('#msg1').textContent = '';
   if (closed()) return m('온라인 주문이 마감되었습니다.');
   if (!k.cnt) { $('#bookBox').scrollIntoView({ block: 'center' }); return m('상품을 1개 이상 담아주세요.'); }
+  const over = C.ITEMS.find(i => (cart[i.id] || 0) > left(i.id)); if (over) return m(left(over.id) <= 0 ? `${over.name}은(는) 재고가 소진되었어요.` : `${over.name}의 남은 재고는 ${left(over.id)}개예요.`);
   for (const d of C.DISCOUNTS) if (d.proof && dcOn[d.id] && !proofs[d.id].link && !proofs[d.id].imgs.length) { document.querySelector(`[data-pf="${d.id}"]`).scrollIntoView({ block: 'center' }); return m(`'${d.label}' 확인용 링크나 이미지를 첨부해주세요.`); }
   for (const d of C.DISCOUNTS) if (d.ask && dcOn[d.id] && !proofs[d.id].ask) { const el = document.querySelector(`[data-ask="${d.id}"]`); el.scrollIntoView({ block: 'center' }); el.closest('.fld').classList.add('err'); return m(`'${d.label}'의 ${d.ask}을 적어주세요.`); }
   return k;
@@ -501,13 +531,13 @@ function calc() {
 
 $('#order').addEventListener('click', e => {
   const p = e.target.closest('[data-p]'), m = e.target.closest('[data-m]'), rm = e.target.closest('[data-rm]');
-  if (p) { cart[p.dataset.p] = (cart[p.dataset.p] || 0) + 1; }
+  if (p) { const k = p.dataset.p; if ((cart[k] || 0) >= left(k)) { toast(`남은 재고는 ${left(k)}개예요`); return; } cart[k] = (cart[k] || 0) + 1; }
   else if (m) { const k = m.dataset.m; cart[k] = Math.max(0, (cart[k] || 0) - 1); if (!cart[k]) delete cart[k]; }
   else if (rm) { const [id, i] = rm.dataset.rm.split(':'); proofs[id].imgs.splice(+i, 1); drawAtt(id); return; }
   else return;
   saveCart();
   const k = (p || m).dataset.p || (p || m).dataset.m;
-  document.querySelectorAll(`[data-p="${k}"]`).forEach(b => { const st = b.parentElement; st.querySelector('b').textContent = cart[k] || 0; st.querySelector('[data-m]').disabled = !(cart[k] > 0); });
+  document.querySelectorAll(`[data-p="${k}"]`).forEach(b => { const st = b.parentElement; st.querySelector('b').textContent = cart[k] || 0; st.querySelector('[data-m]').disabled = !(cart[k] > 0); b.disabled = (cart[k] || 0) >= left(k); });
   calc();
 });
 $('#order').addEventListener('change', async e => {
@@ -579,9 +609,11 @@ $('#submit').onclick = async () => {
   if (!pickup && addr.length < 5) return bad('fAddr', '주소를 적어주세요.');
   if (!$('#agreeNotes').checked) { $('#agreeNotes').scrollIntoView({ block: 'center' }); return msg('구매 전 참고사항을 확인하고 체크해주세요.'); }
   if (!confirm(`최종 금액 ${won(k.total)}을 입금하셨나요?\n입금 후 주문을 접수해주세요.`)) return;
-  const items = {}; C.ITEMS.forEach(i => { if (cart[i.id]) items[i.name] = cart[i.id]; });
+  await loadStock(true);
+  if (clampCart()) { location.hash = '#/order'; setTimeout(() => { $('#msg1').textContent = '주문하는 사이 재고가 바뀌었어요. 수량을 다시 확인해주세요.'; }, 60); return; }
+  const items = {}, qty = {}; C.ITEMS.forEach(i => { if (cart[i.id]) { items[i.name] = cart[i.id]; qty[i.id] = cart[i.id]; } });
   const discounts = C.DISCOUNTS.filter(d => dcOn[d.id]).map(d => ({ id: d.id, label: d.label, rate: d.rate, ...(d.proof ? { link: proofs[d.id].link, imgs: proofs[d.id].imgs } : {}), ...(d.ask ? { who: proofs[d.id].ask } : {}) }));
-  const data = { kind: 'shop', code: code(), items, discounts, pickup, ship: k.shipName, shipFee: k.ship, subtotal: k.sub, rate: k.rate, discount: k.disc, total: k.total, name, payer, phone, zip: pickup ? '' : zip, addr: pickup ? '' : addr, memo, ...(/[?&]test\b/.test(location.search) ? { test: true } : {}) };
+  const data = { kind: 'shop', code: code(), items, qty, discounts, pickup, ship: k.shipName, shipFee: k.ship, subtotal: k.sub, rate: k.rate, discount: k.disc, total: k.total, name, payer, phone, zip: pickup ? '' : zip, addr: pickup ? '' : addr, memo, ...(/[?&]test\b/.test(location.search) ? { test: true } : {}) };
   sending = true; $('#submit').disabled = true; $('#submit').textContent = '접수 중…';
   try {
     const c = await client();
@@ -592,6 +624,7 @@ $('#submit').onclick = async () => {
     ['iName', 'iPayer', 'iPhone', 'iZip', 'iAddr', 'iMemo'].forEach(id => $('#' + id).value = ''); $('#agreeNotes').checked = false;
     location.hash = '#/done';
   } catch (e) {
+    if (/OUT_OF_STOCK/.test(e.message || '')) { await loadStock(true); clampCart(); location.hash = '#/order'; setTimeout(() => { $('#msg1').textContent = '주문하는 사이 재고가 소진된 상품이 있어요. 수량을 다시 확인해주세요.'; }, 60); return; }
     msg('접수하지 못했어요. 잠시 후 다시 시도해주세요. (' + (e.message || e.code || e) + ')');
   } finally { sending = false; $('#submit').disabled = closed(); $('#submit').textContent = '주문하기'; }
 };
@@ -620,13 +653,15 @@ document.addEventListener('keydown', e => {
   if (!$('#lb').hidden) { if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowLeft') stepLb(-1); if (e.key === 'ArrowRight') stepLb(1); return; }
   if ($('#item').classList.contains('on') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { if (e.key === 'ArrowLeft') goItem(-1); if (e.key === 'ArrowRight') goItem(1); }
 });
-function route() {
+function route(keep) {
+  if (keep === true) { const v = location.hash.replace(/^#\/?/, '').split('/'); if (v[0] === 'goods') drawGrid(); else if (v[0] === 'item') drawItem(v[1]); else if (v[0] === 'order') { drawOrder(); showStep(v[1] === 'info' ? 2 : 1); } return; }
   const h = location.hash.replace(/^#\/?/, '');
   const [v, id] = h.split('/');
-  const view = v === 'item' ? 'item' : v === 'order' ? 'order' : v === 'done' ? 'done' : v === 'goods' ? 'browse' : 'event';
+  const view = v === 'art' ? 'art' : v === 'item' ? 'item' : v === 'order' ? 'order' : v === 'done' ? 'done' : v === 'goods' ? 'browse' : 'event';
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === view));
-  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (view === 'order' ? 'order' : view === 'done' ? '' : view === 'event' ? 'event' : 'browse')));
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (view === 'order' ? 'order' : view === 'done' ? '' : view === 'event' ? 'event' : view === 'art' ? '' : 'browse')));
   if (view === 'event') drawEvent();
+  if (view === 'art') MujuArtwork.mount('#artApp');
   if (view === 'browse') drawGrid();
   if (view === 'item') { drawItem(id); const dt = $('#det'); dt.classList.remove('inL', 'inR'); if (slideDir) { void dt.offsetWidth; dt.classList.add(slideDir > 0 ? 'inR' : 'inL'); } slideDir = 0; }
   if (!$('#lb').hidden) closeLb();
@@ -634,8 +669,10 @@ function route() {
   if (view === 'done') drawDone();
   if (v === 'notes') setTimeout(() => { const n = $('#evNotes'); window.scrollTo(0, n.getBoundingClientRect().top + scrollY - 80); }, 30); else window.scrollTo(0, 0);
 }
-addEventListener('hashchange', route);
+addEventListener('hashchange', () => route());
 route();
+loadStock(true).then(ok => { if (ok) { clampCart(); route(true); } });
+addEventListener('hashchange', () => { const v = location.hash.replace(/^#\/?/, '').split('/')[0]; if (['goods', 'item', 'order'].includes(v)) loadStock().then(ok => { if (ok) { clampCart(); route(true); } }); });
 </script>
 </body>
 </html>
