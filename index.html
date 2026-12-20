@@ -504,7 +504,7 @@ body,#home,#pc,#post{background:#fff}
     <button class="circle dark" data-to="map" data-t="map"></button>
     <button class="circle" data-to="memo" data-t="memo" data-te="memoView"></button>
     <button class="circle" data-to="ways" data-panel="park" data-t="parkBtn"></button>
-    <button class="circle" data-to="goods" data-t="goodsBtn"></button>
+    <button class="circle" data-to="goods" data-t="goodsBtn" data-te="orderBook"></button>
   </div>
   <div class="pager">
     <button class="icon" id="prevPg" aria-label="prev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -800,7 +800,7 @@ function route() {
   if (v === 'home' && !writing) setTimeout(() => { if (cur === 'home') showGuide(); }, 700);
 }
 addEventListener('hashchange', route);
-document.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { pendingPanel = b.dataset.panel || null; go(b.dataset.to); });
+document.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { if (ENDED && b.dataset.to === 'goods') { location.href = 'shop/#/goods'; return; } pendingPanel = b.dataset.panel || null; go(b.dataset.to); });
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => {
   if (history.length > 1 && location.hash) history.back(); else go('home');
 });
@@ -981,7 +981,7 @@ async function submitName(name) {
 }
 let guideSeen = false;
 function showGuide() {
-  if (!me || guideSeen || ls.get('gb_guide_off')) return;
+  if (ENDED || !me || guideSeen || ls.get('gb_guide_off')) return;
   guideSeen = true; $('#guideNo').checked = false; $('.gno span').innerHTML = sx(esc(t('noMore')));
   const L = $('#locBtn svg') ? $('#locBtn svg').outerHTML : '';
   $('#guide h3').innerHTML = sx(esc(t('guideH')));
