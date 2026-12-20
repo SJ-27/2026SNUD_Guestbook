@@ -2127,7 +2127,7 @@ function drawDot() {
   drawMini();
 }
 
-const WB = BOARD ? { w: 1100, h: 1500 } : { w: 1800, h: 2600 }, MW = 76;
+const WB = BOARD ? { w: 1000, h: 940 } : { w: 1800, h: 2600 }, MW = 76;
 const BK = { x: WB.w / 1800, y: WB.h / 2600 };
 const OLD_CORE = (() => { const PS = POSTERS.slice(0, 2), tw = PS.reduce((a, p) => a + (p.w || 300), 0) + 40 * (PS.length - 1), th = Math.max(...PS.map(p => p.h || 424), 0), px = (1800 - tw) / 2, py = 1300 - th / 2 - 90, padX = (1800 - (6 * 76 + 5 * 28)) / 2, padY = py + th + 60; return [Math.min(px, padX) - 14, py - 14, Math.max(px + tw, padX + 5 * 104 + 76) + 14, padY + 76 + 12]; })();
 const pw = (v, a0, a1, A, b0, b1, B) => v <= a0 ? v / a0 * b0 : v >= a1 ? b1 + (v - a1) / (A - a1) * (B - b1) : b0 + (v - a0) / (a1 - a0) * (b1 - b0);
@@ -2174,10 +2174,11 @@ let posterBox = [WB.w / 2 - 320, WB.h / 2 - 300, 640, 424], fixedBox = [0, 0, 0,
 (function drawFixed() {
   const PS = BOARD ? POSTERS.slice(0, 1) : POSTERS.slice(0, 2), GAP = 40; let extra = '';
   const tw = PS.reduce((a, p) => a + (p.w || 300), 0) + GAP * (PS.length - 1), th = Math.max(...PS.map(p => p.h || 424), 0);
-  let px = (WB.w - tw) / 2; const py = WB.h / 2 - th / 2 - 90; posterBox = [px, py, tw, th];
-  const padX = (WB.w - (6 * 76 + 5 * 28)) / 2, padY = py + th + 60;
+  let px = (WB.w - tw) / 2; const py = BOARD ? 110 : WB.h / 2 - th / 2 - 90; posterBox = [px, py, tw, th];
+  const padX = (WB.w - (6 * 76 + 5 * 28)) / 2, padY = BOARD ? WB.h - 76 - 60 : py + th + 60;
   fixedBox = [Math.min(px, padX) - 30, py - 30, Math.max(px + tw, padX + 5 * 104 + 76) + 30, padY + 76 + 70];
   coreBox = [Math.min(px, padX) - 14, py - 14, Math.max(px + tw, padX + 5 * 104 + 76) + 14, padY + 76 + 12];
+  if (BOARD) { fixedBox = [px - 10, py - 10, px + tw + 10, py + th + 10]; coreBox = [40, 40, WB.w - 40, WB.h - 20]; }
   const html = PS.map((p, i) => {
     const h = `<div class="poster" data-p="${i}" style="left:${px}px;top:${py}px;width:${p.w || 300}px;height:${p.h || 424}px">${p.src ? `<img src="${esc(p.src)}" alt="">` : ''}${mags(i)}</div>`;
     if (i === 1) extra = LOOSE.map(([lx, ly, c], j) => magHTML(MAGS[(j * 5 + 2) % MAGS.length], c, `left:${px + lx}px;top:${py + (p.h || 424) + 14 + ly}px`)).join('');
@@ -2198,7 +2199,7 @@ let viewing = null;
 function viewMemo(m) {
   viewing = m;
   $('#mvCard').innerHTML = memoHTML(m);
-  $('#mvBtns').style.display = isMine(m) ? '' : 'none';
+  $('#mvBtns').style.display = isMine(m) ? '' : 'none'; $('#mvMove').hidden = BOARD;
   $('#memoView').classList.add('on');
 }
 const closeView = () => { $('#memoView').classList.remove('on'); viewing = null; };
@@ -2243,7 +2244,27 @@ const DEMO_MEMOS = (() => {
   }
   return out;
 })();
-applyMemos = () => { memos = [...(demoMemoOn ? DEMO_MEMOS : []), ...rawMemos].map(m => BOARD ? { ...m, ...fromDb(m) } : m); drawMemos(); };
+const boardSlots = n => {
+  const [px, py, tw, th] = posterBox, G = 14, P = MW + G, out = [];
+  const rows = Math.floor((th + G) / P), top = py + (th - (rows * P - G)) / 2, padTop = WB.h - 76 - 60 - 24;
+  for (let k = 0; out.length < n; k++) {
+    const lx = px - G - MW - k * P, rx = px + tw + G + k * P;
+    const inL = lx >= 12, inR = rx + MW <= WB.w - 12;
+    if (inL || inR) { for (let r = 0; r < rows; r++) { if (inL) out.push([lx, top + r * P]); if (inR) out.push([rx, top + r * P]); } continue; }
+    const cols = Math.floor((WB.w - 24 + G) / P), x0 = (WB.w - (cols * P - G)) / 2;
+    for (let y = py + th + G + 8; y + MW <= padTop && out.length < n; y += P) for (let c = 0; c < cols; c++) out.push([x0 + c * P, y]);
+    for (let y = py - G - MW; y >= 12 && out.length < n; y -= P) for (let c = 0; c < cols; c++) out.push([x0 + c * P, y]);
+    while (out.length < n) out.push([12 + (out.length * 37) % (WB.w - MW - 24), 12]);
+    break;
+  }
+  return out.slice(0, n).map(([x, y]) => [Math.round(x), Math.round(y)]);
+};
+applyMemos = () => {
+  const all = [...(demoMemoOn ? DEMO_MEMOS : []), ...rawMemos];
+  if (BOARD) { const sorted = all.slice().sort((a, b) => (+a.t || 0) - (+b.t || 0)), S = boardSlots(sorted.length); memos = sorted.map((m, i) => ({ ...m, x: S[i][0], y: S[i][1], z: i })); }
+  else memos = all;
+  drawMemos();
+};
 applyMemos();
 store.watch('memos', list => { rawMemos = list.filter(m => m && m.text); applyMemos(); });
 
@@ -2283,6 +2304,15 @@ $('#memoOk').onclick = async () => {
     const patch = { text, color, anon, name: anon ? '' : writer(), font: me ? me.font : null };
     if (m) Object.assign(m, patch); drawMemos();
     try { await store.update('memos', id, patch); await store.set('memo_authors', id, { name: writer(), uid: store.uid }); } catch (e) {}
+    return;
+  }
+  if (BOARD) {
+    const [bx, by] = boardSlots(memos.length + 1)[memos.length], now = Date.now();
+    const row = { text, color, anon, name: anon ? '' : writer(), font: me ? me.font : null, ...toDb({ x: bx, y: by }), uid: store.uid, t: now, z: now, src: 'board' };
+    let id = null;
+    try { id = await store.add('memos', row); if (id) await store.set('memo_authors', id, { name: writer(), uid: store.uid }); } catch (e) {}
+    if (!wbPZ.onScreen(bx + MW / 2, by + MW / 2)) wbPZ.centerOn(bx + MW / 2, by + MW / 2);
+    if (id) setTimeout(() => stickAnim(id), 60);
     return;
   }
   const [cx, cy] = wbPZ.center(), [sx0, sy0] = freeSpot(cx, cy);
