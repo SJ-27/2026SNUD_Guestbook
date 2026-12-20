@@ -10,14 +10,14 @@
     captionLeft: '무주소 無住所',
     captionSub: 'SNU DESIGN WEEK 2026',
     shareText: '#무주소3행시 #SNUD2026 @snudesignweek',
-    fileName: 'mujuso-3haengsi-story.png',
+    fileName: 'mujuso-3haengsi.png',
     heads: [['mu', '무'], ['ju', '주'], ['so', '소']],
     text: {
       hint: '무, 주, 소로 시작하는 세 줄을 채워 보세요.',
       placeholder: ['무', '주', '소'],
       restart: '처음부터',
       done: '저장하고 공유하기',
-      formatOne: '스토리 1080×1920',
+      formatOne: '1080×1440',
       guide: '스토리에 {account} 태그와 {hashtag} 해시태그를 함께 달아 주세요.',
       save: '이미지만 저장하기',
       share: '인스타 스토리에 공유',
@@ -30,7 +30,7 @@
     }
   };
 
-  var FMT = { w: 1080, h: 1920, band: 300, pad: 72 };
+  var FMT = { w: 1080, h: 1440, band: 250, pad: 72 };
   var INK = '#121212', BG = '#FFFFFF';
   var BOX = 150, FONT = 60, LH = 1.42, GAP = 96, MAXLEN = 40;
 
@@ -92,7 +92,7 @@
     var blocks = lines.map(function (t) { return wrap(ctx, t || '', maxW); });
     var heights = blocks.map(function (b) { return Math.max(BOX, b.length * FONT * LH); });
     var total = heights.reduce(function (a, b) { return a + b; }, 0) + GAP * 2;
-    var y = Math.max(FMT.pad + 40, (FMT.h - FMT.band - total) / 2);
+    var y = Math.max(FMT.pad + 20, (FMT.h - FMT.band - total) / 2 + 20);
 
     blocks.forEach(function (b, i) {
       var h = heights[i], x = FMT.pad;
@@ -113,7 +113,7 @@
       y += h + GAP;
     });
 
-    var big = 46, small = 28, yBase = FMT.h - FMT.band + 120;
+    var big = 46, small = 28, yBase = FMT.h - FMT.band + 110;
     ctx.fillStyle = INK; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     ctx.font = '700 ' + big + 'px Pretendard, MujuHanja, "Noto Sans KR", sans-serif';
     ctx.fillText(CONFIG.captionLeft, FMT.pad, yBase);

@@ -2127,7 +2127,7 @@ function drawDot() {
   drawMini();
 }
 
-const WB = BOARD ? { w: 1000, h: Math.round(1000 * Math.min(2.4, Math.max(.62, (innerHeight - 110) / Math.max(1, innerWidth - 20)))) } : { w: 1800, h: 2600 }, MW = 76;
+const WB = BOARD ? { w: 1648, h: 1236 } : { w: 1800, h: 2600 }, MW = 76;
 const BK = { x: WB.w / 1800, y: WB.h / 2600 };
 const OLD_CORE = (() => { const PS = POSTERS.slice(0, 2), tw = PS.reduce((a, p) => a + (p.w || 300), 0) + 40 * (PS.length - 1), th = Math.max(...PS.map(p => p.h || 424), 0), px = (1800 - tw) / 2, py = 1300 - th / 2 - 90, padX = (1800 - (6 * 76 + 5 * 28)) / 2, padY = py + th + 60; return [Math.min(px, padX) - 14, py - 14, Math.max(px + tw, padX + 5 * 104 + 76) + 14, padY + 76 + 12]; })();
 const pw = (v, a0, a1, A, b0, b1, B) => v <= a0 ? v / a0 * b0 : v >= a1 ? b1 + (v - a1) / (A - a1) * (B - b1) : b0 + (v - a0) / (a1 - a0) * (b1 - b0);

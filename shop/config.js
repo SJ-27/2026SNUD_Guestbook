@@ -29,7 +29,7 @@ window.SHOP = {
     items: [
       { key: "점", id: "dot", title: "무주소 無住所 3행시", rate: 10, poem: "#/poem", desc: "'무주소'로 나만의 3행시를 짓고, 공식 인스타그램 계정을 태그해주세요.", url: "https://www.instagram.com/snudesignweek/" },
       { key: "선", id: "line", title: "무주소 無住所 아트웍 만들기", rate: 10, art: "#/art", desc: "자유롭게 흩어진 글자들 사이를 원하는 형태로 이어 그리고 공유해주세요.", url: "https://www.instagram.com/snudesignweek/" },
-      { key: "면", id: "face", title: "무주소 無住所 관람후기", rate: 10, board: "../#board", links: [{ icon: "insta", label: "인스타그램", url: "https://www.instagram.com/snudesignweek/" }, { icon: "x", label: "X(트위터)", url: "https://x.com/intent/post?text=%23%EB%AC%B4%EC%A3%BC%EC%86%8C%20%23SNUD2026%20" }, { icon: "yt", label: "유튜브", url: "https://www.youtube.com/upload" }], desc: "간단한 관람 후기를 SNS 또는 후기 게시판에 올려주세요.\n올려주신 후기는 전시자들에게 힘이 됩니다.", url: "https://www.instagram.com/snudesignweek/" }
+      { key: "면", id: "face", title: "무주소 無住所 관람후기", rate: 10, board: "../#board", links: [{ icon: "insta", label: "인스타그램", url: "https://www.instagram.com/snudesignweek/" }, { icon: "yt", label: "유튜브", url: "https://www.youtube.com/@SNUD2026" }], desc: "간단한 관람 후기를 SNS 또는 후기 게시판에 올려주세요.\n올려주신 후기는 전시자들에게 힘이 됩니다.", url: "https://www.instagram.com/snudesignweek/" }
     ],
     joinUrl: "https://www.instagram.com/snudesignweek/",
     discount: "이벤트마다 도록과 굿즈 10% 할인\n모두 참여하면 30% 할인",
