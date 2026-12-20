@@ -106,7 +106,7 @@ h1{font-size:22px;margin:0 0 16px}
   </section>
 </main>
 <div id="zoom" hidden><img alt=""></div>
-<script src="config.js?v=1220h"></script>
+<script src="config.js?v=1220i"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -126,20 +126,35 @@ $('#loginBtn').onclick = async () => {
 };
 $('#pw').onkeydown = e => { if (e.key === 'Enter') $('#loginBtn').click(); };
 $('#logout').onclick = () => sb.auth.signOut();
-document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; if (tab === 'stock') loadStock(); document.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('on', x === b)); draw(); });
 $('#q').oninput = draw; $('#f').onchange = draw;
 $('#zoom').onclick = () => $('#zoom').hidden = true;
 
-async function load() {
-  const [od, st, sk] = await Promise.all([
-    sb.from('orders').select('*').order('t', { ascending: false }).limit(5000),
-    sb.from('settings').select('data').eq('id', 'shop_status').maybeSingle(),
-    sb.from('settings').select('data').eq('id', 'shop_stock').maybeSingle()
-  ]);
+const restStock = () => fetch(`${S.url}/rest/v1/settings?id=eq.shop_stock&select=data`, { headers: { apikey: S.anonKey }, cache: 'no-store' }).then(r => r.ok ? r.json() : []).then(j => (j[0] && j[0].data) || null).catch(() => null);
+const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+async function loadStock() {
+  const d = await restStock();
+  if (d) { stock = d; if (tab === 'stock' && !(document.activeElement && document.activeElement.dataset && document.activeElement.dataset.si)) drawStock(); }
+}
+let loading = null;
+function load() { if (!loading) loading = loadOnce().finally(() => { loading = null; }); return loading; }
+async function loadOnce() {
+  loadStock();
+  let res;
+  for (let i = 0; i < 3 && !res; i++) {
+    try {
+      res = await timeout(Promise.all([
+        sb.from('orders').select('*').order('t', { ascending: false }).limit(5000),
+        sb.from('settings').select('data').eq('id', 'shop_status').maybeSingle(),
+        sb.from('settings').select('data').eq('id', 'shop_stock').maybeSingle()
+      ]), 8000);
+    } catch (e) { if (i === 2) { $('#list').innerHTML = '<div class="empty">불러오지 못했어요. 새로고침해 주세요.</div>'; return; } }
+  }
+  const [od, st, sk] = res;
   if (od.error) { $('#list').innerHTML = `<div class="empty">권한이 없어요. (${esc(od.error.message)})</div>`; return; }
   orders = (od.data || []).filter(r => r.data && r.data.kind === 'shop').map(r => ({ ...r.data, id: r.id, t: r.t }));
   status = (st.data && st.data.data) || {};
-  stock = (sk.data && sk.data.data) || {};
+  if (!sk.error && sk.data) stock = sk.data.data || {};
   if (tab === 'stock' && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.si) return;
   draw();
 }
@@ -271,7 +286,8 @@ const onUser = user => {
   load();
   chan = sb.channel('shopadm').on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => load()).on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, () => load()).subscribe();
 };
-sb.auth.onAuthStateChange((ev, session) => setTimeout(() => onUser(session && session.user), 0));
+let lastUid;
+sb.auth.onAuthStateChange((ev, session) => { const u = session && session.user, id = u ? u.id : null; if (id === lastUid && ev !== 'SIGNED_IN') return; lastUid = id; setTimeout(() => onUser(u), 0); });
 </script>
 </body>
 </html>
