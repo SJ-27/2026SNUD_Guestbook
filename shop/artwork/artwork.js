@@ -43,6 +43,7 @@
       endFace: '이 면 끝내기',
       hints: ['화면을 눌러 보세요.', '감쌀 글자를 차례로 눌러 보세요.', '글자를 끌어 옮겨 보세요.'],
       restart: '처음부터',
+      undo: '뒤로가기',
       done: '저장하고 공유하기',
       format: [],  // 스토리 9:16 한 가지만 남겨서 고르는 버튼을 두지 않습니다
       formatOne: '스토리 1080×1920',
@@ -209,9 +210,21 @@
 
     // ── 그림 칸 ──
     var stage = el('div', 'ma-stage');
+    var topBtns = el('div', 'ma-topbtns');
+    var bUndo = el('button', 'ma-text ma-undo', T.undo || '뒤로가기'); bUndo.type = 'button';
+    bUndo.onclick = undo;
     var bRestart = el('button', 'ma-text ma-restart', T.restart); bRestart.type = 'button';
     bRestart.onclick = restart;
-    stage.appendChild(bRestart);
+    topBtns.appendChild(bUndo); topBtns.appendChild(bRestart);
+    stage.appendChild(topBtns);
+    var hist = [];
+    function snap() { hist.push(JSON.stringify({ mods: st.mods, lines: st.lines, faces: st.faces, next: st.next })); if (hist.length > 100) hist.shift(); }
+    function undo() {
+      if (!hist.length) return;
+      var h = JSON.parse(hist.pop());
+      st.mods = h.mods; st.lines = h.lines; st.faces = h.faces; st.next = h.next; st.pick = null; st.chain = null;
+      update();
+    }
     var cv = el('canvas', 'ma-canvas');
     cv.setAttribute('aria-label', '아트웍 판');
     stage.appendChild(cv);
@@ -338,6 +351,8 @@
       tools.style.visibility = empty ? 'hidden' : '';
       bDone.style.visibility = empty ? 'hidden' : '';
       bRestart.hidden = empty;
+      bUndo.hidden = !hist.length;
+      topBtns.hidden = empty && !hist.length;
       var picking = !empty && st.tool === 1 && st.pick;
       hint.textContent = empty ? T.hints[0] : (st.tool === 0 ? '' : (picking ? T.hintMore : T.hints[st.tool]));
       if (picking) hint.appendChild(bEnd);
@@ -349,6 +364,7 @@
     }
 
     function restart() {
+      if (st.mods.length) snap();
       st.mods = []; st.lines = []; st.faces = []; st.next = 0; st.pick = null; st.chain = null; st.tool = 0;
       update();
     }
@@ -403,17 +419,18 @@
       if (st.sheet) return;
       e.preventDefault();
       var p = toFrame(e);
-      if (st.tool === 0) { addGlyph(p); update(); return; }
+      if (st.tool === 0) { snap(); addGlyph(p); update(); return; }
       var m = hit(p);
       if (st.tool === 1) {
         if (!m || m.id === st.pick) { st.pick = null; st.chain = null; }
         else if (!st.pick) st.pick = m.id;
-        else { link(byId(st.pick), m); st.pick = m.id; } // 방금 누른 글자에서 계속 이어 갑니다
+        else { var before = JSON.stringify([st.lines, st.faces]); snap(); link(byId(st.pick), m); if (JSON.stringify([st.lines, st.faces]) === before) hist.pop(); st.pick = m.id; } // 방금 누른 글자에서 계속 이어 갑니다
         update(); return;
       }
       if (!m) return;
       cv.setPointerCapture(e.pointerId);
-      drag = { m: m, dx: m.x - p.x, dy: m.y - p.y, id: e.pointerId };
+      snap();
+      drag = { m: m, dx: m.x - p.x, dy: m.y - p.y, id: e.pointerId, x0: m.x, y0: m.y };
       draw();
     });
     cv.addEventListener('pointermove', function (e) {
@@ -425,7 +442,8 @@
     });
     function endDrag(e) {
       if (!drag || e.pointerId !== drag.id) return;
-      drag = null; draw();
+      if (drag.m.x === drag.x0 && drag.m.y === drag.y0) hist.pop();
+      drag = null; update();
     }
     cv.addEventListener('pointerup', endDrag);
     cv.addEventListener('pointercancel', endDrag);

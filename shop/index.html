@@ -137,6 +137,10 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .dc{display:flex;flex-direction:column;gap:8px}
 .dc+.dc{border-top:1px solid rgba(20,20,20,.15);padding-top:14px}
 .proof{margin-left:32px;display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
+.prow .fld{flex:1 1 180px}
+.prow .or{font-size:13px;font-weight:700;flex:none}
+.prow .attach{flex:none}
 .fld{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700}
 .fld input,.fld textarea{height:46px;border:var(--line);border-radius:0;padding:0 12px;font-size:16px;font-weight:500;background:#fff;width:100%}
 .fld textarea{height:96px;padding:10px 12px;resize:vertical;line-height:1.5}
@@ -193,14 +197,16 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .evart{min-width:220px;margin-top:8px}
 .evi .go2{margin-top:6px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .evdc{display:flex;flex-direction:column;align-items:center;gap:20px}
-.evdc p{margin:0;font-size:30px;font-weight:700;line-height:1.4;white-space:pre-line}
+.evdc h2{font-size:24px;margin:0}
+.evdc p{margin:-8px 0 0;font-size:16px;line-height:1.7;white-space:pre-line}
 .evdc .btn{min-width:260px}
-.evprz{display:flex;flex-direction:column;align-items:center;gap:28px}
+.evprz{display:flex;flex-direction:column;align-items:center;gap:28px;border:var(--line);background:#fff;padding:36px 24px}
 .evprz h2{font-size:24px}
 .prz{display:flex;flex-direction:column;gap:30px}
 .prz .p{display:flex;flex-direction:column;align-items:center;gap:6px}
 .prz .nm{font-size:22px;font-weight:700;line-height:1.4}
 .prz .w{font-size:14px;line-height:1.6}
+.prz .v{font-size:15px;font-weight:700;line-height:1.5}
 .pnote{margin:0;font-size:13px;line-height:1.7;max-width:520px}
 .ev .sx{transform-origin:50% 50%}
 .evnotes{text-align:left}
@@ -250,12 +256,12 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .ev{gap:52px}
   .evhero h1{font-size:21px}
   .evi .tt{font-size:21px}
-  .evdc p{font-size:23px}
+  .evdc p{font-size:15px}
   .prz .nm{font-size:19px}
   .sum .tot b{font-size:26px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1220g">
+<link rel="stylesheet" href="artwork/artwork.css?v=1220h">
 </head>
 <body>
 <header>
@@ -268,13 +274,13 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   <section class="view" id="event">
     <div class="ev">
       <div class="evhero">
-        <h1><span class="sx">《무주소 無住所》 온라인 이벤트</span></h1>
+        <h1><span class="sx">무주소 無住所 온라인 이벤트</span></h1>
         <p id="evIntro"></p>
         <div class="evper"><b>이벤트 기간</b><span id="evPer"></span></div>
       </div>
       <div class="evlist" id="evGrid"></div>
       <a class="btn evjoin" id="evJoin" target="_blank" rel="noopener">이벤트 참여하기</a>
-      <div class="evdc"><p id="evDc"></p><a class="btn" href="#/goods">도록 & 굿즈 둘러보기</a></div>
+      <div class="evdc"><h2><span class="sx">할인</span></h2><p id="evDc"></p><a class="btn" href="#/goods">도록 & 굿즈 둘러보기</a></div>
       <div class="evprz">
         <h2><span class="sx">추첨 선물</span></h2>
         <div class="prz" id="evPrize"></div>
@@ -284,7 +290,6 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
         <h3>참고사항</h3>
         <div class="bd">
           <ul class="notes" id="notes"></ul>
-          <div class="sub3"><b>교환 · 환불</b><ul class="notes" id="refund"></ul></div>
         </div>
       </div>
       <a class="insta" id="evInsta" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>@snudesignweek</span></a>
@@ -377,9 +382,9 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
 <footer><div class="wrap"><span id="fSeller"></span><span>문의 · <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1220g"></script>
-<script src="artwork/artwork.js?v=1220g"></script>
-<script src="config.js?v=1220g"></script>
+<script src="artwork/muju-renderer.js?v=1220h"></script>
+<script src="artwork/artwork.js?v=1220h"></script>
+<script src="config.js?v=1220h"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -395,9 +400,15 @@ let dcOn = {}, pickup = false, proofs = {};
 C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [], ask: '' });
 const saveCart = () => ls.set('shop_cart', cart);
 let stock = {}, stockAt = 0;
-const left = id => typeof stock[id] === 'number' ? Math.max(0, stock[id]) : Infinity;
+const BUNDLE = id => (IT[id] && IT[id].bundle) || null;
+const raw = id => typeof stock[id] === 'number' ? Math.max(0, stock[id]) : Infinity;
+const left = id => BUNDLE(id) ? Math.min(...BUNDLE(id).map(raw)) : raw(id);
+const used = id => (cart[id] || 0) + C.ITEMS.filter(i => i.bundle && i.bundle.includes(id)).reduce((s, i) => s + (cart[i.id] || 0), 0);
+const canAdd = id => BUNDLE(id) ? BUNDLE(id).every(c => used(c) < raw(c)) : used(id) < raw(id);
+const units = () => { const q = {}; C.ITEMS.forEach(i => { const n = cart[i.id] || 0; if (!n) return; (i.bundle || [i.id]).forEach(c => q[c] = (q[c] || 0) + n); }); return q; };
+const overBy = () => { const q = units(); return Object.keys(q).find(k => q[k] > raw(k)); };
 const stkTag = id => { const n = left(id); return n <= 0 ? '<span class="stk out">재고 소진</span>' : n < 7 ? `<span class="stk">남은 재고 ${n}개</span>` : ''; };
-function clampCart() { let ch = false; Object.keys(cart).forEach(k => { const n = left(k); if (cart[k] > n) { if (n > 0) cart[k] = n; else delete cart[k]; ch = true; } }); if (ch) saveCart(); return ch; }
+function clampCart() { let ch = false, g = 0; while (overBy() && g++ < 500) { const k = overBy(); const own = cart[k] > 0 ? k : C.ITEMS.find(i => i.bundle && i.bundle.includes(k) && cart[i.id] > 0).id; cart[own]--; if (!cart[own]) delete cart[own]; ch = true; } if (ch) saveCart(); return ch; }
 async function loadStock(force) {
   if (!force && Date.now() - stockAt < 20000) return false;
   const S = C.SUPABASE; if (!S || !S.url) return false;
@@ -429,10 +440,9 @@ function drawEvent() {
   $('#evGrid').innerHTML = E.items.map(it => `<div class="evi"><span class="kb">${esc(it.key)}</span><div class="tt"><span class="sx">${esc(it.title)}</span></div><p class="ds">${esc(it.desc)}</p>${it.art ? `<a class="btn w evart" href="${esc(it.art)}">아트웍 만들기</a>` : ''}</div>`).join('');
   $('#evJoin').href = E.joinUrl || (C.CONTACT && C.CONTACT.url) || '#';
   $('#evDc').textContent = E.discount;
-  $('#evPrize').innerHTML = E.prizes.map(p => `<div class="p"><div class="nm">${esc(p.rank)} · ${esc(p.what)}${p.worth ? ` (${esc(p.worth)})` : ''}</div><div class="w">${esc(p.who)} ${esc(p.count)}</div></div>`).join('');
+  $('#evPrize').innerHTML = E.prizes.map(p => `<div class="p"><div class="nm">${esc(p.rank)} · ${esc(p.what)}</div>${p.worth ? `<div class="v">${esc(p.worth)}</div>` : ''}<div class="w">${esc(p.who)} ${esc(p.count)}</div></div>`).join('');
   $('#evPrizeNote').textContent = E.prizeNote;
   $('#notes').innerHTML = C.NOTES.map(n => `<li>${esc(n)}</li>`).join('');
-  $('#refund').innerHTML = (C.REFUND || []).map(n => `<li>${esc(n)}</li>`).join('');
   $('#evInsta').href = C.CONTACT ? C.CONTACT.url : 'https://www.instagram.com/snudesignweek/';
 }
 
@@ -459,7 +469,7 @@ function drawItem(id) {
   if ($('#toOrder')) $('#toOrder').onclick = () => { if (!cart[id]) { cart[id] = 1; saveCart(); } };
 }
 
-const stepper = id => left(id) <= 0 ? '<span class="soldout">재고 소진</span>' : `<div class="step"><button data-m="${id}" ${!(cart[id] > 0) ? 'disabled' : ''} aria-label="빼기">−</button><b>${cart[id] || 0}</b><button data-p="${id}" ${(cart[id] || 0) >= left(id) ? 'disabled' : ''} aria-label="더하기">+</button></div>`;
+const stepper = id => left(id) <= 0 ? '<span class="soldout">재고 소진</span>' : `<div class="step"><button data-m="${id}" ${!(cart[id] > 0) ? 'disabled' : ''} aria-label="빼기">−</button><b>${cart[id] || 0}</b><button data-p="${id}" ${!canAdd(id) ? 'disabled' : ''} aria-label="더하기">+</button></div>`;
 
 function drawOrder() {
   const b = IT.book;
@@ -471,7 +481,7 @@ function drawOrder() {
     const link = `<a href="#/item/${i.parent || i.id}">${esc(i.name)}</a>`;
     return `<div class="row${i.parent ? ' sub' : ''}${left(i.id) <= 0 ? ' out' : ''}"><div class="im"><img src="${esc(img)}" alt="" data-z data-zs="${esc(i.thumb || i.images.join('|'))}" data-zi="0"${i.pos ? ` style="object-position:${i.pos}"` : ''}></div><div class="nm">${link}${i.short ? `<small>${esc(i.short)}</small>` : ''}<small class="pr">${won(i.price)}</small>${left(i.id) > 0 ? stkTag(i.id) : ''}</div>${stepper(i.id)}</div>`;
   }).join('');
-  $('#dcs').innerHTML = C.DISCOUNTS.map(d => `<div class="dc"><label class="chk"><input type="checkbox" data-dc="${d.id}" ${dcOn[d.id] ? 'checked' : ''}><span class="t">${esc(d.label)}<b>${d.rate}%</b>${d.proof ? `<small>확인용 링크나 이미지를 첨부해주세요. ${esc(C.DISCLOSE || '')}</small>` : ''}</span></label>${d.proof ? `<div class="proof" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><input type="url" data-link="${d.id}" placeholder="게시물 링크" value="${esc(proofs[d.id].link)}"></div><div class="attach" data-att="${d.id}"></div></div>` : ''}${d.ask ? `<div class="proof" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><span class="req">${esc(d.ask)}</span><input data-ask="${d.id}" maxlength="30" value="${esc(proofs[d.id].ask)}"></div></div>` : ''}</div>`).join('')
+  $('#dcs').innerHTML = C.DISCOUNTS.map(d => `<div class="dc"><label class="chk"><input type="checkbox" data-dc="${d.id}" ${dcOn[d.id] ? 'checked' : ''}><span class="t">${esc(d.label)}<b>${d.rate}%</b></span></label>${d.proof ? `<div class="proof prow" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><input type="url" data-link="${d.id}" placeholder="확인용 게시물 링크" value="${esc(proofs[d.id].link)}"></div><span class="or">혹은</span><div class="attach" data-att="${d.id}"></div></div>` : ''}${d.ask ? `<div class="proof" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><span class="req">${esc(d.ask)}</span><input data-ask="${d.id}" maxlength="30" value="${esc(proofs[d.id].ask)}"></div></div>` : ''}</div>`).join('')
     + (C.PICKUP ? `<div class="dc"><label class="chk"><input type="checkbox" id="pickup" ${pickup ? 'checked' : ''}><span class="t">${esc(C.PICKUP.label)}<b>배송비 제외</b><small>${esc(C.PICKUP.note)}</small></span></label></div>` : '');
   if (!C.PICKUP) pickup = false;
   $('#dcH').firstChild.textContent = C.PICKUP ? '할인 및 수령 방법 ' : '할인 ';
@@ -488,7 +498,7 @@ function checkStep1() {
   $('#msg1').textContent = '';
   if (closed()) return m('온라인 주문이 마감되었습니다.');
   if (!k.cnt) { $('#bookBox').scrollIntoView({ block: 'center' }); return m('상품을 1개 이상 담아주세요.'); }
-  const over = C.ITEMS.find(i => (cart[i.id] || 0) > left(i.id)); if (over) return m(left(over.id) <= 0 ? `${over.name}은(는) 재고가 소진되었어요.` : `${over.name}의 남은 재고는 ${left(over.id)}개예요.`);
+  const ok = overBy(); if (ok) { const it = IT[ok]; return m(raw(ok) <= 0 ? `${it.name}은(는) 재고가 소진되었어요.` : `${it.name}의 남은 재고는 ${raw(ok)}개예요. (올인원 세트 구성품 포함)`); }
   for (const d of C.DISCOUNTS) if (d.proof && dcOn[d.id] && !proofs[d.id].link && !proofs[d.id].imgs.length) { document.querySelector(`[data-pf="${d.id}"]`).scrollIntoView({ block: 'center' }); return m(`'${d.label}' 확인용 링크나 이미지를 첨부해주세요.`); }
   for (const d of C.DISCOUNTS) if (d.ask && dcOn[d.id] && !proofs[d.id].ask) { const el = document.querySelector(`[data-ask="${d.id}"]`); el.scrollIntoView({ block: 'center' }); el.closest('.fld').classList.add('err'); return m(`'${d.label}'의 ${d.ask}을 적어주세요.`); }
   return k;
@@ -531,13 +541,14 @@ function calc() {
 
 $('#order').addEventListener('click', e => {
   const p = e.target.closest('[data-p]'), m = e.target.closest('[data-m]'), rm = e.target.closest('[data-rm]');
-  if (p) { const k = p.dataset.p; if ((cart[k] || 0) >= left(k)) { toast(`남은 재고는 ${left(k)}개예요`); return; } cart[k] = (cart[k] || 0) + 1; }
+  if (p) { const k = p.dataset.p; if (!canAdd(k)) { toast('남은 재고가 부족해요'); return; } cart[k] = (cart[k] || 0) + 1; }
   else if (m) { const k = m.dataset.m; cart[k] = Math.max(0, (cart[k] || 0) - 1); if (!cart[k]) delete cart[k]; }
   else if (rm) { const [id, i] = rm.dataset.rm.split(':'); proofs[id].imgs.splice(+i, 1); drawAtt(id); return; }
   else return;
   saveCart();
   const k = (p || m).dataset.p || (p || m).dataset.m;
-  document.querySelectorAll(`[data-p="${k}"]`).forEach(b => { const st = b.parentElement; st.querySelector('b').textContent = cart[k] || 0; st.querySelector('[data-m]').disabled = !(cart[k] > 0); b.disabled = (cart[k] || 0) >= left(k); });
+  document.querySelectorAll(`[data-p="${k}"]`).forEach(b => { const st = b.parentElement; st.querySelector('b').textContent = cart[k] || 0; st.querySelector('[data-m]').disabled = !(cart[k] > 0); });
+  document.querySelectorAll('[data-p]').forEach(b => { b.disabled = !canAdd(b.dataset.p); });
   calc();
 });
 $('#order').addEventListener('change', async e => {
@@ -611,7 +622,7 @@ $('#submit').onclick = async () => {
   if (!confirm(`최종 금액 ${won(k.total)}을 입금하셨나요?\n입금 후 주문을 접수해주세요.`)) return;
   await loadStock(true);
   if (clampCart()) { location.hash = '#/order'; setTimeout(() => { $('#msg1').textContent = '주문하는 사이 재고가 바뀌었어요. 수량을 다시 확인해주세요.'; }, 60); return; }
-  const items = {}, qty = {}; C.ITEMS.forEach(i => { if (cart[i.id]) { items[i.name] = cart[i.id]; qty[i.id] = cart[i.id]; } });
+  const items = {}, qty = units(); C.ITEMS.forEach(i => { if (cart[i.id]) items[i.name] = cart[i.id]; });
   const discounts = C.DISCOUNTS.filter(d => dcOn[d.id]).map(d => ({ id: d.id, label: d.label, rate: d.rate, ...(d.proof ? { link: proofs[d.id].link, imgs: proofs[d.id].imgs } : {}), ...(d.ask ? { who: proofs[d.id].ask } : {}) }));
   const data = { kind: 'shop', code: code(), items, qty, discounts, pickup, ship: k.shipName, shipFee: k.ship, subtotal: k.sub, rate: k.rate, discount: k.disc, total: k.total, name, payer, phone, zip: pickup ? '' : zip, addr: pickup ? '' : addr, memo, ...(/[?&]test\b/.test(location.search) ? { test: true } : {}) };
   sending = true; $('#submit').disabled = true; $('#submit').textContent = '접수 중…';
