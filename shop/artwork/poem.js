@@ -43,10 +43,12 @@
   function fill(s) { return s.replace('{account}', CONFIG.account).replace('{hashtag}', CONFIG.hashtag); }
   function baseUrl() { return scriptSrc ? scriptSrc.replace(/[^/]*$/, '') : 'artwork/'; }
 
+  var SYM = new Image();
+  SYM.src = baseUrl() + '../../img/symbol.svg';
   var fontsReady = null;
   function loadFonts() {
     if (fontsReady) return fontsReady;
-    var jobs = [];
+    var jobs = [SYM.decode ? SYM.decode().catch(function () {}) : Promise.resolve()];
     try {
       var ff = new FontFace('MujuHanja', 'url(' + baseUrl() + 'fonts/noto-sans-kr-700-hanja.woff2)', { weight: '700' });
       jobs.push(ff.load().then(function (f) { document.fonts.add(f); }).catch(function () {}));
@@ -115,6 +117,7 @@
 
     var big = 46, small = 28, yBase = FMT.h - FMT.band + 110;
     ctx.fillStyle = INK; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    if (SYM.complete && SYM.naturalWidth) { var sh = 56, sw = sh * 53.4 / 71.5; ctx.drawImage(SYM, FMT.pad, yBase - big - 14 - sh, sw, sh); }
     ctx.font = '700 ' + big + 'px Pretendard, MujuHanja, "Noto Sans KR", sans-serif';
     ctx.fillText(CONFIG.captionLeft, FMT.pad, yBase);
     ctx.font = '500 ' + small + 'px Pretendard, "Noto Sans KR", sans-serif';

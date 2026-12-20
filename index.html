@@ -2262,6 +2262,7 @@ async function memoImage(m) {
   ctx.fillStyle = 'rgba(252,252,251,.55)'; ctx.fillRect(ox * k, oy * k, S * k, S * k);
   drawMemoCanvas(ctx, m, k);
   ctx.restore();
+  try { const sym = new Image(); sym.src = 'img/symbol.svg'; await sym.decode(); ctx.drawImage(sym, 48, N - 74 - 34 - 12 - 46, 46 * 53.4 / 71.5, 46); } catch (e) {}
   ctx.fillStyle = '#141414'; ctx.textBaseline = 'alphabetic';
   ctx.font = "700 34px Pretendard, 'Noto Sans KR', sans-serif"; ctx.fillText('무주소 無住所', 48, N - 74);
   ctx.font = "500 22px Pretendard, 'Noto Sans KR', sans-serif"; ctx.fillText('SNU DESIGN WEEK 2026', 48, N - 42);
