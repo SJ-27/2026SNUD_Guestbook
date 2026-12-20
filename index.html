@@ -407,6 +407,19 @@ body.test #map .testbar{display:flex}
 #memoView .memo::before{width:80px;height:22px;margin-left:-40px}
 #memoView .memo small{font-size:calc(18px * var(--s,1))}
 #memoView .row{width:min(78vw,320px)}
+#shareSheet{position:fixed;inset:0;z-index:38;display:none;align-items:flex-end;justify-content:center;background:rgba(20,20,20,.35)}
+#shareSheet.on{display:flex}
+#shareSheet .in{width:min(100%,520px);background:#fff;padding:12px 20px calc(20px + var(--safe-b));display:flex;flex-direction:column;gap:12px}
+.sh-top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.sh-top b{font-size:16px}
+.sh-close,.sh-save{font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:5px;min-height:44px}
+.sh-save{align-self:center}
+.sh-guide,.sh-msg{margin:0;font-size:14px;line-height:1.6}
+.sh-msg:empty{display:none}
+.sh-main{height:56px;font-size:16px;font-weight:700;width:100%}
+#mvBtns [hidden]{display:none}
+#mvBtns{flex-wrap:wrap}
+#mvShare{flex-basis:100%;white-space:nowrap}
 #posterView{position:fixed;inset:0;z-index:36;display:none;place-items:center;background:rgba(20,20,20,.6);padding:20px}
 #posterView.on{display:grid}
 #posterView img{display:block;max-width:100%;max-height:calc(100svh - 60px);box-shadow:0 10px 30px rgba(20,20,20,.35)}
@@ -580,7 +593,8 @@ body,#home,#pc,#post{background:#fff}
 </div>
 
 <div id="posterView"></div>
-<div id="memoView"><div id="mvCard"></div><div class="row" id="mvBtns"><button class="ghost" id="mvMove" data-t="move"></button><button class="go" id="mvEdit" data-t="editBtn"></button></div></div>
+<div id="memoView"><div id="mvCard"></div><div class="row" id="mvBtns"><button class="ghost" id="mvMove" data-t="move"></button><button class="go" id="mvEdit" data-t="editBtn"></button><button class="go" id="mvShare" hidden>저장하고 공유</button></div></div>
+<div id="shareSheet"><div class="in"><div class="sh-top"><b>1080×1080</b><button class="sh-close" id="shClose">닫기</button></div><p class="sh-guide">스토리에 @snudesignweek 태그와 #무주소관람후기 해시태그를 함께 달아 주세요.</p><p class="sh-msg" id="shMsg"></p><button class="go sh-main" id="shShare">인스타 스토리에 공유</button><button class="sh-save" id="shSave">이미지만 저장하기</button></div></div>
 <div id="dlg"><div class="box" id="dlgBox"></div></div>
 <div id="evt"></div>
 <div id="evimg"><img alt=""><button class="go" type="button" id="evimgX"></button></div>
@@ -2199,11 +2213,83 @@ let viewing = null;
 function viewMemo(m) {
   viewing = m;
   $('#mvCard').innerHTML = memoHTML(m);
-  $('#mvBtns').style.display = isMine(m) ? '' : 'none'; $('#mvMove').hidden = BOARD;
+  $('#mvBtns').style.display = isMine(m) || BOARD ? '' : 'none'; $('#mvMove').hidden = BOARD; $('#mvEdit').hidden = !isMine(m); $('#mvShare').hidden = !BOARD;
   $('#memoView').classList.add('on');
 }
 const closeView = () => { $('#memoView').classList.remove('on'); viewing = null; };
-$('#memoView').onclick = e => { if (!e.target.closest('button')) closeView(); };
+const SHARE_TEXT = '#무주소관람후기 #SNUD2026 @snudesignweek';
+let shFile = null;
+const canShareFiles = () => { try { const f = new File([new Blob(['x'], { type: 'image/png' })], 'x.png', { type: 'image/png' }); return !!(navigator.canShare && navigator.share && navigator.canShare({ files: [f] })); } catch (e) { return false; } };
+function memoLines(ctx, text, maxW) {
+  const out = [];
+  String(text).split('\n').forEach(par => {
+    let line = '';
+    for (const ch of [...par]) { if (ctx.measureText(line + ch).width > maxW && line) { out.push(line); line = ch; } else line += ch; }
+    out.push(line);
+  });
+  return out;
+}
+function drawMemoCanvas(ctx, m, k) {
+  const c = COLORS[m.color] ? m.color : 'yellow', s = FS_SCALE[m.font] || 1;
+  ctx.save();
+  ctx.translate((+m.x + MW / 2) * k, (+m.y + MW / 2) * k);
+  ctx.rotate(tilt(m.id || 'new') * Math.PI / 180);
+  ctx.translate(-MW / 2 * k, -MW / 2 * k);
+  ctx.shadowColor = 'rgba(20,20,20,.14)'; ctx.shadowBlur = 7 * k; ctx.shadowOffsetY = 3 * k;
+  ctx.fillStyle = COLORS[c]; ctx.fillRect(0, 0, MW * k, MW * k);
+  ctx.shadowColor = 'transparent';
+  if (c === 'white') { ctx.strokeStyle = '#dddddd'; ctx.lineWidth = k; ctx.strokeRect(0, 0, MW * k, MW * k); ctx.fillStyle = '#e2e2e2'; for (let y = 19; y < MW; y += 10) ctx.fillRect(0, y * k, MW * k, k); }
+  ctx.fillStyle = c === 'black' ? 'rgba(201,167,90,.85)' : 'rgba(255,255,255,.6)'; ctx.fillRect((MW / 2 - 13) * k, 0, 26 * k, 8 * k);
+  const fs = 7.5 * s * k, lh = fs * 1.3;
+  ctx.fillStyle = c === 'black' ? '#f3f3f3' : '#141414';
+  ctx.font = `${fs}px ${ff(m.font)}`; ctx.textBaseline = 'top';
+  const lines = memoLines(ctx, m.text || '', (MW - 12) * k), maxL = Math.floor(((MW - 14) * k - (m.name && !m.anon ? 10 * k : 0)) / lh);
+  lines.slice(0, maxL).forEach((ln, i) => ctx.fillText(ln, 6 * k, 10 * k + i * lh));
+  if (!m.anon && m.name) { ctx.globalAlpha = .6; ctx.font = `${6.5 * s * k}px ${ff(m.font)}`; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.fillText(m.name, (MW - 6) * k, (MW - 4) * k); }
+  ctx.restore();
+}
+async function memoImage(m) {
+  const N = 1080, S = MW * 2.6, k = N / S, ox = +m.x + MW / 2 - S / 2, oy = +m.y + MW / 2 - S / 2;
+  try { await Promise.all([...new Set(memos.map(x => x.font).filter(Boolean))].map(f => document.fonts.load(`20px ${ff(f)}`))); } catch (e) {}
+  const cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fcfcfb'; ctx.fillRect(0, 0, N, N);
+  ctx.save(); ctx.translate(-ox * k, -oy * k);
+  const pImg = $('#wbFixed .poster img'), [px, py, pw, ph] = posterBox;
+  if (pImg && pImg.complete) { ctx.shadowColor = 'rgba(20,20,20,.18)'; ctx.shadowBlur = 14 * k; ctx.shadowOffsetY = 6 * k; ctx.drawImage(pImg, px * k, py * k, pw * k, ph * k); ctx.shadowColor = 'transparent'; }
+  const near = memos.filter(x => x.id !== m.id && Math.abs(+x.x - +m.x) < S && Math.abs(+x.y - +m.y) < S).sort((a, b) => (+a.z || 0) - (+b.z || 0));
+  near.forEach(x => drawMemoCanvas(ctx, x, k));
+  ctx.fillStyle = 'rgba(252,252,251,.55)'; ctx.fillRect(ox * k, oy * k, S * k, S * k);
+  drawMemoCanvas(ctx, m, k);
+  ctx.restore();
+  ctx.fillStyle = '#141414'; ctx.textBaseline = 'alphabetic';
+  ctx.font = "700 34px Pretendard, 'Noto Sans KR', sans-serif"; ctx.fillText('무주소 無住所', 48, N - 74);
+  ctx.font = "500 22px Pretendard, 'Noto Sans KR', sans-serif"; ctx.fillText('SNU DESIGN WEEK 2026', 48, N - 42);
+  ctx.textAlign = 'right'; ctx.fillText('#무주소관람후기', N - 48, N - 42);
+  return new Promise(res => cv.toBlob(b => res(new File([b], 'mujuso-review.png', { type: 'image/png' })), 'image/png'));
+}
+$('#mvShare').onclick = async () => {
+  const m = viewing; if (!m) return;
+  const can = canShareFiles();
+  $('#shShare').hidden = !can; $('#shSave').className = can ? 'sh-save' : 'go sh-main';
+  $('#shMsg').textContent = can ? '' : '이 기기에서는 바로 공유할 수 없어요. 이미지를 저장한 뒤 인스타그램에서 올려 주세요.';
+  shFile = null; $('#shareSheet').classList.add('on');
+  shFile = await memoImage(m);
+};
+$('#shClose').onclick = () => $('#shareSheet').classList.remove('on');
+$('#shareSheet').onclick = e => { if (e.target.id === 'shareSheet') $('#shareSheet').classList.remove('on'); };
+$('#shSave').onclick = async () => {
+  const f = shFile || (viewing && await memoImage(viewing)); if (!f) return;
+  const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  $('#shMsg').textContent = '이미지를 저장했습니다. 인스타그램에서 스토리를 열고 저장한 이미지를 골라 주세요.';
+};
+$('#shShare').onclick = () => {
+  if (!shFile) { $('#shMsg').textContent = '이미지를 만드는 중이에요. 잠시 뒤 다시 눌러 주세요.'; return; }
+  let copied = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(SHARE_TEXT).then(() => { copied = true; }).catch(() => {});
+  navigator.share({ files: [shFile] }).then(() => { $('#shMsg').textContent = copied ? '해시태그를 복사했습니다. 스토리에 붙여 넣어 주세요.' : ''; }).catch(err => { if (err && err.name === 'AbortError') return; $('#shMsg').textContent = '이 기기에서는 바로 공유할 수 없어요. 이미지를 저장한 뒤 인스타그램에서 올려 주세요.'; });
+};
+$('#memoView').onclick = e => { if (!e.target.closest('button') && !$('#shareSheet').classList.contains('on')) closeView(); };
 $('#mvEdit').onclick = () => { const m = viewing; closeView(); if (m) openSheet('edit', m); };
 $('#mvMove').onclick = () => {
   const m = viewing; closeView(); if (!m) return;
@@ -2313,7 +2399,7 @@ $('#memoOk').onclick = async () => {
     let id = null;
     try { id = await store.add('memos', row); if (id) await store.set('memo_authors', id, { name: writer(), uid: store.uid }); } catch (e) {}
     if (!wbPZ.onScreen(bx + MW / 2, by + MW / 2)) wbPZ.centerOn(bx + MW / 2, by + MW / 2);
-    if (id) setTimeout(() => stickAnim(id), 60);
+    if (id) setTimeout(() => { stickAnim(id); setTimeout(() => { const nm = memos.find(x => x.id === id); if (nm) viewMemo(nm); }, 600); }, 60);
     return;
   }
   const [cx, cy] = wbPZ.center(), [sx0, sy0] = freeSpot(cx, cy);

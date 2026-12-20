@@ -18,7 +18,7 @@ window.SHOP = {
 
   DISCOUNTS: [
     { id: "dot", label: "점 · 무주소 3행시", rate: 10, proof: true },
-    { id: "line", label: "선 · 무주소 아트웍 만들기", rate: 10, ask: "참여자 이름" },
+    { id: "line", label: "선 · 무주소 아트웍 만들기", rate: 10, proof: true },
     { id: "face", label: "면 · 무주소 관람후기", rate: 10, proof: true },
     { id: "exhibitor", label: "전시자 직접 구매", rate: 20, ask: "구매자 성함" }
   ],
