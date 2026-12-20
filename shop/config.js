@@ -24,7 +24,7 @@ window.SHOP = {
   ],
 
   EVENT: {
-    period: "12월 21일 ~ 12월 31일 (총 11일)",
+    period: "12월 22일 ~ 12월 31일 (총 10일)",
     intro: "SNU DESIGN WEEK 2026 온라인 전시를 기념해 열리는 기간 한정 페이지입니다.\n세 가지 이벤트에 참여하고, 굿즈 할인과 추첨 선물을 받아가세요.",
     items: [
       { key: "점", id: "dot", title: "무주소 無住所 3행시", rate: 10, poem: "#/poem", desc: "'무주소'로 나만의 3행시를 짓고, 공식 인스타그램 계정을 태그해주세요.", url: "https://www.instagram.com/snudesignweek/" },
