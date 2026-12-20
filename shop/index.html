@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SNUD 2026 무주소 無住所 도록 및 굿즈</title>
+<title>SNUD 2026 온라인 이벤트</title>
 <link rel="icon" type="image/png" href="../img/favicon.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -266,7 +266,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .sum .tot b{font-size:26px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1221d">
+<link rel="stylesheet" href="artwork/artwork.css?v=1221e">
 </head>
 <body>
 <header>
@@ -387,10 +387,10 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
 <footer><div class="wrap"><span id="fSeller"></span><span>문의 · <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1221d"></script>
-<script src="artwork/artwork.js?v=1221d"></script>
-<script src="artwork/poem.js?v=1221d"></script>
-<script src="config.js?v=1221d"></script>
+<script src="artwork/muju-renderer.js?v=1221e"></script>
+<script src="artwork/artwork.js?v=1221e"></script>
+<script src="artwork/poem.js?v=1221e"></script>
+<script src="config.js?v=1221e"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -405,6 +405,17 @@ let cart = ls.get('shop_cart') || {};
 let dcOn = {}, pickup = false, proofs = {};
 C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [], ask: '' });
 const saveCart = () => ls.set('shop_cart', cart);
+const BID = (() => { let v = ls.get('snud_bid'); if (!v) { v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); ls.set('snud_bid', v); } return v; })();
+async function recordEvent(type, payload) {
+  const key = type + ':' + JSON.stringify(payload).length + ':' + JSON.stringify(payload).slice(0, 200);
+  const sent = ls.get('snud_ev_sent') || []; if (sent.includes(key)) return;
+  try {
+    const c = await client(); if (!c) return;
+    const { data: { session } } = await c.auth.getSession();
+    const { error } = await c.from('orders').insert({ uid: session.user.id, t: Date.now(), data: { kind: 'event', type, bid: BID, ...payload } });
+    if (!error) { sent.push(key); ls.set('snud_ev_sent', sent.slice(-50)); }
+  } catch (e) {}
+}
 let stock = {}, stockAt = 0;
 const BUNDLE = id => (IT[id] && IT[id].bundle) || null;
 const raw = id => typeof stock[id] === 'number' ? Math.max(0, stock[id]) : Infinity;
@@ -490,7 +501,7 @@ function drawOrder() {
     const link = `<a href="#/item/${i.parent || i.id}">${esc(i.name)}</a>`;
     return `<div class="row${i.parent ? ' sub' : ''}${left(i.id) <= 0 ? ' out' : ''}"><div class="im"><img src="${esc(img)}" alt="" data-z data-zs="${esc(i.thumb || i.images.join('|'))}" data-zi="0"${i.pos ? ` style="object-position:${i.pos}"` : ''}></div><div class="nm">${link}${i.short ? `<small>${esc(i.short)}</small>` : ''}<small class="pr">${won(i.price)}</small>${left(i.id) > 0 ? stkTag(i.id) : ''}</div>${stepper(i.id)}</div>`;
   }).join('');
-  $('#dcs').innerHTML = C.DISCOUNTS.map(d => `<div class="dc"><label class="chk"><input type="checkbox" data-dc="${d.id}" ${dcOn[d.id] ? 'checked' : ''}><span class="t">${esc(d.label)}<b>${d.rate}%</b></span></label>${d.proof ? `<div class="proof prow" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><input type="url" data-link="${d.id}" placeholder="확인용 게시물 링크" value="${esc(proofs[d.id].link)}"></div><span class="or">혹은</span><div class="attach" data-att="${d.id}"></div></div>` : ''}${d.ask ? `<div class="proof" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><span class="req">${esc(d.ask)}</span><input data-ask="${d.id}" maxlength="30" value="${esc(proofs[d.id].ask)}"></div></div>` : ''}</div>`).join('')
+  $('#dcs').innerHTML = C.DISCOUNTS.map(d => `<div class="dc"><label class="chk"><input type="checkbox" data-dc="${d.id}" ${dcOn[d.id] ? 'checked' : ''}><span class="t">${esc(d.label)}<b>${d.rate}%</b></span></label>${d.proof ? `<div class="proof prow" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><input type="text" data-link="${d.id}" placeholder="공유해주신 SNS와 아이디" value="${esc(proofs[d.id].link)}"></div><span class="or">혹은</span><div class="attach" data-att="${d.id}"></div></div>` : ''}${d.ask ? `<div class="proof" data-pf="${d.id}" ${dcOn[d.id] ? '' : 'hidden'}><div class="fld"><span class="req">${esc(d.ask)}</span><input data-ask="${d.id}" maxlength="30" value="${esc(proofs[d.id].ask)}"></div></div>` : ''}</div>`).join('')
     + (C.PICKUP ? `<div class="dc"><label class="chk"><input type="checkbox" id="pickup" ${pickup ? 'checked' : ''}><span class="t">${esc(C.PICKUP.label)}<b>배송비 제외</b><small>${esc(C.PICKUP.note)}</small></span></label></div>` : '');
   if (!C.PICKUP) pickup = false;
   $('#dcH').firstChild.textContent = C.PICKUP ? '할인 및 수령 방법 ' : '할인 ';
@@ -508,7 +519,7 @@ function checkStep1() {
   if (closed()) return m('온라인 주문이 마감되었습니다.');
   if (!k.cnt) { $('#bookBox').scrollIntoView({ block: 'center' }); return m('상품을 1개 이상 담아주세요.'); }
   const ok = overBy(); if (ok) { const it = IT[ok]; return m(raw(ok) <= 0 ? `${it.name}은(는) 재고가 소진되었어요.` : `${it.name}의 남은 재고는 ${raw(ok)}개예요. (올인원 세트 구성품 포함)`); }
-  for (const d of C.DISCOUNTS) if (d.proof && dcOn[d.id] && !proofs[d.id].link && !proofs[d.id].imgs.length) { document.querySelector(`[data-pf="${d.id}"]`).scrollIntoView({ block: 'center' }); return m(`'${d.label}' 확인용 링크나 이미지를 첨부해주세요.`); }
+  for (const d of C.DISCOUNTS) if (d.proof && dcOn[d.id] && !proofs[d.id].link && !proofs[d.id].imgs.length) { document.querySelector(`[data-pf="${d.id}"]`).scrollIntoView({ block: 'center' }); return m(`'${d.label}' 공유해주신 SNS와 아이디를 적거나 이미지를 첨부해주세요.`); }
   for (const d of C.DISCOUNTS) if (d.ask && dcOn[d.id] && !proofs[d.id].ask) { const el = document.querySelector(`[data-ask="${d.id}"]`); el.scrollIntoView({ block: 'center' }); el.closest('.fld').classList.add('err'); return m(`'${d.label}'의 ${d.ask}을 적어주세요.`); }
   return k;
 }
@@ -633,7 +644,7 @@ $('#submit').onclick = async () => {
   if (clampCart()) { location.hash = '#/order'; setTimeout(() => { $('#msg1').textContent = '주문하는 사이 재고가 바뀌었어요. 수량을 다시 확인해주세요.'; }, 60); return; }
   const items = {}, qty = units(); C.ITEMS.forEach(i => { if (cart[i.id]) items[i.name] = cart[i.id]; });
   const discounts = C.DISCOUNTS.filter(d => dcOn[d.id]).map(d => ({ id: d.id, label: d.label, rate: d.rate, ...(d.proof ? { link: proofs[d.id].link, imgs: proofs[d.id].imgs } : {}), ...(d.ask ? { who: proofs[d.id].ask } : {}) }));
-  const data = { kind: 'shop', code: code(), items, qty, discounts, pickup, ship: k.shipName, shipFee: k.ship, subtotal: k.sub, rate: k.rate, discount: k.disc, total: k.total, name, payer, phone, zip: pickup ? '' : zip, addr: pickup ? '' : addr, memo, ...(/[?&]test\b/.test(location.search) ? { test: true } : {}) };
+  const data = { kind: 'shop', code: code(), bid: BID, items, qty, discounts, pickup, ship: k.shipName, shipFee: k.ship, subtotal: k.sub, rate: k.rate, discount: k.disc, total: k.total, name, payer, phone, zip: pickup ? '' : zip, addr: pickup ? '' : addr, memo, ...(/[?&]test\b/.test(location.search) ? { test: true } : {}) };
   sending = true; $('#submit').disabled = true; $('#submit').textContent = '접수 중…';
   try {
     const c = await client();
@@ -681,8 +692,8 @@ function route(keep) {
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === view));
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (view === 'order' ? 'order' : view === 'done' ? '' : view === 'event' ? 'event' : view === 'art' || view === 'poem' ? '' : 'browse')));
   if (view === 'event') drawEvent();
-  if (view === 'art') MujuArtwork.mount('#artApp');
-  if (view === 'poem') MujuPoem.mount('#poemApp');
+  if (view === 'art') MujuArtwork.mount('#artApp', { onShare: p => recordEvent('art', p) });
+  if (view === 'poem') MujuPoem.mount('#poemApp', { onShare: p => recordEvent('poem', p) });
   if (view === 'browse') drawGrid();
   if (view === 'item') { drawItem(id); const dt = $('#det'); dt.classList.remove('inL', 'inR'); if (slideDir) { void dt.offsetWidth; dt.classList.add(slideDir > 0 ? 'inR' : 'inL'); } slideDir = 0; }
   if (!$('#lb').hidden) closeLb();

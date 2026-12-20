@@ -1,7 +1,7 @@
 window.SHOP = {
   SUPABASE: { url: "https://nmxooktyztwqqgaetvgf.supabase.co", anonKey: "sb_publishable_Dwzi0gTglewyXAYMNzG4rA_sghCmn9p" },
 
-  TITLE: "SNUD 2026 《무주소 無住所》 도록 및 굿즈",
+  TITLE: "SNUD 2026 온라인 이벤트",
   DEADLINE: "2026-12-31T23:59:59+09:00",
   BANK: { bank: "신한", number: "110-644-512662", holder: "신지호" },
 

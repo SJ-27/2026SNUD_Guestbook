@@ -68,6 +68,17 @@ h1{font-size:22px;margin:0 0 16px}
 .stk .lb{font-size:12px;font-weight:700;border:var(--line);padding:0 6px;line-height:20px;white-space:nowrap}
 .stk .lb.out{background:var(--ink);color:#fff}
 .stkbar{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.ev{border:var(--line);display:grid;grid-template-columns:120px 1fr 200px}
+.ev>div{padding:10px 12px;border-right:1px solid #141414}
+.ev>div:last-child{border-right:0}
+.ev .ty{font-weight:700;font-size:15px}
+.ev .tm{font-size:12px}
+.ev .tx{white-space:pre-wrap;line-height:1.6}
+.ev img{width:120px;border:var(--line);cursor:zoom-in;display:block}
+.evf{display:flex;gap:0;margin-bottom:12px}
+.evf .btn+.btn{border-left:0}
+.evf .btn:not(.on){background:#fff;color:var(--ink)}
+@media (max-width:760px){.ev{grid-template-columns:1fr}.ev>div{border-right:0;border-bottom:1px solid #141414}.ev>div:last-child{border-bottom:0}}
 .stkbar p{margin:0;font-size:12px;flex:1;min-width:220px}
 @media (max-width:760px){.tabs .sp{flex-basis:100%;height:0}.tabs #csv{flex:1}.o .bd{grid-template-columns:1fr}.o .bd>div{border-right:0;border-bottom:1px solid #141414}.o .bd>div:last-child{border-bottom:0}}
 </style>
@@ -86,6 +97,7 @@ h1{font-size:22px;margin:0 0 16px}
       <button class="btn on" data-tab="list">주문 목록</button>
       <button class="btn" data-tab="sum">집계</button>
       <button class="btn" data-tab="stock">재고</button>
+      <button class="btn" data-tab="event">이벤트 참여</button>
       <span class="sp"></span>
       <button class="btn w" id="csv">CSV 내려받기</button>
       <button class="btn w" id="logout" style="margin-left:8px">로그아웃</button>
@@ -106,7 +118,7 @@ h1{font-size:22px;margin:0 0 16px}
   </section>
 </main>
 <div id="zoom" hidden><img alt=""></div>
-<script src="config.js?v=1221d"></script>
+<script src="config.js?v=1221e"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -117,7 +129,7 @@ const NAMES = C.ITEMS.map(i => i.name);
 const S = C.SUPABASE || {};
 const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
 const sb = createClient(S.url, S.anonKey, { auth: { persistSession: true, storageKey: 'gb_sb_admin' } });
-let tab = 'list', orders = [], status = {}, chan = null, stock = {}, stockEdit = {};
+let tab = 'list', events = [], orders = [], status = {}, chan = null, stock = {}, stockEdit = {};
 
 $('#loginBtn').onclick = async () => {
   $('#msg').textContent = '';
@@ -152,7 +164,8 @@ async function loadOnce() {
   }
   const [od, st, sk] = res;
   if (od.error) { $('#list').innerHTML = `<div class="empty">권한이 없어요. (${esc(od.error.message)})</div>`; return; }
-  orders = (od.data || []).filter(r => r.data && r.data.kind === 'shop').map(r => ({ ...r.data, id: r.id, t: r.t }));
+  orders = (od.data || []).filter(r => r.data && r.data.kind === 'shop').map(r => ({ ...r.data, id: r.id, t: r.t, uid: r.uid }));
+  events = (od.data || []).filter(r => r.data && r.data.kind === 'event').map(r => ({ ...r.data, id: r.id, t: r.t, uid: r.uid }));
   status = (st.data && st.data.data) || {};
   if (!sk.error && sk.data) stock = sk.data.data || {};
   if (tab === 'stock' && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.si) return;
@@ -215,11 +228,29 @@ async function saveStock() {
   stock = next; stockEdit = {}; drawStock();
 }
 
+let evType = '';
+const EV_NAME = { poem: '3행시', art: '아트웍', review: '관람후기' };
+function evOrders(e) { return orders.filter(o => !o.test && ((e.bid && o.bid === e.bid) || (e.uid && o.uid === e.uid))); }
+function drawEvents() {
+  const L = events.filter(e => !evType || e.type === evType);
+  const cnt = k => events.filter(e => e.type === k).length;
+  const filt = `<div class="evf">${[['', `전체 ${events.length}`], ...Object.keys(EV_NAME).map(k => [k, `${EV_NAME[k]} ${cnt(k)}`])].map(([k, l]) => `<button class="btn${evType === k ? ' on' : ''}" data-evf="${k}">${l}</button>`).join('')}</div>`;
+  if (!L.length) { $('#list').innerHTML = filt + '<div class="empty">아직 참여 기록이 없어요.</div>'; return; }
+  $('#list').innerHTML = filt + L.map(e => {
+    const os = evOrders(e);
+    const body = e.type === 'poem' ? `<div class="tx">${(e.lines || []).map((l, i) => `<b>${'무주소'[i] || ''}</b> ${esc(l)}`).join('\n')}</div>`
+      : e.type === 'art' ? (e.img ? `<img src="${e.img}" alt="" data-z>` : '-')
+      : `<div class="tx">${esc(e.text || '')}</div>${e.name ? `<div class="tm" style="margin-top:4px">${esc(e.name)}</div>` : ''}`;
+    return `<div class="ev"><div><div class="ty">${EV_NAME[e.type] || esc(e.type)}</div><div class="tm">${esc(when(e.t))}</div></div><div>${body}</div><div><div class="k" style="font-size:12px;font-weight:700">같은 브라우저 주문</div>${os.length ? os.map(o => `<div>${esc(o.code)} · ${esc(o.name)}</div>`).join('') : '<div>미확인</div>'}</div></div>`;
+  }).join('');
+}
+
 function draw() {
   const L = filtered();
   cards(orders);
-  $('#bar').hidden = tab === 'stock';
+  $('#bar').hidden = tab === 'stock' || tab === 'event';
   if (tab === 'stock') { drawStock(); return; }
+  if (tab === 'event') { drawEvents(); return; }
   if (tab === 'sum') {
     const real = L.filter(o => !o.test);
     const rows = NAMES.map(n => { const all = real.reduce((s, o) => s + ((o.items || {})[n] || 0), 0), pd = real.filter(o => st(o).paid).reduce((s, o) => s + ((o.items || {})[n] || 0), 0); return `<tr><td>${esc(n)}</td><td>${all}</td><td>${pd}</td></tr>`; }).join('');
@@ -247,6 +278,7 @@ function draw() {
 }
 
 $('#list').addEventListener('click', e => {
+  if (tab === 'event') { const f = e.target.closest('[data-evf]'); if (f) { evType = f.dataset.evf; drawEvents(); } const z = e.target.closest('[data-z]'); if (z) { $('#zoom img').src = z.src; $('#zoom').hidden = false; } return; }
   if (tab !== 'stock') return;
   const m = e.target.closest('[data-sm]'), p = e.target.closest('[data-sp]');
   if (m || p) { const id = (m || p).dataset.sm || (m || p).dataset.sp; const tr = document.querySelector(`[data-row="${id}"] input`); const v = tr.value === '' ? 0 : +tr.value; tr.value = Math.max(0, v + (p ? 1 : -1)); editStock(id, tr.value); }
@@ -255,7 +287,7 @@ $('#list').addEventListener('click', e => {
 });
 $('#list').addEventListener('input', e => { const i = e.target.closest('[data-si]'); if (i) editStock(i.dataset.si, i.value); });
 $('#list').addEventListener('click', async e => {
-  if (tab === 'stock') return;
+  if (tab === 'stock' || tab === 'event') return;
   const z = e.target.closest('[data-z]'); if (z) { $('#zoom img').src = z.src; $('#zoom').hidden = false; return; }
   const s = e.target.closest('[data-s]'); if (s) { const [id, k] = s.dataset.s.split(':'); setStatus(id, k); return; }
   const d = e.target.closest('[data-d]');

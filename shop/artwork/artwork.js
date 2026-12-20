@@ -46,7 +46,7 @@
       undo: '뒤로가기',
       done: '저장하고 공유하기',
       format: [],  // 스토리 9:16 한 가지만 남겨서 고르는 버튼을 두지 않습니다
-      formatOne: '스토리 1080×1920',
+      formatOne: '아트웍 생성 완료!',
       guide: '스토리에 {account} 태그와 {hashtag} 해시태그를 함께 달아 주세요.',
       save: '이미지만 저장하기',
       share: '인스타 스토리에 공유',
@@ -284,6 +284,9 @@
 
     function openSheet(on) {
       st.sheet = on; msg.textContent = '';
+      if (on && typeof CONFIG.onShare === 'function') {
+        try { var th = document.createElement('canvas'); paint(th, buildData(), st, 240, 1); CONFIG.onShare({ img: th.toDataURL('image/jpeg', 0.6), count: st.mods.length }); } catch (e) {}
+      }
       if (on) {
         var can = canShareFiles();
         bShare.hidden = !can;

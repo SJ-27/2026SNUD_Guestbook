@@ -17,7 +17,7 @@
       placeholder: ['무', '주', '소'],
       restart: '처음부터',
       done: '저장하고 공유하기',
-      formatOne: '1080×1440',
+      formatOne: '3행시 완료!',
       guide: '스토리에 {account} 태그와 {hashtag} 해시태그를 함께 달아 주세요.',
       save: '이미지만 저장하기',
       share: '인스타 스토리에 공유',
@@ -233,6 +233,7 @@
     }
     function openSheet(on) {
       st.sheet = on; msg.textContent = '';
+      if (on && typeof CONFIG.onShare === 'function') { try { CONFIG.onShare({ lines: st.lines.slice() }); } catch (e) {} }
       if (on) {
         inputs.forEach(function (i) { i.blur(); });
         var can = canShareFiles();
