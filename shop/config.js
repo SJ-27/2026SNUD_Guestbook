@@ -21,17 +21,17 @@ window.SHOP = {
 
   DISCOUNTS: [
     { id: "dot", label: "점 · 무주소 3행시", rate: 10, proof: true },
-    { id: "line", label: "선 · 무주소 한붓그리기", rate: 10, ask: "참여자 이름" },
+    { id: "line", label: "선 · 무주소 아트웍 만들기", rate: 10, ask: "참여자 이름" },
     { id: "face", label: "면 · 무주소 관람후기", rate: 10, proof: true },
     { id: "exhibitor", label: "전시자 직접 구매", rate: 20, ask: "구매자 성함" }
   ],
 
   EVENT: {
-    period: "12월 21일 ~ 12월 31일",
-    intro: "SNU DESIGN WEEK 2026 온라인 행사를 기념해 12월 31일까지 11일간 열리는 페이지입니다.\n세 가지 이벤트에 참여하고 굿즈 할인과 추첨 선물을 받아가세요.",
+    period: "12월 21일 ~ 12월 31일 (총 11일)",
+    intro: "SNU DESIGN WEEK 2026 온라인 전시를 기념해 열리는 기간 한정 페이지입니다.\n세 가지 이벤트에 참여하고, 굿즈 할인과 추첨 선물을 받아가세요.",
     items: [
       { key: "점", id: "dot", title: "무주소 無住所 3행시", rate: 10, desc: "'무주소'로 나만의 3행시를 짓고, 공식 인스타그램 계정을 태그해주세요.", url: "https://www.instagram.com/snudesignweek/" },
-      { key: "선", id: "line", title: "무주소 無住所 한붓그리기", rate: 10, desc: "자유롭게 흩어진 글자들 사이를 원하는 형태로 이어 그리고 공유해주세요.", url: "https://www.instagram.com/snudesignweek/" },
+      { key: "선", id: "line", title: "무주소 無住所 아트웍 만들기", rate: 10, art: "#/art", desc: "자유롭게 흩어진 글자들 사이를 원하는 형태로 이어 그리고 공유해주세요.", url: "https://www.instagram.com/snudesignweek/" },
       { key: "면", id: "face", title: "무주소 無住所 관람후기", rate: 10, desc: "간단한 관람 후기를 SNS 또는 후기 게시판에 올려주세요.\n올려주신 후기는 전시자들에게 힘이 됩니다.", url: "https://www.instagram.com/snudesignweek/" }
     ],
     joinUrl: "https://www.instagram.com/snudesignweek/",
