@@ -223,6 +223,7 @@
       if (!hist.length) return;
       var h = JSON.parse(hist.pop());
       st.mods = h.mods; st.lines = h.lines; st.faces = h.faces; st.next = h.next; st.pick = null; st.chain = null;
+      if (!st.mods.length) st.tool = 0;
       update();
     }
     var cv = el('canvas', 'ma-canvas');
