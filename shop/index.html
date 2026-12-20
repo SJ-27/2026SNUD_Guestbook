@@ -195,6 +195,10 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .evjoin{align-self:center;min-width:260px;margin-top:-16px}
 .evi .ds{margin:0;font-size:15px;line-height:1.7;max-width:540px;white-space:pre-line}
 .evart{min-width:220px;margin-top:8px}
+.evsns{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;flex-wrap:nowrap}
+.evsns .ic{width:46px;height:46px;flex:none;display:grid;place-items:center;border:var(--line);color:var(--ink);background:#fff}
+.evsns .or{font-size:14px;font-weight:700;margin:0 2px;flex:none}
+.evsns .evboard{height:46px;padding:0 16px;font-size:15px;flex:none}
 .evi .go2{margin-top:6px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .evdc{display:flex;flex-direction:column;align-items:center;gap:20px}
 .evdc h2{font-size:24px;margin:0}
@@ -207,7 +211,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .prz .nm{font-size:22px;font-weight:700;line-height:1.4}
 .prz .w{font-size:14px;line-height:1.6}
 .prz .v{font-size:15px;font-weight:700;line-height:1.5}
-.pnote{margin:0;font-size:13px;line-height:1.7;max-width:520px}
+.pnote{margin:0;font-size:13px;line-height:1.7;max-width:520px;white-space:pre-line}
 .ev .sx{transform-origin:50% 50%}
 .evnotes{text-align:left}
 .evnotes>h3{border-bottom:0;padding-bottom:0}
@@ -261,7 +265,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .sum .tot b{font-size:26px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1220i">
+<link rel="stylesheet" href="artwork/artwork.css?v=1220j">
 </head>
 <body>
 <header>
@@ -279,7 +283,6 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
         <div class="evper"><b>이벤트 기간</b><span id="evPer"></span></div>
       </div>
       <div class="evlist" id="evGrid"></div>
-      <a class="btn evjoin" id="evJoin" target="_blank" rel="noopener">이벤트 참여하기</a>
       <div class="evdc"><h2><span class="sx">할인</span></h2><p id="evDc"></p><a class="btn" href="#/goods">도록 & 굿즈 둘러보기</a></div>
       <div class="evprz">
         <h2><span class="sx">추첨 선물</span></h2>
@@ -378,13 +381,15 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
     </div>
   </section>
   <section class="view" id="art"><div id="artApp"></div></section>
+  <section class="view" id="poem"><div id="poemApp"></div></section>
 </main>
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
 <footer><div class="wrap"><span id="fSeller"></span><span>문의 · <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1220i"></script>
-<script src="artwork/artwork.js?v=1220i"></script>
-<script src="config.js?v=1220i"></script>
+<script src="artwork/muju-renderer.js?v=1220j"></script>
+<script src="artwork/artwork.js?v=1220j"></script>
+<script src="artwork/poem.js?v=1220j"></script>
+<script src="config.js?v=1220j"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -433,14 +438,18 @@ function drawGrid() {
   }).join('');
 }
 
+const ICONS = {
+  insta: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  x: '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.9 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg>',
+  yt: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M22.5 7.2a2.9 2.9 0 0 0-2-2C18.7 4.7 12 4.7 12 4.7s-6.7 0-8.5.5a2.9 2.9 0 0 0-2 2C1 9 1 12 1 12s0 3 .5 4.8a2.9 2.9 0 0 0 2 2c1.8.5 8.5.5 8.5.5s6.7 0 8.5-.5a2.9 2.9 0 0 0 2-2C23 15 23 12 23 12s0-3-.5-4.8zM9.8 15.2V8.8l5.7 3.2-5.7 3.2z"/></svg>'
+};
 function drawEvent() {
   const E = C.EVENT;
   $('#evIntro').textContent = E.intro;
   $('#evPer').textContent = E.period;
-  $('#evGrid').innerHTML = E.items.map(it => `<div class="evi"><span class="kb">${esc(it.key)}</span><div class="tt"><span class="sx">${esc(it.title)}</span></div><p class="ds">${esc(it.desc)}</p>${it.art ? `<a class="btn w evart" href="${esc(it.art)}">아트웍 만들기</a>` : ''}</div>`).join('');
-  $('#evJoin').href = E.joinUrl || (C.CONTACT && C.CONTACT.url) || '#';
+  $('#evGrid').innerHTML = E.items.map(it => `<div class="evi"><span class="kb">${esc(it.key)}</span><div class="tt"><span class="sx">${esc(it.title)}</span></div><p class="ds">${esc(it.desc)}</p>${it.poem ? `<a class="btn w evart" href="${esc(it.poem)}">3행시 짓기</a>` : ''}${it.art ? `<a class="btn w evart" href="${esc(it.art)}">아트웍 만들기</a>` : ''}${it.links || it.board ? `<div class="evsns">${(it.links || []).map(l => `<a class="ic" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="${esc(l.label)}">${ICONS[l.icon] || ''}</a>`).join('')}${it.board ? `<span class="or">또는</span><a class="btn w evboard" href="${esc(it.board)}">후기 게시판</a>` : ''}</div>` : ''}</div>`).join('');
   $('#evDc').textContent = E.discount;
-  $('#evPrize').innerHTML = E.prizes.map(p => `<div class="p"><div class="nm">${esc(p.rank)} · ${esc(p.what)}</div>${p.worth ? `<div class="v">${esc(p.worth)}</div>` : ''}<div class="w">${esc(p.who)} ${esc(p.count)}</div></div>`).join('');
+  $('#evPrize').innerHTML = E.prizes.map(p => `<div class="p"><div class="nm">${esc(p.rank)} · ${esc(p.what)}</div><div class="w">${p.worth ? `${esc(p.worth)}/` : ''}${esc(p.who)} ${esc(p.count)}</div></div>`).join('');
   $('#evPrizeNote').textContent = E.prizeNote;
   $('#notes').innerHTML = C.NOTES.map(n => `<li>${esc(n)}</li>`).join('');
   $('#evInsta').href = C.CONTACT ? C.CONTACT.url : 'https://www.instagram.com/snudesignweek/';
@@ -668,11 +677,12 @@ function route(keep) {
   if (keep === true) { const v = location.hash.replace(/^#\/?/, '').split('/'); if (v[0] === 'goods') drawGrid(); else if (v[0] === 'item') drawItem(v[1]); else if (v[0] === 'order') { drawOrder(); showStep(v[1] === 'info' ? 2 : 1); } return; }
   const h = location.hash.replace(/^#\/?/, '');
   const [v, id] = h.split('/');
-  const view = v === 'art' ? 'art' : v === 'item' ? 'item' : v === 'order' ? 'order' : v === 'done' ? 'done' : v === 'goods' ? 'browse' : 'event';
+  const view = v === 'art' ? 'art' : v === 'poem' ? 'poem' : v === 'item' ? 'item' : v === 'order' ? 'order' : v === 'done' ? 'done' : v === 'goods' ? 'browse' : 'event';
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === view));
-  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (view === 'order' ? 'order' : view === 'done' ? '' : view === 'event' ? 'event' : view === 'art' ? '' : 'browse')));
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (view === 'order' ? 'order' : view === 'done' ? '' : view === 'event' ? 'event' : view === 'art' || view === 'poem' ? '' : 'browse')));
   if (view === 'event') drawEvent();
   if (view === 'art') MujuArtwork.mount('#artApp');
+  if (view === 'poem') MujuPoem.mount('#poemApp');
   if (view === 'browse') drawGrid();
   if (view === 'item') { drawItem(id); const dt = $('#det'); dt.classList.remove('inL', 'inR'); if (slideDir) { void dt.offsetWidth; dt.classList.add(slideDir > 0 ? 'inR' : 'inL'); } slideDir = 0; }
   if (!$('#lb').hidden) closeLb();

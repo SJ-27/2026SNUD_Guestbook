@@ -54,3 +54,10 @@
   .ma{margin-top:-22px;height:calc(100svh - 54px - 12px);min-height:520px}
   .ma-stage{margin:0 -20px}
 }
+
+.mp-lines{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+.mp-line{display:flex;align-items:stretch;border:1.5px solid var(--ma-ink);height:52px}
+.mp-head{flex:none;width:52px;display:grid;place-items:center;background:var(--ma-ink);color:#fff;font-size:22px;font-weight:700}
+.mp-in{flex:1;min-width:0;border:0;border-radius:0;padding:0 14px;font:inherit;font-size:16px;font-weight:600;background:#fff;color:var(--ma-ink);outline:none}
+.mp-in::placeholder{color:#9a9a9a;font-weight:500}
+.mp .mp-off{opacity:.35}

@@ -7,7 +7,7 @@ window.SHOP = {
 
   SHIP: { small: 2000, smallName: "준등기", big: 4000, bigName: "택배" },
 
-  PICKUP: { label: "직접수령 (74동)", note: "서울대학교 74동에서 수령합니다. 수령 일정은 문자로 안내드립니다." },
+  PICKUP: { label: "직접수령 (74동)", note: "서울대학교 74동에서 수령합니다. 수령 일정은 문자로 안내드립니다. 희망하시면 키비주얼 포스터(A2)를 무료로 가져가실 수 있습니다." },
 
   SELLER: "SNU DESIGN WEEK 2026 졸업전시준비위원회",
   CONTACT: { label: "인스타그램 @snudesignweek", url: "https://www.instagram.com/snudesignweek/" },
@@ -27,18 +27,18 @@ window.SHOP = {
     period: "12월 21일 ~ 12월 31일 (총 11일)",
     intro: "SNU DESIGN WEEK 2026 온라인 전시를 기념해 열리는 기간 한정 페이지입니다.\n세 가지 이벤트에 참여하고, 굿즈 할인과 추첨 선물을 받아가세요.",
     items: [
-      { key: "점", id: "dot", title: "무주소 無住所 3행시", rate: 10, desc: "'무주소'로 나만의 3행시를 짓고, 공식 인스타그램 계정을 태그해주세요.", url: "https://www.instagram.com/snudesignweek/" },
+      { key: "점", id: "dot", title: "무주소 無住所 3행시", rate: 10, poem: "#/poem", desc: "'무주소'로 나만의 3행시를 짓고, 공식 인스타그램 계정을 태그해주세요.", url: "https://www.instagram.com/snudesignweek/" },
       { key: "선", id: "line", title: "무주소 無住所 아트웍 만들기", rate: 10, art: "#/art", desc: "자유롭게 흩어진 글자들 사이를 원하는 형태로 이어 그리고 공유해주세요.", url: "https://www.instagram.com/snudesignweek/" },
-      { key: "면", id: "face", title: "무주소 無住所 관람후기", rate: 10, desc: "간단한 관람 후기를 SNS 또는 후기 게시판에 올려주세요.\n올려주신 후기는 전시자들에게 힘이 됩니다.", url: "https://www.instagram.com/snudesignweek/" }
+      { key: "면", id: "face", title: "무주소 無住所 관람후기", rate: 10, board: "../#board", links: [{ icon: "insta", label: "인스타그램", url: "https://www.instagram.com/snudesignweek/" }, { icon: "x", label: "X(트위터)", url: "https://x.com/intent/post?text=%23%EB%AC%B4%EC%A3%BC%EC%86%8C%20%23SNUD2026%20" }, { icon: "yt", label: "유튜브", url: "https://www.youtube.com/upload" }], desc: "간단한 관람 후기를 SNS 또는 후기 게시판에 올려주세요.\n올려주신 후기는 전시자들에게 힘이 됩니다.", url: "https://www.instagram.com/snudesignweek/" }
     ],
     joinUrl: "https://www.instagram.com/snudesignweek/",
     discount: "이벤트마다 도록과 굿즈 10% 할인\n모두 참여하면 30% 할인",
     prizes: [
       { rank: "1등", who: "3개 이벤트에 모두 참여하신 분 중", what: "도록 & 굿즈 세트", worth: "72,000원 상당", count: "1명" },
       { rank: "2등", who: "2개 이상 이벤트에 참여하신 분 중", what: "도록 1권", worth: "30,000원 상당", count: "3명" },
-      { rank: "3등", who: "1개 이상 이벤트에 참여하신 분 중", what: "원하는 5천 원 상당 기프티콘", worth: "", count: "9명" }
+      { rank: "3등", who: "1개 이상 이벤트에 참여하신 분 중", what: "무주소 한자 키링 3구", worth: "", count: "9명" }
     ],
-    prizeNote: "1등과 2등 당첨자가 이미 도록이나 굿즈를 구매하셨다면, 구매 금액 환급과 당첨 상품 추가 증정 중 하나를 고르실 수 있습니다."
+    prizeNote: "1등과 2등 당첨자가 이미 도록이나 굿즈를 구매하셨다면,\n구매 금액 환급과 당첨 상품 추가 증정 중 하나를 고르실 수 있습니다."
   },
 
   NOTES: [
@@ -46,6 +46,7 @@ window.SHOP = {
     "온라인 주문은 12월 31일까지 가능하며, 재고가 모두 소진되면 일찍 마감될 수 있습니다.",
     "확인이 필요한 사항이 생기면 남겨주신 전화번호로 문자를 드릴 수 있습니다.",
     "1월 1일~1월 10일에 주문 내역과 입금을 확인하고, 1월 20일에 일괄 배송할 예정입니다.",
+    "직접수령(74동)을 고르시면, 희망 시 키비주얼 포스터(A2)를 무료로 가져가실 수 있습니다.",
     "소량 제작한 굿즈로, 교환 및 환불이 불가능합니다."
   ],
 
