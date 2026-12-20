@@ -88,6 +88,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .info .pr{font-size:18px;font-weight:700}
 .spec{margin:0;font-size:13px;line-height:1.7;white-space:pre-line;border-top:var(--line);border-bottom:var(--line);padding:8px 0}
 .desc{margin:0;font-size:15px;line-height:1.75;white-space:pre-line}
+#done .done{margin-top:max(0px,calc(20svh - 96px))}
 .dnote{margin:0;font-size:14px;line-height:1.75;word-break:keep-all}
 .notes{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.7}
 .notes li{padding-left:1em;text-indent:-1em}
@@ -285,7 +286,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .sum .tot b{font-size:26px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1221l">
+<link rel="stylesheet" href="artwork/artwork.css?v=1221m">
 </head>
 <body>
 <header>
@@ -398,7 +399,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
       <h1><span class="sx">주문이 완료되었습니다</span></h1>
       <div class="lst" id="dList"></div>
       <p class="dnote">도록 제작이 마무리되는 1월 20일 무렵 일괄 배송 및 수령 안내 예정입니다.<br>배송 전 확인이 필요한 사항이 있을 경우, 기재해 주신 연락처로 문자 안내드리겠습니다.</p>
-      <a class="btn w full" href="#/goods">굿즈 둘러보기로 돌아가기</a>
+      <a class="btn w full" href="#/">이벤트 페이지로 돌아가기</a>
     </div>
   </section>
   <section class="view" id="art"><div id="artApp"></div></section>
@@ -408,10 +409,10 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="notesLayer" hidden><div class="in"><div class="hd"><span>참고사항</span><button type="button" id="notesClose">닫기</button></div><div class="nb"><ul class="notes" id="notesPop"></ul></div></div></div>
 <div id="postLayer" hidden><div class="in"><div class="hd"><span>주소 찾기</span><button type="button" id="postClose">닫기</button></div><div id="postWrap"></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1221l"></script>
-<script src="artwork/artwork.js?v=1221l"></script>
-<script src="artwork/poem.js?v=1221l"></script>
-<script src="config.js?v=1221l"></script>
+<script src="artwork/muju-renderer.js?v=1221m"></script>
+<script src="artwork/artwork.js?v=1221m"></script>
+<script src="artwork/poem.js?v=1221m"></script>
+<script src="config.js?v=1221m"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
