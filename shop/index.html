@@ -278,7 +278,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .sum .tot b{font-size:26px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1221i">
+<link rel="stylesheet" href="artwork/artwork.css?v=1221j">
 </head>
 <body>
 <header>
@@ -400,12 +400,11 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 </main>
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
 <div id="postLayer" hidden><div class="in"><div class="hd"><span>주소 찾기</span><button type="button" id="postClose">닫기</button></div><div id="postWrap"></div></div></div>
-<footer><div class="wrap"><span id="fSeller"></span><span>문의 | <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1221i"></script>
-<script src="artwork/artwork.js?v=1221i"></script>
-<script src="artwork/poem.js?v=1221i"></script>
-<script src="config.js?v=1221i"></script>
+<script src="artwork/muju-renderer.js?v=1221j"></script>
+<script src="artwork/artwork.js?v=1221j"></script>
+<script src="artwork/poem.js?v=1221j"></script>
+<script src="config.js?v=1221j"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -453,7 +452,6 @@ async function loadStock(force) {
   } catch (e) { return false; }
 }
 
-$('#fSeller').textContent = '판매 | ' + (C.SELLER || 'SNU DESIGN WEEK 2026 졸업전시준비위원회'); if (C.CONTACT) { $('#fContact').textContent = C.CONTACT.label; $('#fContact').href = C.CONTACT.url; } else $('#fContact').parentElement.hidden = true;
 $('#period').innerHTML = '전시 현장에서 판매하고 남은 도록과 굿즈를 온라인으로 판매합니다.<br>남은 재고 한정 · 12월 31일까지 주문 · 1월 20일 일괄 배송';
 const bmPrice = won(IT.bmset.price);
 

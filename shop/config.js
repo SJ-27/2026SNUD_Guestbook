@@ -9,7 +9,7 @@ window.SHOP = {
 
   PICKUP: { label: "직접수령 (74동)", note: "서울대학교 74동에서 수령합니다. 수령 일정은 문자와 오픈채팅을 통해 안내드립니다. 희망하시면 키비주얼 포스터(A2)를 무료로 가져가실 수 있습니다." },
 
-  SELLER: "SNU DESIGN WEEK 2026 졸업전시준비위원회",
+  SELLER: "SNU DESIGN WEEK 2026 졸업주간 준비위원회",
   CONTACT: { label: "인스타그램 @snudesignweek", url: "https://www.instagram.com/snudesignweek/" },
 
   REFUND: [],
