@@ -154,6 +154,12 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .zbtn{height:46px;padding:0 16px;font-size:14px;flex:none}
 .samechk{margin-top:-4px}
 .samechk .t{font-size:14px}
+#notesLayer{position:fixed;inset:0;z-index:60;background:rgba(20,20,20,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#notesLayer[hidden]{display:none}
+#notesLayer .in{width:min(100%,500px);max-height:86svh;background:#fff;border:var(--line);display:flex;flex-direction:column}
+#notesLayer .hd{display:flex;justify-content:space-between;align-items:center;padding:0 0 0 14px;border-bottom:var(--line);font-weight:700}
+#notesLayer .hd button{height:44px;padding:0 14px;font-weight:700}
+#notesLayer .nb{padding:14px 16px 18px;overflow:auto;font-size:14px;line-height:1.7}
 #postLayer{position:fixed;inset:0;z-index:60;background:rgba(20,20,20,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 #postLayer[hidden]{display:none}
 #postLayer .in{width:min(100%,500px);height:min(86svh,560px);background:#fff;border:var(--line);display:flex;flex-direction:column}
@@ -278,7 +284,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .sum .tot b{font-size:26px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1221j">
+<link rel="stylesheet" href="artwork/artwork.css?v=1221k">
 </head>
 <body>
 <header>
@@ -377,7 +383,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
         <h3>확인사항</h3>
         <div class="bd">
           <div class="sub3" style="border-top:0;padding-top:0"><b>개인정보 안내</b><p id="privacy"></p></div>
-          <label class="chk"><input type="checkbox" id="agreeNotes"><span class="t">구매 전 참고사항을 확인했습니다. <a href="#/notes">참고사항 보기</a></span></label>
+          <label class="chk"><input type="checkbox" id="agreeNotes"><span class="t">구매 전 참고사항을 확인했습니다. <a href="#" id="openNotes">참고사항 보기</a></span></label>
         </div>
       </div>
       <div class="msg" id="msg"></div>
@@ -399,12 +405,13 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   <section class="view" id="poem"><div id="poemApp"></div></section>
 </main>
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
+<div id="notesLayer" hidden><div class="in"><div class="hd"><span>참고사항</span><button type="button" id="notesClose">닫기</button></div><div class="nb"><ul class="notes" id="notesPop"></ul></div></div></div>
 <div id="postLayer" hidden><div class="in"><div class="hd"><span>주소 찾기</span><button type="button" id="postClose">닫기</button></div><div id="postWrap"></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1221j"></script>
-<script src="artwork/artwork.js?v=1221j"></script>
-<script src="artwork/poem.js?v=1221j"></script>
-<script src="config.js?v=1221j"></script>
+<script src="artwork/muju-renderer.js?v=1221k"></script>
+<script src="artwork/artwork.js?v=1221k"></script>
+<script src="artwork/poem.js?v=1221k"></script>
+<script src="config.js?v=1221k"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -452,7 +459,7 @@ async function loadStock(force) {
   } catch (e) { return false; }
 }
 
-$('#period').innerHTML = '전시 현장에서 판매하고 남은 도록과 굿즈를 온라인으로 판매합니다.<br>남은 재고 한정 · 12월 31일까지 주문 · 1월 20일 일괄 배송';
+$('#period').innerHTML = '전시 현장에서 판매하고 남은 도록과 굿즈를 온라인으로 판매합니다.<br>주문 ~12/31, 배송 1/20~';
 const bmPrice = won(IT.bmset.price);
 
 function drawGrid() {
@@ -473,7 +480,7 @@ function drawEvent() {
   $('#evPer').textContent = E.period;
   $('#evGrid').innerHTML = E.items.map(it => `<div class="evi"><span class="kb">${esc(it.key)}</span><div class="tt"><span class="sx">${esc(it.title)}</span></div><p class="ds">${esc(it.desc)}</p>${it.poem ? `<a class="btn w evart" href="${esc(it.poem)}">3행시 짓기</a>` : ''}${it.art ? `<a class="btn w evart" href="${esc(it.art)}">아트웍 만들기</a>` : ''}${it.links || it.board ? `<div class="evsns">${(it.links || []).map(l => `<a class="ic" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="${esc(l.label)}">${ICONS[l.icon] || ''}</a>`).join('')}${it.board ? `<span class="or">또는</span><a class="btn w evboard" href="${esc(it.board)}">후기 게시판</a>` : ''}</div>` : ''}</div>`).join('');
   $('#evDc').textContent = E.discount;
-  $('#evPrize').innerHTML = E.prizes.map(p => `<div class="p"><div class="nm">${esc(p.rank)} · ${esc(p.what)}</div><div class="w">${p.worth ? `${esc(p.worth)}/` : ''}${esc(p.who)} ${esc(p.count)}</div></div>`).join('');
+  $('#evPrize').innerHTML = E.prizes.map(p => `<div class="p"><div class="nm">${esc(p.rank)} - ${esc(p.what)}</div><div class="w">${p.worth ? `${esc(p.worth)}/` : ''}${esc(p.who)} ${esc(p.count)}</div></div>`).join('');
   $('#evPrizeNote').textContent = E.prizeNote;
   $('#notes').innerHTML = C.NOTES.map(n => `<li>${esc(n)}</li>`).join('');
   $('#evInsta').href = C.CONTACT ? C.CONTACT.url : 'https://www.instagram.com/snudesignweek/';
@@ -623,6 +630,13 @@ $('#findAddr').onclick = async () => {
     }
   }).embed($('#postWrap'));
 };
+$('#openNotes').onclick = e => { e.preventDefault(); $('#notesPop').innerHTML = C.NOTES.map(n => `<li>${esc(n)}</li>`).join(''); $('#notesLayer').hidden = false; };
+$('#notesClose').onclick = () => { $('#notesLayer').hidden = true; };
+$('#notesLayer').onclick = e => { if (e.target.id === 'notesLayer') $('#notesLayer').hidden = true; };
+const FORM_IDS = ['iPayer', 'iName', 'iPhone', 'iZip', 'iAddr', 'iAddr2', 'iMemo'];
+const saveForm = () => { const d = {}; FORM_IDS.forEach(id => d[id] = $('#' + id).value); d.same = $('#sameName').checked; try { sessionStorage.setItem('shop_form', JSON.stringify(d)); } catch (e) {} };
+(() => { let d = null; try { d = JSON.parse(sessionStorage.getItem('shop_form')); } catch (e) {} if (!d) return; FORM_IDS.forEach(id => { if (d[id]) $('#' + id).value = d[id]; }); if (d.same === false) { $('#sameName').checked = false; $('#fName').hidden = false; } })();
+$('#order').addEventListener('input', saveForm); $('#order').addEventListener('change', saveForm);
 $('#postClose').onclick = () => { $('#postLayer').hidden = true; };
 $('#postLayer').onclick = e => { if (e.target.id === 'postLayer') $('#postLayer').hidden = true; };
 function shrink(file) {
@@ -687,7 +701,7 @@ $('#submit').onclick = async () => {
     else { const L = ls.get('shop_orders_local') || []; L.push({ t: Date.now(), data }); ls.set('shop_orders_local', L); }
     ls.set('shop_last', { code: data.code, items, total: k.total, ship: k.shipName });
     cart = {}; saveCart(); dcOn = {}; pickup = false; C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [], ask: '' });
-    ['iName', 'iPayer', 'iPhone', 'iZip', 'iAddr', 'iAddr2', 'iMemo'].forEach(id => $('#' + id).value = ''); $('#sameName').checked = true; $('#fName').hidden = true; $('#agreeNotes').checked = false;
+    ['iName', 'iPayer', 'iPhone', 'iZip', 'iAddr', 'iAddr2', 'iMemo'].forEach(id => $('#' + id).value = ''); $('#sameName').checked = true; $('#fName').hidden = true; $('#agreeNotes').checked = false; try { sessionStorage.removeItem('shop_form'); } catch (e) {}
     location.hash = '#/done';
   } catch (e) {
     if (/OUT_OF_STOCK/.test(e.message || '')) { await loadStock(true); clampCart(); location.hash = '#/order'; setTimeout(() => { $('#msg1').textContent = '주문하는 사이 재고가 소진된 상품이 있어요. 수량을 다시 확인해주세요.'; }, 60); return; }
