@@ -23,7 +23,7 @@ window.SHOP = {
     { id: "dot", label: "점 · 무주소 3행시", rate: 10, proof: true },
     { id: "line", label: "선 · 무주소 한붓그리기", rate: 10, ask: "참여자 이름" },
     { id: "face", label: "면 · 무주소 관람후기", rate: 10, proof: true },
-    { id: "exhibitor", label: "전시자 직접 구매", rate: 30, ask: "구매자 성함" }
+    { id: "exhibitor", label: "전시자 직접 구매", rate: 20, ask: "구매자 성함" }
   ],
 
   EVENT: {
@@ -32,13 +32,14 @@ window.SHOP = {
     items: [
       { key: "점", id: "dot", title: "무주소 無住所 3행시", rate: 10, desc: "'무주소'로 나만의 3행시를 짓고, 공식 인스타그램 계정을 태그해주세요.", url: "https://www.instagram.com/snudesignweek/" },
       { key: "선", id: "line", title: "무주소 無住所 한붓그리기", rate: 10, desc: "자유롭게 흩어진 글자들 사이를 원하는 형태로 이어 그리고 공유해주세요.", url: "https://www.instagram.com/snudesignweek/" },
-      { key: "면", id: "face", title: "무주소 無住所 관람후기", rate: 10, desc: "간단한 관람 후기를 SNS 또는 후기 게시판에 올려주세요. 올려주신 후기는 전시자들에게 힘이 됩니다.", url: "https://www.instagram.com/snudesignweek/" }
+      { key: "면", id: "face", title: "무주소 無住所 관람후기", rate: 10, desc: "간단한 관람 후기를 SNS 또는 후기 게시판에 올려주세요.\n올려주신 후기는 전시자들에게 힘이 됩니다.", url: "https://www.instagram.com/snudesignweek/" }
     ],
+    joinUrl: "https://www.instagram.com/snudesignweek/",
     discount: "이벤트마다 도록과 굿즈 10% 할인\n모두 참여하면 30% 할인",
     prizes: [
       { rank: "1등", who: "3개 이벤트에 모두 참여한 분 중", what: "도록 & 굿즈 세트", worth: "72,000원 상당", count: "1명" },
       { rank: "2등", who: "2개 이상 이벤트에 참여한 분 중", what: "굿즈 올인원 세트", worth: "42,000원 상당", count: "2명" },
-      { rank: "3등", who: "1개 이상 이벤트에 참여한 분 중", what: "원하는 5천 원 상당 기프티콘", worth: "", count: "부문별 3명, 총 9명" }
+      { rank: "3등", who: "1개 이상 이벤트에 참여한 분 중", what: "원하는 5천 원 상당 기프티콘", worth: "", count: "3명" }
     ],
     prizeNote: "1등과 2등 당첨자가 이미 도록이나 굿즈를 구매하셨다면, 구매 금액 환급과 세트 1개 추가 증정 중 하나를 고르실 수 있습니다."
   },

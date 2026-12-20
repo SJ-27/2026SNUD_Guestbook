@@ -179,8 +179,9 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .evlist{display:flex;flex-direction:column;gap:48px}
 .evi{display:flex;flex-direction:column;align-items:center;gap:10px}
 .evi .tt{font-size:26px;font-weight:700;line-height:1.35}
-.evi .tt em{font-style:normal;margin-right:6px}
-.evi .ds{margin:0;font-size:15px;line-height:1.7;max-width:520px}
+.evi .kb{width:44px;height:44px;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:22px;font-weight:700;margin-bottom:4px}
+.evjoin{align-self:center;min-width:260px;margin-top:-16px}
+.evi .ds{margin:0;font-size:15px;line-height:1.7;max-width:540px;white-space:pre-line}
 .evi .go2{margin-top:6px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .evdc{display:flex;flex-direction:column;align-items:center;gap:20px}
 .evdc p{margin:0;font-size:30px;font-weight:700;line-height:1.4;white-space:pre-line}
@@ -262,6 +263,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
         <div class="evper"><b>이벤트 기간</b><span id="evPer"></span></div>
       </div>
       <div class="evlist" id="evGrid"></div>
+      <a class="btn evjoin" id="evJoin" target="_blank" rel="noopener">이벤트 참여하기</a>
       <div class="evdc"><p id="evDc"></p><a class="btn" href="#/goods">도록 & 굿즈 둘러보기</a></div>
       <div class="evprz">
         <h2><span class="sx">추첨 선물</span></h2>
@@ -364,7 +366,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
 <footer><div class="wrap"><span id="fSeller"></span><span>문의 · <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="config.js?v=1220d"></script>
+<script src="config.js?v=1220e"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -396,7 +398,8 @@ function drawEvent() {
   const E = C.EVENT;
   $('#evIntro').textContent = E.intro;
   $('#evPer').textContent = E.period;
-  $('#evGrid').innerHTML = E.items.map(it => `<div class="evi"><div class="tt"><em>${esc(it.key)}:</em><span class="sx">${esc(it.title)}</span></div><p class="ds">${esc(it.desc)}</p><a class="go2" href="${esc(it.url)}" target="_blank" rel="noopener">바로 하러가기 →</a></div>`).join('');
+  $('#evGrid').innerHTML = E.items.map(it => `<div class="evi"><span class="kb">${esc(it.key)}</span><div class="tt"><span class="sx">${esc(it.title)}</span></div><p class="ds">${esc(it.desc)}</p></div>`).join('');
+  $('#evJoin').href = E.joinUrl || (C.CONTACT && C.CONTACT.url) || '#';
   $('#evDc').textContent = E.discount;
   $('#evPrize').innerHTML = E.prizes.map(p => `<div class="p"><div class="nm">${esc(p.rank)} · ${esc(p.what)}${p.worth ? ` (${esc(p.worth)})` : ''}</div><div class="w">${esc(p.who)} ${esc(p.count)}</div></div>`).join('');
   $('#evPrizeNote').textContent = E.prizeNote;
