@@ -266,7 +266,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .sum .tot b{font-size:26px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1221e">
+<link rel="stylesheet" href="artwork/artwork.css?v=1221f">
 </head>
 <body>
 <header>
@@ -318,7 +318,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   <section class="view" id="order">
     <div class="ord">
       <h1><span class="sx">주문하기</span></h1>
-      <div class="steps"><span data-st="1"><b>1</b>상품 선택</span><span data-st="2"><b>2</b>입금 · 정보 입력</span></div>
+      <div class="steps"><span data-st="1"><b>1</b>상품 선택</span><span data-st="2"><b>2</b>입금 및 정보 입력</span></div>
       <div class="closed" id="closed" hidden>온라인 주문이 마감되었습니다.</div>
       <div class="stp" id="step1">
       <div class="sec">
@@ -385,12 +385,12 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   <section class="view" id="poem"><div id="poemApp"></div></section>
 </main>
 <div id="lb" hidden><button class="lbx" id="lbX" aria-label="닫기">×</button><button class="lbn" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="lbn r" id="lbN" aria-label="다음">›</button><span id="lbC"></span></div>
-<footer><div class="wrap"><span id="fSeller"></span><span>문의 · <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
+<footer><div class="wrap"><span id="fSeller"></span><span>문의 | <a id="fContact" target="_blank" rel="noopener"></a></span></div></footer>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1221e"></script>
-<script src="artwork/artwork.js?v=1221e"></script>
-<script src="artwork/poem.js?v=1221e"></script>
-<script src="config.js?v=1221e"></script>
+<script src="artwork/muju-renderer.js?v=1221f"></script>
+<script src="artwork/artwork.js?v=1221f"></script>
+<script src="artwork/poem.js?v=1221f"></script>
+<script src="config.js?v=1221f"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -438,7 +438,7 @@ async function loadStock(force) {
   } catch (e) { return false; }
 }
 
-$('#fSeller').textContent = '판매 · ' + (C.SELLER || 'SNU DESIGN WEEK 2026 졸업전시준비위원회'); if (C.CONTACT) { $('#fContact').textContent = C.CONTACT.label; $('#fContact').href = C.CONTACT.url; } else $('#fContact').parentElement.hidden = true;
+$('#fSeller').textContent = '판매 | ' + (C.SELLER || 'SNU DESIGN WEEK 2026 졸업전시준비위원회'); if (C.CONTACT) { $('#fContact').textContent = C.CONTACT.label; $('#fContact').href = C.CONTACT.url; } else $('#fContact').parentElement.hidden = true;
 $('#period').innerHTML = '전시 현장에서 판매하고 남은 도록과 굿즈를 온라인으로 판매합니다.<br>남은 재고 한정 · 12월 31일까지 주문 · 1월 20일 일괄 배송';
 const bmPrice = won(IT.bmset.price);
 
@@ -494,7 +494,7 @@ const stepper = id => left(id) <= 0 ? '<span class="soldout">재고 소진</span
 function drawOrder() {
   const b = IT.book;
   $('#bookBox').classList.toggle('out', left('book') <= 0);
-  $('#bookBox').innerHTML = `<div class="im"><img src="${esc(b.images[0])}" alt="" data-z data-zs="${b.images.join('|')}" data-zi="0"></div><div class="r"><div class="nm"><span class="sx">${esc(b.name)}</span></div><div class="sm">판형 188×257mm · 300p 내외 · 하드커버</div>${left('book') > 0 && stkTag('book') ? `<div>${stkTag('book')}</div>` : ''}<div class="rw"><span class="pr">${won(b.price)}</span>${stepper('book')}</div></div>`;
+  $('#bookBox').innerHTML = `<div class="im"><img src="${esc(b.images[0])}" alt="" data-z data-zs="${b.images.join('|')}" data-zi="0"></div><div class="r"><div class="nm"><span class="sx">${esc(b.name)}</span></div><div class="sm">188×257mm, 300p 내외, 하드커버</div>${left('book') > 0 && stkTag('book') ? `<div>${stkTag('book')}</div>` : ''}<div class="rw"><span class="pr">${won(b.price)}</span>${stepper('book')}</div></div>`;
   const list = C.ITEMS.filter(i => i.id !== 'book');
   $('#rows').innerHTML = list.map(i => {
     const img = i.thumb || i.images[0];
