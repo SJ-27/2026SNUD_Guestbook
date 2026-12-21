@@ -295,8 +295,18 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .prz .nm{font-size:19px}
   .sum .tot b{font-size:26px}
 }
+.evhero h1{font-size:32px;line-height:1.4}
+.evi .tt,.evdc h2,.evprz h2{font-size:24px;line-height:1.5}
+.prz .nm,.evnotes>h3{font-size:19px;line-height:1.5}
+.kb{font-size:19px}
+#evIntro,.evper,.evex,.evi .ds,.evdc p,.btn.evart,.btn.evboard{font-size:15px;line-height:1.5}
+.prz .w,.pnote,.evnotes .notes li,.evsns .or{font-size:13px;line-height:1.5}
+@media (max-width:720px){
+  .evhero h1{font-size:24px}
+  .evi .tt,.evdc h2,.evprz h2{font-size:22px}
+}
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1221y">
+<link rel="stylesheet" href="artwork/artwork.css?v=1221z">
 </head>
 <body>
 <header>
@@ -309,7 +319,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   <section class="view" id="event">
     <div class="ev">
       <div class="evhero">
-        <h1><span class="sx">무주소 無住所 온라인 전시 기념 이벤트</span></h1>
+        <h1><span class="sx">무주소 無住所</span><br><span class="sx">온라인 전시 기념 이벤트</span></h1>
         <p id="evIntro"></p>
         <div class="evper"><b>이벤트 기간</b><span id="evPer"></span></div>
         <a class="evex" id="evEx" target="_blank" rel="noopener"></a>
@@ -417,10 +427,10 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="notesLayer" hidden><div class="in"><div class="hd"><span>참고사항</span><button type="button" id="notesClose">닫기</button></div><div class="nb"><ul class="notes" id="notesPop"></ul></div></div></div>
 <div id="postLayer" hidden><div class="in"><div class="hd"><span>주소 찾기</span><button type="button" id="postClose">닫기</button></div><div id="postWrap"></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1221y"></script>
-<script src="artwork/artwork.js?v=1221y"></script>
-<script src="artwork/poem.js?v=1221y"></script>
-<script src="config.js?v=1221y"></script>
+<script src="artwork/muju-renderer.js?v=1221z"></script>
+<script src="artwork/artwork.js?v=1221z"></script>
+<script src="artwork/poem.js?v=1221z"></script>
+<script src="config.js?v=1221z"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
