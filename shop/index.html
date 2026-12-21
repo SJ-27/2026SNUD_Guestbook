@@ -214,27 +214,31 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .evlist{display:flex;flex-direction:column;gap:48px}
 .evi{display:flex;flex-direction:column;align-items:center;gap:10px}
 .evi .tt{font-size:26px;font-weight:700;line-height:1.35}
-.evi .kb{width:30px;height:30px;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:15px;font-weight:700;margin-bottom:4px}
+.kb{position:relative;width:30px;height:30px;display:grid;place-items:center;background:#fff;color:var(--ink);border:var(--line);font-size:15px;font-weight:700;line-height:1}
+.kb::before,.kb::after{content:'';position:absolute;height:1.5px;width:7px;background:var(--ink)}
+.kb::before{left:-8.5px;top:4px;box-shadow:0 9px 0 var(--ink)}
+.kb::after{right:-8.5px;top:13.5px}
+.evi .kb{margin-bottom:4px}
 .evjoin{align-self:center;min-width:260px;margin-top:-16px}
 .evi .ds{margin:0;font-size:15px;line-height:1.7;max-width:540px;white-space:pre-line}
-.evart{min-width:220px;margin-top:8px}
+.btn.evart{min-width:0;height:40px;padding:0 18px;margin-top:8px;font-size:15px;background:var(--ink);color:#fff;border-color:var(--ink)}
 .evsns{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;flex-wrap:nowrap}
-.evsns .ic{width:46px;height:46px;flex:none;display:grid;place-items:center;border:var(--line);color:var(--ink);background:#fff}
+.evsns .ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border:var(--line);color:var(--ink);background:#fff}
 .evsns .or{font-size:14px;font-weight:700;margin:0 2px;flex:none}
-.evsns .evboard{height:46px;padding:0 16px;font-size:15px;flex:none}
+.btn.evboard{height:40px;padding:0 16px;font-size:15px;flex:none;background:var(--ink);color:#fff;border-color:var(--ink)}
 .evi .go2{margin-top:6px;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .evdc{display:flex;flex-direction:column;align-items:center;gap:20px}
 .evdc h2{font-size:24px;margin:0}
 .evdc p{margin:-8px 0 0;font-size:16px;line-height:1.7;white-space:pre-line}
 .evdc .btn{min-width:260px}
-.evprz{display:flex;flex-direction:column;align-items:center;gap:28px;border:var(--line);background:#fff;padding:36px 24px}
+.evprz{display:flex;flex-direction:column;align-items:center;gap:28px;border:var(--line);background:#fff;padding:36px 24px;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;box-sizing:border-box}
 .evprz h2{font-size:24px}
 .prz{display:flex;flex-direction:column;gap:30px}
 .prz .p{display:flex;flex-direction:column;align-items:center;gap:6px}
 .prz .nm{font-size:22px;font-weight:700;line-height:1.4}
 .prz .w{font-size:14px;line-height:1.6}
 .prz .v{font-size:15px;font-weight:700;line-height:1.5}
-.pnote{margin:0;font-size:13px;line-height:1.7;max-width:520px;white-space:pre-line}
+.pnote{margin:0;font-size:13px;line-height:1.7;white-space:pre-line}
 .ev .sx{transform-origin:50% 50%}
 .evnotes{text-align:left}
 .evnotes>h3{border-bottom:0;padding-bottom:0}
@@ -289,7 +293,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .sum .tot b{font-size:26px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1221r">
+<link rel="stylesheet" href="artwork/artwork.css?v=1221t">
 </head>
 <body>
 <header>
@@ -347,7 +351,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
       <div class="stp" id="step1">
       <div class="sec">
         <h3>도록</h3>
-        <div class="bookask">도록은 따로 문의를 받고 있습니다.<a class="btn w" id="bookAsk" target="_blank" rel="noopener">문의하기</a></div>
+        <div class="rows"><div class="row"><div class="im"><img id="bookAskImg" alt=""></div><div class="nm"><b>도록</b><small class="pr">30,000원 (예약 마감)</small></div></div></div>
         <div class="book" id="bookBox" hidden></div>
       </div>
       <div class="sec">
@@ -414,10 +418,10 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="notesLayer" hidden><div class="in"><div class="hd"><span>참고사항</span><button type="button" id="notesClose">닫기</button></div><div class="nb"><ul class="notes" id="notesPop"></ul></div></div></div>
 <div id="postLayer" hidden><div class="in"><div class="hd"><span>주소 찾기</span><button type="button" id="postClose">닫기</button></div><div id="postWrap"></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1221r"></script>
-<script src="artwork/artwork.js?v=1221r"></script>
-<script src="artwork/poem.js?v=1221r"></script>
-<script src="config.js?v=1221r"></script>
+<script src="artwork/muju-renderer.js?v=1221t"></script>
+<script src="artwork/artwork.js?v=1221t"></script>
+<script src="artwork/poem.js?v=1221t"></script>
+<script src="config.js?v=1221t"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -433,7 +437,7 @@ let dcOn = {}, pickup = false, proofs = {};
 C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [], ask: '' });
 const saveCart = () => ls.set('shop_cart', cart);
 if (cart.book) { delete cart.book; saveCart(); }
-$('#bookAsk').href = C.CONTACT.url;
+$('#bookAskImg').src = (C.ITEMS.find(i => i.id === 'book') || { images: [''] }).images[0];
 const BID = (() => { let v = ls.get('snud_bid'); if (!v) { v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); ls.set('snud_bid', v); } return v; })();
 async function recordEvent(type, payload) {
   const key = type + ':' + JSON.stringify(payload).length + ':' + JSON.stringify(payload).slice(0, 200);
