@@ -210,19 +210,17 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .evper b{margin-right:8px}
 .bookask{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px}
 .bookask .btn{height:44px;padding:0 18px;font-size:15px}
-.evex{display:inline-block;margin-top:10px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.evex{display:inline-block;margin-top:36px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:5px}
 .evlist{display:flex;flex-direction:column;gap:48px}
 .evi{display:flex;flex-direction:column;align-items:center;gap:10px}
 .evi .tt{font-size:26px;font-weight:700;line-height:1.35}
-.kb{position:relative;width:30px;height:30px;display:grid;place-items:center;background:#fff;color:var(--ink);border:var(--line);font-size:15px;font-weight:700;line-height:1}
-.kb::before,.kb::after{content:'';position:absolute;height:1.5px;width:7px;background:var(--ink)}
-.kb::before{left:-8.5px;top:4px;box-shadow:0 9px 0 var(--ink)}
-.kb::after{right:-8.5px;top:13.5px}
+.kb{width:56px;height:56px;box-sizing:border-box;display:grid;place-items:center;background:#fff;color:var(--ink);border:2px solid var(--ink);font-size:32px;font-weight:800;line-height:1;padding-top:2px}
 .evi .kb{margin-bottom:4px}
 .evjoin{align-self:center;min-width:260px;margin-top:-16px}
 .evi .ds{margin:0;font-size:15px;line-height:1.7;max-width:540px;white-space:pre-line}
 .btn.evart{min-width:0;height:40px;padding:0 18px;margin-top:8px;font-size:15px;background:var(--ink);color:#fff;border-color:var(--ink)}
 .evsns{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;flex-wrap:nowrap}
+.evsns .ic+.ic{margin-left:-4px}
 .evsns .ic{width:40px;height:40px;flex:none;display:grid;place-items:center;border:var(--line);color:var(--ink);background:#fff}
 .evsns .or{font-size:14px;font-weight:700;margin:0 2px;flex:none}
 .btn.evboard{height:40px;padding:0 16px;font-size:15px;flex:none;background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -230,9 +228,9 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .evdc{display:flex;flex-direction:column;align-items:center;gap:20px}
 .evdc h2{font-size:24px;margin:0}
 .evdc p{margin:-8px 0 0;font-size:16px;line-height:1.7;white-space:pre-line}
-.evdc .btn{min-width:260px}
+.evdc .btn.evart{margin-top:0}
 .evprz{display:flex;flex-direction:column;align-items:center;gap:28px;border:var(--line);background:#fff;padding:36px 24px;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;box-sizing:border-box}
-.evprz h2{font-size:24px}
+.evprz h2{font-size:24px;margin-top:-14px}
 .prz{display:flex;flex-direction:column;gap:30px}
 .prz .p{display:flex;flex-direction:column;align-items:center;gap:6px}
 .prz .nm{font-size:22px;font-weight:700;line-height:1.4}
@@ -293,7 +291,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .sum .tot b{font-size:26px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1221t">
+<link rel="stylesheet" href="artwork/artwork.css?v=1221u">
 </head>
 <body>
 <header>
@@ -312,7 +310,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
         <a class="evex" id="evEx" target="_blank" rel="noopener"></a>
       </div>
       <div class="evlist" id="evGrid"></div>
-      <div class="evdc"><h2><span class="sx">할인</span></h2><p id="evDc"></p><a class="btn" href="#/goods">도록 & 굿즈 둘러보기</a></div>
+      <div class="evdc"><h2><span class="sx">할인</span></h2><p id="evDc"></p><a class="btn evart" href="#/goods">굿즈 둘러보기</a></div>
       <div class="evprz">
         <h2><span class="sx">추첨 선물</span></h2>
         <div class="prz" id="evPrize"></div>
@@ -350,12 +348,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
       <div class="closed" id="closed" hidden>온라인 주문이 마감되었습니다.</div>
       <div class="stp" id="step1">
       <div class="sec">
-        <h3>도록</h3>
-        <div class="rows"><div class="row"><div class="im"><img id="bookAskImg" alt=""></div><div class="nm"><b>도록</b><small class="pr">30,000원 (예약 마감)</small></div></div></div>
         <div class="book" id="bookBox" hidden></div>
-      </div>
-      <div class="sec">
-        <h3>굿즈</h3>
         <div class="rows" id="rows"></div>
       </div>
       <div class="sec">
@@ -418,10 +411,10 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="notesLayer" hidden><div class="in"><div class="hd"><span>참고사항</span><button type="button" id="notesClose">닫기</button></div><div class="nb"><ul class="notes" id="notesPop"></ul></div></div></div>
 <div id="postLayer" hidden><div class="in"><div class="hd"><span>주소 찾기</span><button type="button" id="postClose">닫기</button></div><div id="postWrap"></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1221t"></script>
-<script src="artwork/artwork.js?v=1221t"></script>
-<script src="artwork/poem.js?v=1221t"></script>
-<script src="config.js?v=1221t"></script>
+<script src="artwork/muju-renderer.js?v=1221u"></script>
+<script src="artwork/artwork.js?v=1221u"></script>
+<script src="artwork/poem.js?v=1221u"></script>
+<script src="config.js?v=1221u"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -437,7 +430,6 @@ let dcOn = {}, pickup = false, proofs = {};
 C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [], ask: '' });
 const saveCart = () => ls.set('shop_cart', cart);
 if (cart.book) { delete cart.book; saveCart(); }
-$('#bookAskImg').src = (C.ITEMS.find(i => i.id === 'book') || { images: [''] }).images[0];
 const BID = (() => { let v = ls.get('snud_bid'); if (!v) { v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); ls.set('snud_bid', v); } return v; })();
 async function recordEvent(type, payload) {
   const key = type + ':' + JSON.stringify(payload).length + ':' + JSON.stringify(payload).slice(0, 200);
@@ -489,6 +481,7 @@ const ICONS = {
 function drawEvent() {
   const E = C.EVENT;
   $('#evIntro').textContent = E.intro;
+  requestAnimationFrame(() => { const rg = document.createRange(); rg.selectNodeContents($('#evIntro')); const r0 = rg.getClientRects()[0]; if (r0) $('#evPrize').closest('.evprz').style.width = Math.ceil(r0.width + 48 + 4) + 'px'; });
   $('#evPer').textContent = E.period;
   if (E.exhibit) { $('#evEx').textContent = E.exhibit.label; $('#evEx').href = E.exhibit.url; } else $('#evEx').hidden = true;
   $('#evGrid').innerHTML = E.items.map(it => `<div class="evi"><span class="kb">${esc(it.key)}</span><div class="tt"><span class="sx">${esc(it.title)}</span></div><p class="ds">${esc(it.desc)}</p>${it.poem ? `<a class="btn w evart" href="${esc(it.poem)}">3행시 짓기</a>` : ''}${it.art ? `<a class="btn w evart" href="${esc(it.art)}">아트웍 만들기</a>` : ''}${it.links || it.board ? `<div class="evsns">${(it.links || []).map(l => `<a class="ic" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="${esc(l.label)}">${ICONS[l.icon] || ''}</a>`).join('')}${it.board ? `<span class="or">또는</span><a class="btn w evboard" href="${esc(it.board)}">후기 게시판</a>` : ''}</div>` : ''}</div>`).join('');
