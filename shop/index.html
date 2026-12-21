@@ -306,7 +306,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .evi .tt,.evdc h2,.evprz h2{font-size:22px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1222b">
+<link rel="stylesheet" href="artwork/artwork.css?v=1222c">
 </head>
 <body>
 <header>
@@ -427,10 +427,10 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="notesLayer" hidden><div class="in"><div class="hd"><span>참고사항</span><button type="button" id="notesClose">닫기</button></div><div class="nb"><ul class="notes" id="notesPop"></ul></div></div></div>
 <div id="postLayer" hidden><div class="in"><div class="hd"><span>주소 찾기</span><button type="button" id="postClose">닫기</button></div><div id="postWrap"></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1222b"></script>
-<script src="artwork/artwork.js?v=1222b"></script>
-<script src="artwork/poem.js?v=1222b"></script>
-<script src="config.js?v=1222b"></script>
+<script src="artwork/muju-renderer.js?v=1222c"></script>
+<script src="artwork/artwork.js?v=1222c"></script>
+<script src="artwork/poem.js?v=1222c"></script>
+<script src="config.js?v=1222c"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -487,7 +487,7 @@ const priceHtml = id => { const it = IT[id], f = setFull(id); return f > it.pric
 function drawGrid() {
   $('#grid').innerHTML = C.BROWSE.map(id => {
     const it = IT[id];
-    const pr = id === 'bmset' ? bmPrice : priceHtml(id);
+    const pr = id === 'book' ? '' : id === 'bmset' ? bmPrice : priceHtml(id);
     return `<a class="card${it.featured ? ' feat' : ''}${left(id) <= 0 ? ' out' : ''}" href="#/item/${id}"><div class="ph"><img src="${esc(it.images[0])}" alt="" loading="lazy"></div><div class="tx"><span class="nm"><span class="sx">${esc(it.name)}</span></span>${stkTag(id)}<span class="pr">${pr}</span></div></a>`;
   }).join('');
 }
