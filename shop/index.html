@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>무주소 無住所 온라인 이벤트</title>
+<title>무주소 無住所 온라인 전시 기념 이벤트</title>
 <link rel="icon" type="image/png" href="../img/favicon.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -213,6 +213,7 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .evper b{margin-right:8px}
 .bookask{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px}
 .bookask .btn{height:44px;padding:0 18px;font-size:15px}
+.evrule{width:48px;border:0;border-top:1.5px solid var(--ink);margin:52px auto -38px}
 .evex{display:inline-block;margin-top:36px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:5px}
 .evlist{display:flex;flex-direction:column;gap:48px}
 .evi{display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -286,7 +287,8 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .step b{min-width:28px;line-height:36px}
   .two{grid-template-columns:1fr}
   .ev{gap:52px}
-  .evhero h1{font-size:21px}
+  .evrule{margin-bottom:-26px}
+  .evhero h1{font-size:19px}
   .evhero{padding-top:34px}
   .evi .tt{font-size:21px}
   .evdc p{font-size:15px}
@@ -294,12 +296,12 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .sum .tot b{font-size:26px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1221x">
+<link rel="stylesheet" href="artwork/artwork.css?v=1221y">
 </head>
 <body>
 <header>
   <div class="wrap">
-    <a class="logo" href="#/"><img src="../img/symbol.svg" alt=""><span class="sx">무주소 無住所 온라인 이벤트</span></a>
+    <a class="logo" href="#/"><img src="../img/symbol.svg" alt=""><span class="sx">무주소 無住所 온라인 전시 기념 이벤트</span></a>
     <nav class="nav"><a href="#/" data-nav="event">이벤트</a><a href="#/goods" data-nav="browse">굿즈 둘러보기</a><a href="#/order" data-nav="order">주문하기</a></nav>
   </div>
 </header>
@@ -307,10 +309,11 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   <section class="view" id="event">
     <div class="ev">
       <div class="evhero">
-        <h1><span class="sx">무주소 無住所 온라인 이벤트</span></h1>
+        <h1><span class="sx">무주소 無住所 온라인 전시 기념 이벤트</span></h1>
         <p id="evIntro"></p>
         <div class="evper"><b>이벤트 기간</b><span id="evPer"></span></div>
         <a class="evex" id="evEx" target="_blank" rel="noopener"></a>
+        <hr class="evrule">
       </div>
       <div class="evlist" id="evGrid"></div>
       <div class="evdc"><h2><span class="sx">할인</span></h2><p id="evDc"></p><a class="btn evart" href="#/goods">굿즈 둘러보기</a></div>
@@ -414,10 +417,10 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="notesLayer" hidden><div class="in"><div class="hd"><span>참고사항</span><button type="button" id="notesClose">닫기</button></div><div class="nb"><ul class="notes" id="notesPop"></ul></div></div></div>
 <div id="postLayer" hidden><div class="in"><div class="hd"><span>주소 찾기</span><button type="button" id="postClose">닫기</button></div><div id="postWrap"></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1221x"></script>
-<script src="artwork/artwork.js?v=1221x"></script>
-<script src="artwork/poem.js?v=1221x"></script>
-<script src="config.js?v=1221x"></script>
+<script src="artwork/muju-renderer.js?v=1221y"></script>
+<script src="artwork/artwork.js?v=1221y"></script>
+<script src="artwork/poem.js?v=1221y"></script>
+<script src="config.js?v=1221y"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
