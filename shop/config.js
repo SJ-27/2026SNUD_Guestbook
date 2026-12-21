@@ -33,7 +33,7 @@ window.SHOP = {
       { key: "면", id: "face", title: "무주소 無住所 관람후기", rate: 10, board: "../#board", links: [{ icon: "insta", label: "인스타그램", url: "https://www.instagram.com/snudesignweek/" }, { icon: "yt", label: "유튜브", url: "https://www.youtube.com/@SNUD2026" }], desc: "간단한 관람 후기를 SNS 또는 후기 게시판에 올려주세요.\n올려주신 후기는 전시자들에게 힘이 됩니다.", url: "https://www.instagram.com/snudesignweek/" }
     ],
     joinUrl: "https://www.instagram.com/snudesignweek/",
-    discount: "점 5%, 선 5%, 면 10% 굿즈 할인\n모두 참여하면 20% 할인",
+    discount: "점 5%, 선 5%, 면 10% 굿즈 할인\n모두 참여하시면 20% 할인",
     prizes: [
       { rank: "1등", who: "3개 이벤트에 모두 참여하신 분 중", what: "도록 & 굿즈 세트", worth: "", count: "1명" },
       { rank: "2등", who: "2개 이상 이벤트에 참여하신 분 중", what: "도록 1권", worth: "", count: "3명" },
@@ -51,9 +51,9 @@ window.SHOP = {
   ],
 
   ITEMS: [
-    { id: "book", name: "도록", price: 30000, big: true, featured: true, images: ["../img/goods/book2.jpg", "../img/goods/book1.jpg", "../img/goods/book3.jpg"],
+    { id: "book", name: "도록(현장 예약 마감)", price: 30000, big: true, images: ["../img/goods/book2.jpg", "../img/goods/book1.jpg", "../img/goods/book3.jpg"],
       spec: "판형 188×257mm | 사철제본 | 페이지 도합 300p 내외\n표지: 회백색 하드+실크스크린 1도(백색), 유광 먹박+슬리브",
-      desc: "이번 SNU DESIGN WEEK 2026 도록은 올해 전시 아이덴티티 '무주소 無住所'를 적극 활용하여 제작되었습니다. 도록에는 36인의 졸업 전시자들이 정성스레 만들어낸 작품들을 수록할 예정입니다.\n시각디자인 전공 졸업전시 수업 '브랜드 디자인 프로젝트', '그래픽 디자인 프로젝트', '미디어 디자인 프로젝트', 'UI/UX 디자인 프로젝트' 4가지 분야 및 산업디자인 전공 졸업전시 수업 '공간 디자인 프로젝트', '리빙 디자인 프로젝트', '제품 인터랙션 디자인 프로젝트', '모빌리티 디자인 프로젝트' 4가지 분야, 총 8가지 분야의 작업 소개를 담고 있습니다.\n\n*현장 예약은 마감되었습니다. 관련 문의는 인스타그램 DM으로 연락 바랍니다." },
+      desc: "이번 SNU DESIGN WEEK 2026 도록은 올해 전시 아이덴티티 '무주소 無住所'를 적극 활용하여 제작되었습니다. 도록에는 36인의 졸업 전시자들이 정성스레 만들어낸 작품들을 수록할 예정입니다.\n시각디자인 전공 졸업전시 수업 '브랜드 디자인 프로젝트', '그래픽 디자인 프로젝트', '미디어 디자인 프로젝트', 'UI/UX 디자인 프로젝트' 4가지 분야 및 산업디자인 전공 졸업전시 수업 '공간 디자인 프로젝트', '리빙 디자인 프로젝트', '제품 인터랙션 디자인 프로젝트', '모빌리티 디자인 프로젝트' 4가지 분야, 총 8가지 분야의 작업 소개를 담고 있습니다.\n\n*현장 예약이 마감되었습니다. 관련 문의는 인스타그램 DM으로 연락 바랍니다." },
     { id: "sticker", name: "스티커", price: 3000, images: ["../img/goods/sticker1.jpg", "../img/goods/sticker2.jpg"],
       spec: "리무버블 고투명 PET지 | 80×145mm | 투명 폴리백 포장",
       desc: "SNUD 2026 《무주소 無住所》의 그래픽 아이덴티티를 담은 투명 스티커입니다.\n고투명 PET 소재를 사용해 스티커를 붙이는 배경이 그대로 비치도록 제작했습니다. 정해진 하나의 배경을 갖지 않고, 어디에 붙이느냐에 따라 뒤의 환경과 함께 서로 다른 모습으로 보이는 《무주소 無住所》의 개념을 담고 있습니다.\n리무버블 점착 방식으로 쉽게 붙였다 떼어낼 수 있습니다." },
@@ -67,10 +67,10 @@ window.SHOP = {
       spec: "10수 트윌 원단 | 490×350×100mm(가로×세로×바닥폭), 끈높이 270mm | 양면 디지털 인쇄 | OPP 포장",
       desc: "SNUD 2026 《무주소 無住所》의 그래픽 아이덴티티와 시그니처를 담은 에코백입니다.\n앞면에는 한 점에서 뻗어 나가는 선으로 구성된 전시 그래픽을, 뒷면에는 무주소 시그니처와 전시 영문 정보를 배치했습니다.\n가로 49cm의 넉넉한 크기로 서류나 16인치 노트북까지 수납할 수 있습니다. 10cm의 바닥폭과 안주머니를 갖추어 부피가 있는 짐도 여유롭게 담을 수 있습니다.",
       notes: ["원단 특성상 미세한 오염이나 올 풀림이 있을 수 있습니다.", "수작업 제작 과정 특성상 0.5~1cm 내외의 사이즈 오차가 발생할 수 있습니다.", "모니터 환경에 따라 실제 색상과 차이가 있을 수 있습니다."] },
-    { id: "set", name: "올인원 세트", price: 36000, big: true, bundle: ["sticker", "bmset", "keycap", "bag"], images: ["../img/goods/set1.jpg"],
+    { id: "set", name: "올인원 세트", price: 39000, big: true, bundle: ["sticker", "bmset", "keycap", "bag"], images: ["../img/goods/set1.jpg"],
       spec: "",
-      desc: "" }
+      desc: "SNUD 2026 《무주소 無住所》의 모든 굿즈를 저렴한 가격에 만나보세요." }
   ],
 
-  BROWSE: ["book", "sticker", "bmset", "keycap", "bag"]
+  BROWSE: ["book", "sticker", "bmset", "keycap", "bag", "set"]
 };
