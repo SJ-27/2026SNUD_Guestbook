@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SNUD 2026 온라인 이벤트</title>
+<title>무주소 無住所 온라인 이벤트</title>
 <link rel="icon" type="image/png" href="../img/favicon.png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
@@ -208,10 +208,13 @@ h1,h2,h3{margin:0;font-weight:700;letter-spacing:0}
 .evhero p{margin:14px 0 0;font-size:15px;line-height:1.75;white-space:pre-line}
 .evper{margin-top:16px;font-size:15px}
 .evper b{margin-right:8px}
+.bookask{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px}
+.bookask .btn{height:44px;padding:0 18px;font-size:15px}
+.evex{display:inline-block;margin-top:10px;font-size:15px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:5px}
 .evlist{display:flex;flex-direction:column;gap:48px}
 .evi{display:flex;flex-direction:column;align-items:center;gap:10px}
 .evi .tt{font-size:26px;font-weight:700;line-height:1.35}
-.evi .kb{width:44px;height:44px;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:22px;font-weight:700;margin-bottom:4px}
+.evi .kb{width:30px;height:30px;display:grid;place-items:center;background:var(--ink);color:#fff;font-size:15px;font-weight:700;margin-bottom:4px}
 .evjoin{align-self:center;min-width:260px;margin-top:-16px}
 .evi .ds{margin:0;font-size:15px;line-height:1.7;max-width:540px;white-space:pre-line}
 .evart{min-width:220px;margin-top:8px}
@@ -286,12 +289,12 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .sum .tot b{font-size:26px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1221q">
+<link rel="stylesheet" href="artwork/artwork.css?v=1221r">
 </head>
 <body>
 <header>
   <div class="wrap">
-    <a class="logo" href="#/"><img src="../img/symbol.svg" alt=""><span class="sx">SNUD 2026 무주소 無住所 도록 및 굿즈</span></a>
+    <a class="logo" href="#/"><img src="../img/symbol.svg" alt=""><span class="sx">무주소 無住所 온라인 이벤트</span></a>
     <nav class="nav"><a href="#/" data-nav="event">이벤트</a><a href="#/goods" data-nav="browse">굿즈 둘러보기</a><a href="#/order" data-nav="order">주문하기</a></nav>
   </div>
 </header>
@@ -302,6 +305,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
         <h1><span class="sx">무주소 無住所 온라인 이벤트</span></h1>
         <p id="evIntro"></p>
         <div class="evper"><b>이벤트 기간</b><span id="evPer"></span></div>
+        <a class="evex" id="evEx" target="_blank" rel="noopener"></a>
       </div>
       <div class="evlist" id="evGrid"></div>
       <div class="evdc"><h2><span class="sx">할인</span></h2><p id="evDc"></p><a class="btn" href="#/goods">도록 & 굿즈 둘러보기</a></div>
@@ -343,7 +347,8 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
       <div class="stp" id="step1">
       <div class="sec">
         <h3>도록</h3>
-        <div class="book" id="bookBox"></div>
+        <div class="bookask">도록은 따로 문의를 받고 있습니다.<a class="btn w" id="bookAsk" target="_blank" rel="noopener">문의하기</a></div>
+        <div class="book" id="bookBox" hidden></div>
       </div>
       <div class="sec">
         <h3>굿즈</h3>
@@ -409,10 +414,10 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="notesLayer" hidden><div class="in"><div class="hd"><span>참고사항</span><button type="button" id="notesClose">닫기</button></div><div class="nb"><ul class="notes" id="notesPop"></ul></div></div></div>
 <div id="postLayer" hidden><div class="in"><div class="hd"><span>주소 찾기</span><button type="button" id="postClose">닫기</button></div><div id="postWrap"></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1221q"></script>
-<script src="artwork/artwork.js?v=1221q"></script>
-<script src="artwork/poem.js?v=1221q"></script>
-<script src="config.js?v=1221q"></script>
+<script src="artwork/muju-renderer.js?v=1221r"></script>
+<script src="artwork/artwork.js?v=1221r"></script>
+<script src="artwork/poem.js?v=1221r"></script>
+<script src="config.js?v=1221r"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -427,6 +432,8 @@ let cart = ls.get('shop_cart') || {};
 let dcOn = {}, pickup = false, proofs = {};
 C.DISCOUNTS.forEach(d => proofs[d.id] = { link: '', imgs: [], ask: '' });
 const saveCart = () => ls.set('shop_cart', cart);
+if (cart.book) { delete cart.book; saveCart(); }
+$('#bookAsk').href = C.CONTACT.url;
 const BID = (() => { let v = ls.get('snud_bid'); if (!v) { v = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); ls.set('snud_bid', v); } return v; })();
 async function recordEvent(type, payload) {
   const key = type + ':' + JSON.stringify(payload).length + ':' + JSON.stringify(payload).slice(0, 200);
@@ -479,6 +486,7 @@ function drawEvent() {
   const E = C.EVENT;
   $('#evIntro').textContent = E.intro;
   $('#evPer').textContent = E.period;
+  if (E.exhibit) { $('#evEx').textContent = E.exhibit.label; $('#evEx').href = E.exhibit.url; } else $('#evEx').hidden = true;
   $('#evGrid').innerHTML = E.items.map(it => `<div class="evi"><span class="kb">${esc(it.key)}</span><div class="tt"><span class="sx">${esc(it.title)}</span></div><p class="ds">${esc(it.desc)}</p>${it.poem ? `<a class="btn w evart" href="${esc(it.poem)}">3행시 짓기</a>` : ''}${it.art ? `<a class="btn w evart" href="${esc(it.art)}">아트웍 만들기</a>` : ''}${it.links || it.board ? `<div class="evsns">${(it.links || []).map(l => `<a class="ic" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="${esc(l.label)}">${ICONS[l.icon] || ''}</a>`).join('')}${it.board ? `<span class="or">또는</span><a class="btn w evboard" href="${esc(it.board)}">후기 게시판</a>` : ''}</div>` : ''}</div>`).join('');
   $('#evDc').textContent = E.discount;
   $('#evPrize').innerHTML = E.prizes.map(p => `<div class="p"><div class="nm">${esc(p.rank)} - ${esc(p.what)}</div><div class="w">${p.worth ? `${esc(p.worth)}/` : ''}${esc(p.who)} ${esc(p.count)}</div></div>`).join('');
@@ -506,7 +514,7 @@ function drawItem(id) {
     ${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ''}
     ${singles.length ? `<div class="singles">${singles.map(s => `<div class="single"><div class="im"><img src="${esc(s.thumb)}" alt="" data-z data-zs="${singles.map(x => x.thumb).join('|')}" data-zi="${singles.indexOf(s)}"${s.pos ? ` style="object-position:${s.pos}"` : ''}></div><b>${esc(s.name.replace('책갈피 단품 ', ''))}</b><span>${esc(s.short)}</span></div>`).join('')}</div>` : ''}
     ${it.notes ? `<ul class="notes">${it.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
-    ${left(id) <= 0 ? '<button class="btn full" disabled style="opacity:.35;cursor:default">재고 소진</button>' : '<a class="btn full" href="#/order" id="toOrder">주문하러 가기</a>'}`;
+    ${id === 'book' ? `<a class="btn full" href="${esc(C.CONTACT.url)}" target="_blank" rel="noopener">문의하기</a>` : left(id) <= 0 ? '<button class="btn full" disabled style="opacity:.35;cursor:default">재고 소진</button>' : '<a class="btn full" href="#/order" id="toOrder">주문하러 가기</a>'}`;
   if ($('#toOrder')) $('#toOrder').onclick = () => { if (!cart[id]) { cart[id] = 1; saveCart(); } };
 }
 
@@ -538,7 +546,7 @@ function checkStep1() {
   const k = calc(), m = t => { $('#msg1').textContent = t; return false; };
   $('#msg1').textContent = '';
   if (closed()) return m('온라인 주문이 마감되었습니다.');
-  if (!k.cnt) { $('#bookBox').scrollIntoView({ block: 'center' }); return m('상품을 1개 이상 담아주세요.'); }
+  if (!k.cnt) { $('#rows').scrollIntoView({ block: 'center' }); return m('상품을 1개 이상 담아주세요.'); }
   const ok = overBy(); if (ok) { const it = IT[ok]; return m(raw(ok) <= 0 ? `${it.name}은(는) 재고가 소진되었어요.` : `${it.name}의 남은 재고는 ${raw(ok)}개예요. (올인원 세트 구성품 포함)`); }
   for (const d of C.DISCOUNTS) if (d.proof && dcOn[d.id] && !proofs[d.id].link && !proofs[d.id].imgs.length) { document.querySelector(`[data-pf="${d.id}"]`).scrollIntoView({ block: 'center' }); return m(`'${d.label}' 공유해주신 SNS와 아이디를 적거나 이미지를 첨부해주세요.`); }
   for (const d of C.DISCOUNTS) if (d.ask && dcOn[d.id] && !proofs[d.id].ask) { const el = document.querySelector(`[data-ask="${d.id}"]`); el.scrollIntoView({ block: 'center' }); el.closest('.fld').classList.add('err'); return m(`'${d.label}'의 ${d.ask}을 적어주세요.`); }
@@ -614,14 +622,14 @@ $('#order').addEventListener('input', e => {
 
 let postReady = null;
 function loadPostcode() {
-  if (window.daum && daum.Postcode) return Promise.resolve();
-  if (!postReady) postReady = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'; sc.onload = res; sc.onerror = () => { postReady = null; rej(); }; document.head.appendChild(sc); });
+  if (window.kakao && kakao.Postcode) return Promise.resolve();
+  if (!postReady) postReady = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'; sc.onload = res; sc.onerror = () => { postReady = null; rej(); }; document.head.appendChild(sc); });
   return postReady;
 }
 $('#findAddr').onclick = async () => {
   try { await loadPostcode(); } catch (e) { toast('주소 찾기를 불러오지 못했어요. 직접 적어주세요.'); return; }
   $('#postLayer').hidden = false; $('#postWrap').innerHTML = '';
-  new daum.Postcode({
+  new kakao.Postcode({
     width: '100%', height: '100%',
     oncomplete: d => {
       $('#iZip').value = d.zonecode;

@@ -1,7 +1,7 @@
 window.SHOP = {
   SUPABASE: { url: "https://nmxooktyztwqqgaetvgf.supabase.co", anonKey: "sb_publishable_Dwzi0gTglewyXAYMNzG4rA_sghCmn9p" },
 
-  TITLE: "SNUD 2026 온라인 이벤트",
+  TITLE: "무주소 無住所 온라인 이벤트",
   DEADLINE: "2026-12-31T23:59:59+09:00",
   BANK: { bank: "신한", number: "110-644-512662", holder: "신지호" },
 
@@ -25,6 +25,7 @@ window.SHOP = {
 
   EVENT: {
     period: "12월 22일 ~ 12월 31일 (총 10일)",
+    exhibit: { label: "온라인 전시 보러가기", url: "https://2026.snudesignweek.com/" },
     intro: "SNU DESIGN WEEK 2026 온라인 전시를 기념해 열리는 기간 한정 페이지입니다.\n세 가지 이벤트에 참여하고, 굿즈 할인과 추첨 선물을 받아가세요.",
     items: [
       { key: "점", id: "dot", title: "무주소 無住所 3행시", rate: 10, poem: "#/poem", desc: "'무주소'로 나만의 3행시를 짓고, 공식 인스타그램 계정을 태그해주세요.", url: "https://www.instagram.com/snudesignweek/" },
@@ -34,11 +35,11 @@ window.SHOP = {
     joinUrl: "https://www.instagram.com/snudesignweek/",
     discount: "이벤트마다 도록과 굿즈 10% 할인\n모두 참여하면 30% 할인",
     prizes: [
-      { rank: "1등", who: "3개 이벤트에 모두 참여하신 분 중", what: "도록 & 굿즈 세트", worth: "72,000원 상당", count: "1명" },
-      { rank: "2등", who: "2개 이상 이벤트에 참여하신 분 중", what: "도록 1권", worth: "30,000원 상당", count: "3명" },
+      { rank: "1등", who: "3개 이벤트에 모두 참여하신 분 중", what: "도록 & 굿즈 세트", worth: "", count: "1명" },
+      { rank: "2등", who: "2개 이상 이벤트에 참여하신 분 중", what: "도록 1권", worth: "", count: "3명" },
       { rank: "3등", who: "1개 이상 이벤트에 참여하신 분 중", what: "무주소 한자 키링 3구", worth: "", count: "9명" }
     ],
-    prizeNote: "1등과 2등 당첨자가 이미 도록이나 굿즈를 구매하셨다면,\n구매 금액 환급과 당첨 상품 추가 증정 중 하나를 고르실 수 있습니다."
+    prizeNote: "1등과 2등 당첨자가 이미 도록이나 굿즈를 구매하셨다면,\n구매하신 만큼의 굿즈 구매 환급과 당첨 상품 추가 증정 중 하나를 고르실 수 있습니다."
   },
 
   NOTES: [
