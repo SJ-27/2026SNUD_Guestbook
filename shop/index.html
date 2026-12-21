@@ -306,7 +306,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .evi .tt,.evdc h2,.evprz h2{font-size:22px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1222a">
+<link rel="stylesheet" href="artwork/artwork.css?v=1222b">
 </head>
 <body>
 <header>
@@ -427,10 +427,10 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="notesLayer" hidden><div class="in"><div class="hd"><span>참고사항</span><button type="button" id="notesClose">닫기</button></div><div class="nb"><ul class="notes" id="notesPop"></ul></div></div></div>
 <div id="postLayer" hidden><div class="in"><div class="hd"><span>주소 찾기</span><button type="button" id="postClose">닫기</button></div><div id="postWrap"></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1222a"></script>
-<script src="artwork/artwork.js?v=1222a"></script>
-<script src="artwork/poem.js?v=1222a"></script>
-<script src="config.js?v=1222a"></script>
+<script src="artwork/muju-renderer.js?v=1222b"></script>
+<script src="artwork/artwork.js?v=1222b"></script>
+<script src="artwork/poem.js?v=1222b"></script>
+<script src="config.js?v=1222b"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -479,7 +479,7 @@ async function loadStock(force) {
   } catch (e) { return false; }
 }
 
-$('#period').innerHTML = '전시 현장에서 판매하고 남은 도록과 굿즈를 온라인으로 판매합니다.<br>주문 ~12/31, 배송 1/20~';
+$('#period').textContent = '주문은 12월 31일까지 받고, 1월 20일부터 순차적으로 배송 진행 예정입니다.';
 const bmPrice = won(IT.bmset.price);
 const setFull = id => { const it = IT[id]; return it && it.bundle ? it.bundle.reduce((s, c) => s + IT[c].price, 0) : 0; };
 const priceHtml = id => { const it = IT[id], f = setFull(id); return f > it.price ? `<s class="was">${won(f)}</s> ${won(it.price)} <span class="offtag">${Math.round((1 - it.price / f) * 100)}% 할인</span>` : won(it.price); };
