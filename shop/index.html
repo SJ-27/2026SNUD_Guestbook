@@ -306,7 +306,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .evi .tt,.evdc h2,.evprz h2{font-size:22px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1221z">
+<link rel="stylesheet" href="artwork/artwork.css?v=1222a">
 </head>
 <body>
 <header>
@@ -427,10 +427,10 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="notesLayer" hidden><div class="in"><div class="hd"><span>참고사항</span><button type="button" id="notesClose">닫기</button></div><div class="nb"><ul class="notes" id="notesPop"></ul></div></div></div>
 <div id="postLayer" hidden><div class="in"><div class="hd"><span>주소 찾기</span><button type="button" id="postClose">닫기</button></div><div id="postWrap"></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1221z"></script>
-<script src="artwork/artwork.js?v=1221z"></script>
-<script src="artwork/poem.js?v=1221z"></script>
-<script src="config.js?v=1221z"></script>
+<script src="artwork/muju-renderer.js?v=1222a"></script>
+<script src="artwork/artwork.js?v=1222a"></script>
+<script src="artwork/poem.js?v=1222a"></script>
+<script src="config.js?v=1222a"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -505,7 +505,7 @@ function drawEvent() {
   $('#evGrid').innerHTML = E.items.map(it => `<div class="evi"><span class="kb">${esc(it.key)}</span><div class="tt"><span class="sx">${esc(it.title)}</span></div><p class="ds">${esc(it.desc)}</p>${it.poem ? `<a class="btn w evart" href="${esc(it.poem)}">3행시 짓기</a>` : ''}${it.art ? `<a class="btn w evart" href="${esc(it.art)}">아트웍 만들기</a>` : ''}${it.links || it.board ? `<div class="evsns">${(it.links || []).map(l => `<a class="ic" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="${esc(l.label)}">${ICONS[l.icon] || ''}</a>`).join('')}${it.board ? `<span class="or">또는</span><a class="btn w evboard" href="${esc(it.board)}">후기 게시판</a>` : ''}</div>` : ''}</div>`).join('');
   $('#evDc').textContent = E.discount;
   $('#evPrize').innerHTML = E.prizes.map(p => `<div class="p"><div class="nm">${esc(p.rank)} - ${esc(p.what)}</div><div class="w">${p.worth ? `${esc(p.worth)}/` : ''}${esc(p.who)} ${esc(p.count)}</div></div>`).join('');
-  $('#evPrizeNote').textContent = E.prizeNote;
+  $('#evPrizeNote').innerHTML = esc(E.prizeNote || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
   $('#notes').innerHTML = C.NOTES.map(n => `<li>${esc(n)}</li>`).join('');
   $('#evInsta').href = C.CONTACT ? C.CONTACT.url : 'https://www.instagram.com/snudesignweek/';
 }
