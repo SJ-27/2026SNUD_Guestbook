@@ -65,3 +65,4 @@
 .ma-copyrow{display:flex;gap:8px}
 .ma-copyrow[hidden]{display:none}
 .ma .ma-sub{flex:1;height:48px;background:#fff;color:var(--ma-ink);border:1.5px solid var(--ma-ink);font-size:15px}
+.ma-guide{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;cursor:text}
