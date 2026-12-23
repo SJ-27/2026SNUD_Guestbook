@@ -294,7 +294,7 @@
     bLink.onclick = function () { copyText(bLink, CONFIG.eventUrl || (location.origin + location.pathname), '링크 복사'); };
     bTag.onclick = function () { copyText(bTag, CONFIG.hashtag + ' ' + CONFIG.account, '태그 복사'); };
     copyRow.appendChild(bLink); copyRow.appendChild(bTag);
-    sheet.appendChild(bShare); sheet.appendChild(copyRow); sheet.appendChild(bSave);
+    sheet.appendChild(bShare); sheet.appendChild(bSave);
     scrim.onclick = function () { openSheet(false); }; // 바깥을 누르면 닫힙니다
     root.appendChild(scrim); root.appendChild(sheet);
 
