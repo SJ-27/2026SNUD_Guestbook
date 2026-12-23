@@ -306,7 +306,7 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
   .evi .tt,.evdc h2,.evprz h2{font-size:22px}
 }
 </style>
-<link rel="stylesheet" href="artwork/artwork.css?v=1222c">
+<link rel="stylesheet" href="artwork/artwork.css?v=1223a">
 </head>
 <body>
 <header>
@@ -427,10 +427,10 @@ footer{border-top:var(--line);padding:18px 0 calc(18px + env(safe-area-inset-bot
 <div id="notesLayer" hidden><div class="in"><div class="hd"><span>참고사항</span><button type="button" id="notesClose">닫기</button></div><div class="nb"><ul class="notes" id="notesPop"></ul></div></div></div>
 <div id="postLayer" hidden><div class="in"><div class="hd"><span>주소 찾기</span><button type="button" id="postClose">닫기</button></div><div id="postWrap"></div></div></div>
 <div class="toast" id="toast"></div>
-<script src="artwork/muju-renderer.js?v=1222c"></script>
-<script src="artwork/artwork.js?v=1222c"></script>
-<script src="artwork/poem.js?v=1222c"></script>
-<script src="config.js?v=1222c"></script>
+<script src="artwork/muju-renderer.js?v=1223a"></script>
+<script src="artwork/artwork.js?v=1223a"></script>
+<script src="artwork/poem.js?v=1223a"></script>
+<script src="config.js?v=1223a"></script>
 <script type="module">
 const C = window.SHOP;
 const $ = s => document.querySelector(s);
@@ -764,8 +764,8 @@ function route(keep) {
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === view));
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === (view === 'order' ? 'order' : view === 'done' ? '' : view === 'event' ? 'event' : view === 'art' || view === 'poem' ? '' : 'browse')));
   if (view === 'event') drawEvent();
-  if (view === 'art') MujuArtwork.mount('#artApp', { onShare: p => recordEvent('art', p) });
-  if (view === 'poem') MujuPoem.mount('#poemApp', { onShare: p => recordEvent('poem', p) });
+  if (view === 'art') MujuArtwork.mount('#artApp', { onShare: p => recordEvent('art', p), eventUrl: location.origin + location.pathname });
+  if (view === 'poem') MujuPoem.mount('#poemApp', { onShare: p => recordEvent('poem', p), eventUrl: location.origin + location.pathname });
   if (view === 'browse') drawGrid();
   if (view === 'item') { drawItem(id); const dt = $('#det'); dt.classList.remove('inL', 'inR'); if (slideDir) { void dt.offsetWidth; dt.classList.add(slideDir > 0 ? 'inR' : 'inL'); } slideDir = 0; }
   if (!$('#lb').hidden) closeLb();

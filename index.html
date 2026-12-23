@@ -417,6 +417,8 @@ body.test #map .testbar{display:flex}
 .sh-guide,.sh-msg{margin:0;font-size:14px;line-height:1.6}
 .sh-msg:empty{display:none}
 .sh-main{height:56px;font-size:16px;font-weight:700;width:100%}
+.sh-copy{display:flex;gap:8px}
+.sh-copy button{flex:1;height:48px;font-size:15px;font-weight:700}
 #mvBtns [hidden]{display:none}
 #mvBtns{flex-wrap:wrap}
 #mvShare{flex-basis:100%;white-space:nowrap}
@@ -594,7 +596,7 @@ body,#home,#pc,#post{background:#fff}
 
 <div id="posterView"></div>
 <div id="memoView"><div id="mvCard"></div><div class="row" id="mvBtns"><button class="ghost" id="mvMove" data-t="move"></button><button class="go" id="mvEdit" data-t="editBtn"></button><button class="go" id="mvShare" hidden>저장하고 공유</button></div></div>
-<div id="shareSheet"><div class="in"><div class="sh-top"><b>후기 작성 완료!</b><button class="sh-close" id="shClose">닫기</button></div><p class="sh-guide">스토리에 @snudesignweek 태그와 #무주소관람후기 해시태그를 함께 달아 주세요.</p><p class="sh-msg" id="shMsg"></p><button class="go sh-main" id="shShare">인스타 스토리에 공유</button><button class="sh-save" id="shSave">이미지만 저장하기</button></div></div>
+<div id="shareSheet"><div class="in"><div class="sh-top"><b>후기 작성 완료!</b><button class="sh-close" id="shClose">닫기</button></div><p class="sh-guide">스토리에 @snudesignweek 태그와 #무주소관람후기 해시태그를 함께 달아 주세요.</p><p class="sh-msg" id="shMsg"></p><button class="go sh-main" id="shShare">인스타 스토리에 공유</button><div class="sh-copy"><button class="ghost" id="shLink">링크 복사</button><button class="ghost" id="shTag">태그 복사</button></div><button class="sh-save" id="shSave">이미지만 저장하기</button></div></div>
 <div id="dlg"><div class="box" id="dlgBox"></div></div>
 <div id="evt"></div>
 <div id="evimg"><img alt=""><button class="go" type="button" id="evimgX"></button></div>
@@ -2266,7 +2268,8 @@ async function memoImage(m) {
   ctx.fillStyle = '#141414'; ctx.textBaseline = 'alphabetic';
   ctx.font = "700 34px Pretendard, 'Noto Sans KR', sans-serif"; ctx.fillText('무주소 無住所', 48, N - 74);
   ctx.font = "500 22px Pretendard, 'Noto Sans KR', sans-serif"; ctx.fillText('SNU DESIGN WEEK 2026', 48, N - 42);
-  ctx.textAlign = 'right'; ctx.fillText('#무주소관람후기', N - 48, N - 42);
+  ctx.textAlign = 'right'; ctx.fillText('#무주소관람후기', N - 48, N - 74); ctx.fillText('@snudesignweek', N - 48, N - 42);
+  ctx.textAlign = 'left'; ctx.font = "700 34px Pretendard, 'Noto Sans KR', sans-serif"; ctx.fillText('무주소 관람후기', 48, 48 + 34);
   return new Promise(res => cv.toBlob(b => res(new File([b], 'mujuso-review.png', { type: 'image/png' })), 'image/png'));
 }
 $('#mvShare').onclick = async () => {
@@ -2278,6 +2281,13 @@ $('#mvShare').onclick = async () => {
   shFile = await memoImage(m);
 };
 $('#shClose').onclick = () => $('#shareSheet').classList.remove('on');
+const shCopy = (btn, text, label) => {
+  const done = () => { btn.textContent = '복사했어요'; setTimeout(() => { btn.textContent = label; }, 1500); };
+  const fb = () => { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => { fb(); done(); }); else { fb(); done(); }
+};
+$('#shLink').onclick = () => shCopy($('#shLink'), new URL('shop/', location.href.split('#')[0].split('?')[0]).href, '링크 복사');
+$('#shTag').onclick = () => shCopy($('#shTag'), '#무주소관람후기 @snudesignweek', '태그 복사');
 $('#shareSheet').onclick = e => { if (e.target.id === 'shareSheet') $('#shareSheet').classList.remove('on'); };
 $('#shSave').onclick = async () => {
   const f = shFile || (viewing && await memoImage(viewing)); if (!f) return;

@@ -143,7 +143,11 @@
     ctx.font = '500 ' + small + 'px Pretendard, "Noto Sans KR", sans-serif';
     ctx.fillText(CONFIG.captionSub, x, yBase + small * 1.7);
     ctx.textAlign = 'right';
-    ctx.fillText(CONFIG.hashtag, (fmt.w - fmt.pad) * s, yBase + small * 1.7);
+    ctx.fillText(CONFIG.hashtag, (fmt.w - fmt.pad) * s, yBase);
+    ctx.fillText(CONFIG.account, (fmt.w - fmt.pad) * s, yBase + small * 1.7);
+    ctx.textAlign = 'left';
+    ctx.font = '700 ' + (36 * s) + 'px Pretendard, "Noto Sans KR", sans-serif';
+    ctx.fillText(CONFIG.topLabel || '무주소 아트웍', x, (fmt.pad + 36) * s);
     ctx.restore();
   }
 
@@ -278,7 +282,19 @@
     var bSave = el('button', 'ma-text ma-save', T.save); bSave.type = 'button';
     bShare.onclick = share;
     bSave.onclick = save;
-    sheet.appendChild(bShare); sheet.appendChild(bSave);
+    var copyRow = el('div', 'ma-copyrow');
+    var bLink = el('button', 'ma-btn ma-sub', '링크 복사'); bLink.type = 'button';
+    var bTag = el('button', 'ma-btn ma-sub', '태그 복사'); bTag.type = 'button';
+    function copyText(btn, text, label) {
+      var done = function () { btn.textContent = '복사했어요'; setTimeout(function () { btn.textContent = label; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+      else { fallbackCopy(text); done(); }
+    }
+    function fallbackCopy(text) { var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e) {} t.remove(); }
+    bLink.onclick = function () { copyText(bLink, CONFIG.eventUrl || (location.origin + location.pathname), '링크 복사'); };
+    bTag.onclick = function () { copyText(bTag, CONFIG.hashtag + ' ' + CONFIG.account, '태그 복사'); };
+    copyRow.appendChild(bLink); copyRow.appendChild(bTag);
+    sheet.appendChild(bShare); sheet.appendChild(copyRow); sheet.appendChild(bSave);
     scrim.onclick = function () { openSheet(false); }; // 바깥을 누르면 닫힙니다
     root.appendChild(scrim); root.appendChild(sheet);
 

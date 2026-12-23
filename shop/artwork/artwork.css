@@ -61,3 +61,7 @@
 .mp-in{flex:1;min-width:0;border:0;border-radius:0;padding:0 14px;font:inherit;font-size:16px;font-weight:600;background:#fff;color:var(--ma-ink);outline:none}
 .mp-in::placeholder{color:#9a9a9a;font-weight:500}
 .mp .mp-off{opacity:.35}
+
+.ma-copyrow{display:flex;gap:8px}
+.ma-copyrow[hidden]{display:none}
+.ma .ma-sub{flex:1;height:48px;background:#fff;color:var(--ma-ink);border:1.5px solid var(--ma-ink);font-size:15px}
