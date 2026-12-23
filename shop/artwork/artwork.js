@@ -305,9 +305,8 @@
       }
       if (on) {
         var can = canShareFiles();
-        bShare.hidden = !can;
-        bSave.className = can ? 'ma-text ma-save' : 'ma-btn ma-main';
-        if (!can) msg.textContent = T.noShare;
+        bShare.hidden = false;
+        bSave.className = 'ma-text ma-save';
         prepare();
       }
       update();
@@ -508,6 +507,7 @@
       else exportBlob().then(function (b) { go(new File([b], fileName(), { type: 'image/png' })); });
     }
     function share() {
+      if (!canShareFiles()) { save(); msg.textContent = T.noShare; return; }
       if (!prepared) { msg.textContent = T.making; prepare(); return; }
       var copied = false;
       if (navigator.clipboard && navigator.clipboard.writeText) {

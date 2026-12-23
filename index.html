@@ -2275,8 +2275,8 @@ async function memoImage(m) {
 $('#mvShare').onclick = async () => {
   const m = viewing; if (!m) return;
   const can = canShareFiles();
-  $('#shShare').hidden = !can; $('#shSave').className = can ? 'sh-save' : 'go sh-main';
-  $('#shMsg').textContent = can ? '' : '이 기기에서는 바로 공유할 수 없어요. 이미지를 저장한 뒤 인스타그램에서 올려 주세요.';
+  $('#shShare').hidden = false; $('#shSave').className = 'sh-save';
+  $('#shMsg').textContent = '';
   shFile = null; $('#shareSheet').classList.add('on');
   shFile = await memoImage(m);
 };
@@ -2294,7 +2294,8 @@ $('#shSave').onclick = async () => {
   const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
   $('#shMsg').textContent = '이미지를 저장했습니다. 인스타그램에서 스토리를 열고 저장한 이미지를 골라 주세요.';
 };
-$('#shShare').onclick = () => {
+$('#shShare').onclick = async () => {
+  if (!canShareFiles()) { await $('#shSave').onclick(); $('#shMsg').textContent = '이 기기에서는 바로 공유할 수 없어요. 저장한 이미지를 인스타그램에서 올려 주세요.'; return; }
   if (!shFile) { $('#shMsg').textContent = '이미지를 만드는 중이에요. 잠시 뒤 다시 눌러 주세요.'; return; }
   let copied = false;
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(SHARE_TEXT).then(() => { copied = true; }).catch(() => {});
